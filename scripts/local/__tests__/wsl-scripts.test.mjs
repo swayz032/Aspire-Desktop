@@ -56,3 +56,22 @@ test('Supabase configuration dry-run isolates restored data and disables seed re
     '/mnt/c/Users/tonio/AppData/Local/AspireLocal/runtime/supabase.env',
   );
 });
+
+test('database migration dry-run guarantees read-only source access and strict restore', () => {
+  const result = runWslScript('scripts/local/wsl/migrate-database.sh', '--dry-run');
+
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const report = JSON.parse(result.stdout.trim());
+  assert.equal(report.sourceReadOnly, true);
+  assert.deepEqual(report.dumps, ['roles.sql', 'schema.sql', 'data.sql']);
+  assert.equal(report.dataFormat, 'copy');
+  assert.equal(report.restoreOnErrorStop, true);
+  assert.equal(report.verificationFile, 'database-verification.json');
+  assert.equal(report.preservesPriorBackups, true);
+  assert.deepEqual(report.excludedPlatformTables, [
+    'storage.buckets_vectors',
+    'storage.vector_indexes',
+  ]);
+  assert.equal('sourceUrl' in report, false);
+  assert.equal('destinationUrl' in report, false);
+});
