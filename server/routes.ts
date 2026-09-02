@@ -8964,6 +8964,8 @@ interface ProxyForwardOptions {
   body?: Record<string, unknown> | null;
   /** Required scope to mint a capability token. Omit for Green-tier reads. */
   scope?: string;
+  /** Add the authenticated gateway identity as body.scope for memory APIs. */
+  includeIdentityScope?: boolean;
   /** Logical name used in log lines (no PII). */
   logTag: string;
   /** ms — read routes 5s, write routes 10s. */
@@ -9032,6 +9034,17 @@ async function proxyForward(opts: ProxyForwardOptions): Promise<void> {
   if (method !== 'GET' && method !== 'DELETE') {
     const baseBody: Record<string, unknown> =
       opts.body && typeof opts.body === 'object' ? { ...opts.body } : {};
+    if (opts.includeIdentityScope) {
+      // Always overwrite caller-supplied scope with the authenticated gateway
+      // context. Memory routes compare this body envelope with the X-* headers.
+      baseBody.scope = {
+        tenant_id: tenantId,
+        suite_id: suiteId,
+        office_id: officeId,
+        actor_id: actorId,
+        user_id: actorId,
+      };
+    }
     if (capabilityToken) {
       baseBody.capability_token = capabilityToken;
     }
@@ -9115,6 +9128,19 @@ async function proxyForward(opts: ProxyForwardOptions): Promise<void> {
 }
 
 // ─── Office Memory ────────────────────────────────────────────────────────────
+
+router.post('/api/v1/service-memory/get-memory-brief', async (req: Request, res: Response) => {
+  await proxyForward({
+    orchestratorPath: '/v1/service-memory/get-memory-brief',
+    method: 'POST',
+    body: { force_refresh: req.body?.force_refresh === true },
+    includeIdentityScope: true,
+    logTag: 'ServiceMemoryBrief',
+    timeoutMs: 5_000,
+    req,
+    res,
+  });
+});
 
 router.post('/api/v1/office-memory/search-memory', async (req: Request, res: Response) => {
   await proxyForward({

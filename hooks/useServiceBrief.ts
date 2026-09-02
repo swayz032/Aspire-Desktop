@@ -71,7 +71,10 @@ async function fetchServiceBrief(
   const base = process.env.EXPO_PUBLIC_API_URL || '';
   const resp = await authenticatedFetch(`${base}/api/v1/service-memory/get-memory-brief`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Office-Id': officeId,
+    },
     body: JSON.stringify({ office_id: officeId }),
   });
   if (!resp.ok) {

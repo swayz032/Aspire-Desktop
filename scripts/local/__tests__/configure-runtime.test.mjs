@@ -23,6 +23,11 @@ test('generates a local-only runtime while preserving unrelated credentials', as
     'ASPIRE_OPENAI_KEY=provider-secret',
     'ASPIRE_TOKEN_SIGNING_KEY=signing-secret-long-enough-for-tests',
     'ASPIRE_PANDADOC_API_KEY=pandadoc-secret',
+    'TWILIO_VOICE_API_KEY_SID=SKvoice-test',
+    'TWILIO_VOICE_API_KEY_SECRET=voice-secret',
+    'TWILIO_TWIML_APP_SID=APvoice-test',
+    'APIFY_API_KEY=apify-secret',
+    'ATTOM_API_KEY=attom-secret',
     'UNCHANGED_SECRET=keep-me',
     '',
   ].join('\n'));
@@ -59,6 +64,11 @@ test('generates a local-only runtime while preserving unrelated credentials', as
   assert.equal(backend.OPENAI_API_KEY, 'provider-secret');
   assert.equal(backend.ASPIRE_TOKEN_SIGNING_KEY, 'signing-secret-long-enough-for-tests');
   assert.equal(backend.ASPIRE_PANDADOC_API_KEY, 'pandadoc-secret');
+  assert.equal(backend.ASPIRE_TWILIO_VOICE_API_KEY_SID, 'SKvoice-test');
+  assert.equal(backend.ASPIRE_TWILIO_VOICE_API_KEY_SECRET, 'voice-secret');
+  assert.equal(backend.ASPIRE_TWILIO_TWIML_APP_SID, 'APvoice-test');
+  assert.equal(backend.ASPIRE_APIFY_API_KEY, 'apify-secret');
+  assert.equal(backend.ASPIRE_ATTOM_API_KEY, 'attom-secret');
   assert.equal(backend.BACKEND_SECRET, 'keep-backend');
   assert.equal(backend.ASPIRE_LANGGRAPH_POSTGRES_DSN, desktop.DATABASE_URL);
 
@@ -72,4 +82,7 @@ test('generates a local-only runtime while preserving unrelated credentials', as
   assert.deepEqual(Object.keys(summary).sort(), ['backend', 'backupCreated', 'desktop']);
   assert.equal(JSON.stringify(summary).includes('provider-secret'), false);
   assert.equal(JSON.stringify(summary).includes('local-service'), false);
+  assert.equal(JSON.stringify(summary).includes('voice-secret'), false);
+  assert.equal(JSON.stringify(summary).includes('apify-secret'), false);
+  assert.equal(JSON.stringify(summary).includes('attom-secret'), false);
 });

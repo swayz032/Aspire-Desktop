@@ -158,7 +158,7 @@ describe('ServiceBriefCard — Wave 5.1b', () => {
     expect(mockRouterPush).toHaveBeenCalledWith('/service-hub/memory');
   });
 
-  it('calls authenticatedFetch with the correct officeId in the body', async () => {
+  it('calls authenticatedFetch with the correct officeId in the body and trusted-scope header', async () => {
     mockFetchOk(fixtureBrief);
     render(<ServiceBriefCard officeId="office_test_42" />);
     await waitFor(() => {
@@ -168,6 +168,7 @@ describe('ServiceBriefCard — Wave 5.1b', () => {
     expect(String(url)).toMatch(/\/api\/v1\/service-memory\/get-memory-brief$/);
     const body = JSON.parse((init as RequestInit).body as string);
     expect(body.office_id).toBe('office_test_42');
+    expect((init as RequestInit).headers).toMatchObject({ 'X-Office-Id': 'office_test_42' });
   });
 
   it('calls onViewAllPress override instead of router when provided', async () => {
