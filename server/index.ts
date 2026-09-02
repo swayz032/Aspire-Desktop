@@ -492,6 +492,23 @@ const authLimiter = rateLimit({
 app.use(apiLimiter);
 app.use('/api/auth/', authLimiter);
 
+const localSupabaseCspSources = (() => {
+  const configuredUrls = [
+    process.env.EXPO_PUBLIC_SUPABASE_URL,
+    process.env.SUPABASE_URL,
+  ].filter((value): value is string => Boolean(value));
+  const usesLoopbackSupabase = configuredUrls.some((value) => {
+    try {
+      return ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(new URL(value).hostname);
+    } catch {
+      return false;
+    }
+  });
+  return usesLoopbackSupabase
+    ? ['http://127.0.0.1:54321', 'http://localhost:54321']
+    : [];
+})();
+
 // Security headers
 app.use(helmet({
   contentSecurityPolicy: {
@@ -524,6 +541,9 @@ app.use(helmet({
         // same-origin blob URLs only (no remote content can be loaded
         // because there's no `https:` widening).
         "blob:",
+        // Added only when this server is configured for the isolated local
+        // Supabase stack. Production CSP remains restricted to hosted HTTPS.
+        ...localSupabaseCspSources,
         "https://*.supabase.co",
         "wss://*.supabase.co",
         "https://*.elevenlabs.io",
