@@ -87,7 +87,7 @@ PY
 supabase start \
   --workdir "$PROJECT_DIRECTORY" \
   --exclude imgproxy,logflare,vector,edge-runtime \
-  --yes
+  --yes >/dev/null
 
 STATUS_DIRECTORY="$(dirname "$STATUS_FILE")"
 mkdir -p "$STATUS_DIRECTORY"
