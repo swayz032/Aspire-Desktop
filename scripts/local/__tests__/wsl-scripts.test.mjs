@@ -38,3 +38,21 @@ test('bootstrap dry-run validates WSL and reports the signed installation plan',
   assert.equal(report.supabaseReleaseApi, 'https://api.github.com/repos/supabase/cli/releases/latest');
   assert.equal(report.supabaseAssetPattern, '^supabase_[0-9.]+_linux_amd64[.]deb$');
 });
+
+test('Supabase configuration dry-run isolates restored data and disables seed replay', () => {
+  const result = runWslScript('scripts/local/wsl/configure-supabase.sh', '--dry-run');
+
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const report = JSON.parse(result.stdout.trim());
+  assert.equal(report.projectId, 'aspire-local');
+  assert.equal(report.projectDirectory, '/home/swayz032/aspire-local');
+  assert.equal(report.migrationsEnabled, false);
+  assert.equal(report.seedEnabled, false);
+  assert.equal(report.apiUrl, 'http://127.0.0.1:54321');
+  assert.equal(report.databaseUrl, 'postgresql://postgres:postgres@127.0.0.1:54322/postgres');
+  assert.equal(report.studioUrl, 'http://127.0.0.1:54323');
+  assert.equal(
+    report.statusFile,
+    '/mnt/c/Users/tonio/AppData/Local/AspireLocal/runtime/supabase.env',
+  );
+});
