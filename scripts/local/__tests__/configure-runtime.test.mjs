@@ -21,7 +21,15 @@ test('generates a local-only runtime while preserving unrelated credentials', as
     'ORCHESTRATOR_URL=https://old.up.railway.app',
     'RAILWAY_PUBLIC_DOMAIN=old.up.railway.app',
     'ASPIRE_OPENAI_KEY=provider-secret',
+    'ASPIRE_TOKEN_SIGNING_KEY=signing-secret-long-enough-for-tests',
+    'ASPIRE_PANDADOC_API_KEY=pandadoc-secret',
     'UNCHANGED_SECRET=keep-me',
+    '',
+  ].join('\n'));
+  await writeFile(path.join(backendDir, '.env'), [
+    'ASPIRE_TOKEN_SIGNING_KEY=',
+    'ASPIRE_PANDADOC_API_KEY=',
+    'BACKEND_SECRET=keep-backend',
     '',
   ].join('\n'));
   await writeFile(statusPath, [
@@ -43,11 +51,15 @@ test('generates a local-only runtime while preserving unrelated credentials', as
   assert.equal(desktop.DATABASE_URL, 'postgresql://postgres:postgres@127.0.0.1:54322/postgres');
   assert.equal(desktop.ORCHESTRATOR_URL, 'http://127.0.0.1:8000');
   assert.equal(desktop.PUBLIC_BASE_URL, 'http://localhost:5000');
+  assert.equal(desktop.ASPIRE_ENV, 'production');
   assert.equal(desktop.RAILWAY_PUBLIC_DOMAIN, '');
   assert.equal(backend.ASPIRE_SUPABASE_URL, 'http://127.0.0.1:54321');
   assert.equal(backend.ASPIRE_SUPABASE_SERVICE_ROLE_KEY, 'local-service');
   assert.equal(backend.ASPIRE_OPENAI_API_KEY, 'provider-secret');
   assert.equal(backend.OPENAI_API_KEY, 'provider-secret');
+  assert.equal(backend.ASPIRE_TOKEN_SIGNING_KEY, 'signing-secret-long-enough-for-tests');
+  assert.equal(backend.ASPIRE_PANDADOC_API_KEY, 'pandadoc-secret');
+  assert.equal(backend.BACKEND_SECRET, 'keep-backend');
   assert.equal(backend.ASPIRE_LANGGRAPH_POSTGRES_DSN, desktop.DATABASE_URL);
 
   const backup = await readFile(`${desktopEnvPath}.aspire-cloud-backup`, 'utf8');

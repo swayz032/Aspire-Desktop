@@ -82,7 +82,7 @@ export async function configureRuntime({ desktopEnvPath, statusPath, backendDir 
     EXPO_PUBLIC_SERVER_URL: 'http://localhost:5000',
     NODE_ENV: 'production',
     PORT: '5000',
-    ASPIRE_ENV: 'dev',
+    ASPIRE_ENV: 'production',
     ASPIRE_CORS_ORIGINS: 'http://localhost:5000,http://127.0.0.1:5000',
   };
   for (const key of Object.keys(existingDesktop)) {
@@ -96,7 +96,7 @@ export async function configureRuntime({ desktopEnvPath, statusPath, backendDir 
   if (originalBackend && !(await exists(backendBackupPath))) {
     await copyFile(backendEnvPath, backendBackupPath, constants.COPYFILE_EXCL);
   }
-  const source = { ...existingDesktop, ...parseDotenv(originalBackend) };
+  const existingBackend = parseDotenv(originalBackend);
   const backendUpdates = {
     ASPIRE_SUPABASE_URL: status.API_URL,
     ASPIRE_SUPABASE_SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY,
@@ -142,7 +142,9 @@ export async function configureRuntime({ desktopEnvPath, statusPath, backendDir 
     ASPIRE_ZOOM_API_SECRET: ['ASPIRE_ZOOM_API_SECRET', 'ZOOM_API_SECRET'],
   };
   for (const [target, candidates] of Object.entries(directMappings)) {
-    const value = candidates.map((name) => source[name]).find(Boolean);
+    const value = candidates
+      .flatMap((name) => [existingBackend[name], existingDesktop[name]])
+      .find(Boolean);
     if (value) backendUpdates[target] = value;
   }
   await writeAtomic(backendEnvPath, updateDotenv(originalBackend, backendUpdates));
