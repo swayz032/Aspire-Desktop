@@ -1,0 +1,646 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "local_demo",
+  "tenantId": "demo-tallahassee",
+  "officeId": "demo-office-01",
+  "companyName": "Capital Ridge Construction (fictional)",
+  "timezone": "America/New_York",
+  "clock": "2026-12-01T08:00:00-05:00",
+  "currency": "USD",
+  "revision": 1,
+  "networkPolicy": "offline_by_default; authorized map-only mode optional",
+  "projects": [
+    {
+      "id": "P-01",
+      "name": "Westbrook Roof Renewal",
+      "type": "roofing",
+      "lifecycle": "active",
+      "health": "on_track",
+      "progressPercent": 65,
+      "progressBasis": "fictional field report",
+      "currentTask": "Shingle installation",
+      "nextMilestone": "Final inspection",
+      "nextMilestoneDate": "2026-12-04",
+      "anchor": {
+        "address": "200 West Park Avenue, Tallahassee, FL 32301, USA",
+        "publicLocationName": "Leon County Main Library",
+        "addressSource": "https://cms.leoncountyfl.gov/library/Support-Services/Locations-and-Hours",
+        "purpose": "local demonstration anchor only",
+        "latitude": null,
+        "longitude": null,
+        "geocodeState": "resolve_on_authorized_online_run",
+        "offlineSchematicXY": [
+          0.51,
+          0.43
+        ]
+      },
+      "crewId": "C-01",
+      "budgetId": "B-01",
+      "heroAssetId": "IMG-P-01-hero",
+      "evidenceIds": [
+        "E-01"
+      ]
+    },
+    {
+      "id": "P-02",
+      "name": "Oakwood Commercial Roof",
+      "type": "commercial roofing",
+      "lifecycle": "active",
+      "health": "on_track",
+      "progressPercent": 30,
+      "progressBasis": "fictional field report",
+      "currentTask": "Deck preparation",
+      "nextMilestone": "Membrane installation",
+      "nextMilestoneDate": "2026-12-11",
+      "anchor": {
+        "address": "5513 Thomasville Road, Tallahassee, FL 32312, USA",
+        "publicLocationName": "Bruce J. Host Northeast Branch",
+        "addressSource": "https://cms.leoncountyfl.gov/library/Support-Services/Locations-and-Hours",
+        "purpose": "local demonstration anchor only",
+        "latitude": null,
+        "longitude": null,
+        "geocodeState": "resolve_on_authorized_online_run",
+        "offlineSchematicXY": [
+          0.74,
+          0.17
+        ]
+      },
+      "crewId": "C-02",
+      "budgetId": "B-02",
+      "heroAssetId": "IMG-P-02-hero",
+      "evidenceIds": [
+        "E-02"
+      ]
+    },
+    {
+      "id": "P-03",
+      "name": "Premier Warehouse",
+      "type": "commercial retrofit",
+      "lifecycle": "active",
+      "health": "attention",
+      "progressPercent": 45,
+      "progressBasis": "fictional field report",
+      "currentTask": "Waiting for roofing materials",
+      "nextMilestone": "Roof membrane installation",
+      "nextMilestoneDate": "2026-12-10",
+      "anchor": {
+        "address": "1583 Pedrick Road, Tallahassee, FL 32317, USA",
+        "publicLocationName": "Eastside Branch",
+        "addressSource": "https://cms.leoncountyfl.gov/library/Support-Services/Locations-and-Hours",
+        "purpose": "local demonstration anchor only",
+        "latitude": null,
+        "longitude": null,
+        "geocodeState": "resolve_on_authorized_online_run",
+        "offlineSchematicXY": [
+          0.88,
+          0.49
+        ]
+      },
+      "crewId": "C-03",
+      "budgetId": "B-03",
+      "heroAssetId": "IMG-P-03-hero",
+      "evidenceIds": [
+        "E-03"
+      ]
+    },
+    {
+      "id": "P-04",
+      "name": "Lakeview Exterior Renewal",
+      "type": "exterior renovation",
+      "lifecycle": "active",
+      "health": "watch",
+      "progressPercent": 20,
+      "progressBasis": "fictional field report",
+      "currentTask": "Trim preparation",
+      "nextMilestone": "Siding installation",
+      "nextMilestoneDate": "2026-12-11",
+      "anchor": {
+        "address": "3840-300 North Monroe Street, Tallahassee, FL 32303, USA",
+        "publicLocationName": "Lake Jackson Branch",
+        "addressSource": "https://cms.leoncountyfl.gov/library/Support-Services/Locations-and-Hours",
+        "purpose": "local demonstration anchor only",
+        "latitude": null,
+        "longitude": null,
+        "geocodeState": "resolve_on_authorized_online_run",
+        "offlineSchematicXY": [
+          0.35,
+          0.23
+        ]
+      },
+      "crewId": "C-04",
+      "budgetId": "B-04",
+      "heroAssetId": "IMG-P-04-hero",
+      "evidenceIds": [
+        "E-04"
+      ]
+    },
+    {
+      "id": "P-05",
+      "name": "Southgate Facility Roof",
+      "type": "roofing",
+      "lifecycle": "upcoming",
+      "health": "unknown",
+      "progressPercent": 0,
+      "progressBasis": "fictional field report",
+      "currentTask": "Mobilization planned",
+      "nextMilestone": "Mobilize crew",
+      "nextMilestoneDate": "2026-12-07",
+      "anchor": {
+        "address": "2817 South Adams Street, Tallahassee, FL 32301, USA",
+        "publicLocationName": "Dr. B.L. Perry Jr. Branch",
+        "addressSource": "https://cms.leoncountyfl.gov/library/Support-Services/Locations-and-Hours",
+        "purpose": "local demonstration anchor only",
+        "latitude": null,
+        "longitude": null,
+        "geocodeState": "resolve_on_authorized_online_run",
+        "offlineSchematicXY": [
+          0.55,
+          0.75
+        ]
+      },
+      "crewId": null,
+      "budgetId": "B-05",
+      "heroAssetId": "IMG-P-05-hero",
+      "evidenceIds": [
+        "E-05"
+      ]
+    },
+    {
+      "id": "P-06",
+      "name": "Pinecrest Canopy",
+      "type": "small commercial",
+      "lifecycle": "completed",
+      "health": "on_track",
+      "progressPercent": 100,
+      "progressBasis": "fictional field report",
+      "currentTask": "Final inspection complete",
+      "nextMilestone": "Closed",
+      "nextMilestoneDate": "2026-11-25",
+      "anchor": {
+        "address": "16327 Blountstown Highway, Tallahassee, FL 32310, USA",
+        "publicLocationName": "Fort Braden Branch",
+        "addressSource": "https://cms.leoncountyfl.gov/library/Support-Services/Locations-and-Hours",
+        "purpose": "local demonstration anchor only",
+        "latitude": null,
+        "longitude": null,
+        "geocodeState": "resolve_on_authorized_online_run",
+        "offlineSchematicXY": [
+          0.1,
+          0.62
+        ]
+      },
+      "crewId": null,
+      "budgetId": "B-06",
+      "heroAssetId": "IMG-P-06-hero",
+      "evidenceIds": [
+        "E-06"
+      ]
+    }
+  ],
+  "budgets": [
+    {
+      "id": "B-01",
+      "projectId": "P-01",
+      "currency": "USD",
+      "contractCents": 4800000,
+      "actualCostCents": 1800000,
+      "remainingOpenCommitmentCents": 1000000,
+      "uncommittedEtcCents": 900000,
+      "eacCents": 3700000,
+      "projectedProfitCents": 1100000,
+      "profitFloorCents": 600000,
+      "marginBasisPoints": 2292,
+      "reserveIncludedInEac": false,
+      "contingencyReserveCents": 200000,
+      "definition": "direct project cost, excludes company overhead and taxes",
+      "asOf": "2026-12-01T08:00:00-05:00"
+    },
+    {
+      "id": "B-02",
+      "projectId": "P-02",
+      "currency": "USD",
+      "contractCents": 8600000,
+      "actualCostCents": 1700000,
+      "remainingOpenCommitmentCents": 2400000,
+      "uncommittedEtcCents": 2300000,
+      "eacCents": 6400000,
+      "projectedProfitCents": 2200000,
+      "profitFloorCents": 1200000,
+      "marginBasisPoints": 2558,
+      "reserveIncludedInEac": false,
+      "contingencyReserveCents": 200000,
+      "definition": "direct project cost, excludes company overhead and taxes",
+      "asOf": "2026-12-01T08:00:00-05:00"
+    },
+    {
+      "id": "B-03",
+      "projectId": "P-03",
+      "currency": "USD",
+      "contractCents": 18000000,
+      "actualCostCents": 4900000,
+      "remainingOpenCommitmentCents": 4800000,
+      "uncommittedEtcCents": 5300000,
+      "eacCents": 15000000,
+      "projectedProfitCents": 3000000,
+      "profitFloorCents": 2800000,
+      "marginBasisPoints": 1667,
+      "reserveIncludedInEac": false,
+      "contingencyReserveCents": 200000,
+      "definition": "direct project cost, excludes company overhead and taxes",
+      "asOf": "2026-12-01T08:00:00-05:00"
+    },
+    {
+      "id": "B-04",
+      "projectId": "P-04",
+      "currency": "USD",
+      "contractCents": 3400000,
+      "actualCostCents": 450000,
+      "remainingOpenCommitmentCents": 1200000,
+      "uncommittedEtcCents": 1050000,
+      "eacCents": 2700000,
+      "projectedProfitCents": 700000,
+      "profitFloorCents": 500000,
+      "marginBasisPoints": 2059,
+      "reserveIncludedInEac": false,
+      "contingencyReserveCents": 200000,
+      "definition": "direct project cost, excludes company overhead and taxes",
+      "asOf": "2026-12-01T08:00:00-05:00"
+    },
+    {
+      "id": "B-05",
+      "projectId": "P-05",
+      "currency": "USD",
+      "contractCents": 2700000,
+      "actualCostCents": 0,
+      "remainingOpenCommitmentCents": 900000,
+      "uncommittedEtcCents": 1300000,
+      "eacCents": 2200000,
+      "projectedProfitCents": 500000,
+      "profitFloorCents": 400000,
+      "marginBasisPoints": 1852,
+      "reserveIncludedInEac": false,
+      "contingencyReserveCents": 200000,
+      "definition": "direct project cost, excludes company overhead and taxes",
+      "asOf": "2026-12-01T08:00:00-05:00"
+    },
+    {
+      "id": "B-06",
+      "projectId": "P-06",
+      "currency": "USD",
+      "contractCents": 2200000,
+      "actualCostCents": 1650000,
+      "remainingOpenCommitmentCents": 0,
+      "uncommittedEtcCents": 0,
+      "eacCents": 1650000,
+      "projectedProfitCents": 550000,
+      "profitFloorCents": 400000,
+      "marginBasisPoints": 2500,
+      "reserveIncludedInEac": false,
+      "contingencyReserveCents": 0,
+      "definition": "direct project cost, excludes company overhead and taxes",
+      "asOf": "2026-12-01T08:00:00-05:00"
+    }
+  ],
+  "crews": [
+    {
+      "id": "C-01",
+      "name": "Crew A · Roofing",
+      "headcount": 4,
+      "loadedHourlyRatePerWorkerCents": 4500,
+      "skills": [
+        "shingles"
+      ]
+    },
+    {
+      "id": "C-02",
+      "name": "Crew B · Commercial",
+      "headcount": 4,
+      "loadedHourlyRatePerWorkerCents": 5000,
+      "skills": [
+        "membrane",
+        "deck"
+      ]
+    },
+    {
+      "id": "C-03",
+      "name": "Crew C · Warehouse",
+      "headcount": 5,
+      "loadedHourlyRatePerWorkerCents": 4500,
+      "skills": [
+        "membrane"
+      ]
+    },
+    {
+      "id": "C-04",
+      "name": "Crew D · Exteriors",
+      "headcount": 3,
+      "loadedHourlyRatePerWorkerCents": 4200,
+      "skills": [
+        "siding",
+        "trim"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "id": "S-01",
+      "projectId": "P-01",
+      "crewId": "C-01",
+      "task": "Shingle installation",
+      "start": "2026-12-01T08:00:00-05:00",
+      "end": "2026-12-01T16:00:00-05:00",
+      "status": "in_progress",
+      "dependsOn": []
+    },
+    {
+      "id": "S-02",
+      "projectId": "P-02",
+      "crewId": "C-02",
+      "task": "Deck preparation",
+      "start": "2026-12-02T08:00:00-05:00",
+      "end": "2026-12-02T16:00:00-05:00",
+      "status": "scheduled",
+      "dependsOn": []
+    },
+    {
+      "id": "S-03",
+      "projectId": "P-03",
+      "crewId": "C-03",
+      "task": "Roof membrane installation",
+      "start": "2026-12-03T08:00:00-05:00",
+      "end": "2026-12-03T16:00:00-05:00",
+      "status": "at_risk",
+      "dependsOn": [
+        "O-03"
+      ]
+    },
+    {
+      "id": "S-04",
+      "projectId": "P-04",
+      "crewId": "C-04",
+      "task": "Trim and siding preparation",
+      "start": "2026-12-02T08:00:00-05:00",
+      "end": "2026-12-02T16:00:00-05:00",
+      "status": "scheduled",
+      "dependsOn": []
+    },
+    {
+      "id": "S-05",
+      "projectId": "P-05",
+      "crewId": null,
+      "task": "Mobilization",
+      "start": "2026-12-07T08:00:00-05:00",
+      "end": "2026-12-07T16:00:00-05:00",
+      "status": "needs_assignment",
+      "dependsOn": []
+    },
+    {
+      "id": "S-06",
+      "projectId": "P-01",
+      "crewId": "C-01",
+      "task": "Final inspection",
+      "start": "2026-12-04T09:00:00-05:00",
+      "end": "2026-12-04T11:00:00-05:00",
+      "status": "scheduled",
+      "dependsOn": [
+        "S-01"
+      ]
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "V-01",
+      "name": "Capital Roofing Supply (demo)",
+      "address": "3200 Capital Circle NE, Tallahassee, FL 32308, USA",
+      "anchorSource": "https://www.homedepot.com/l/Tallahassee/FL/Tallahassee/32308/254",
+      "actualAnchorName": "The Home Depot Tallahassee",
+      "offlineSchematicXY": [
+        0.78,
+        0.35
+      ],
+      "latitude": null,
+      "longitude": null,
+      "geocodeState": "resolve_on_authorized_online_run",
+      "isFictionalSupplier": true
+    },
+    {
+      "id": "V-02",
+      "name": "Gulf Materials (demo)",
+      "address": "1490 Capital Circle NW, Tallahassee, FL 32303, USA",
+      "anchorSource": "https://www.homedepot.com/l/West-Tallahassee/FL/Tallahassee/32303/6374",
+      "actualAnchorName": "The Home Depot West Tallahassee",
+      "offlineSchematicXY": [
+        0.22,
+        0.45
+      ],
+      "latitude": null,
+      "longitude": null,
+      "geocodeState": "resolve_on_authorized_online_run",
+      "isFictionalSupplier": true
+    },
+    {
+      "id": "V-03",
+      "name": "Pine Belt Building Supply (demo)",
+      "address": "2121 Capital Circle NE, Tallahassee, FL 32308, USA",
+      "anchorSource": "https://www.lowes.com/store/fl-tallahassee/0417",
+      "actualAnchorName": "Lowe's NE Tallahassee",
+      "offlineSchematicXY": [
+        0.8,
+        0.43
+      ],
+      "latitude": null,
+      "longitude": null,
+      "geocodeState": "resolve_on_authorized_online_run",
+      "isFictionalSupplier": true
+    }
+  ],
+  "orders": [
+    {
+      "id": "O-03",
+      "projectId": "P-03",
+      "supplierId": "V-01",
+      "material": "Specified roofing membrane package",
+      "quantity": 1,
+      "unit": "package",
+      "committedPriceCents": 425000,
+      "plannedDelivery": "2026-12-02T15:00:00-05:00",
+      "reportedDelivery": "2026-12-04T15:00:00-05:00",
+      "status": "delayed",
+      "evidenceId": "E-07",
+      "isIncludedInBudgetCommitment": true
+    },
+    {
+      "id": "O-01",
+      "projectId": "P-01",
+      "supplierId": "V-02",
+      "material": "Shingles and underlayment",
+      "quantity": 1,
+      "unit": "package",
+      "committedPriceCents": 640000,
+      "plannedDelivery": "2026-11-30T15:00:00-05:00",
+      "reportedDelivery": "2026-11-30T15:00:00-05:00",
+      "status": "delivered",
+      "evidenceId": "E-01",
+      "isIncludedInBudgetCommitment": false
+    }
+  ],
+  "quotes": [
+    {
+      "id": "Q-01",
+      "supplierId": "V-02",
+      "projectId": "P-03",
+      "material": "Specified roofing membrane package",
+      "priceCents": 448000,
+      "estimatedDelivery": "2026-12-02T15:00:00-05:00",
+      "availability": "unconfirmed",
+      "specMatch": "requires_confirmation",
+      "source": "synthetic research response",
+      "evidenceId": "E-08"
+    },
+    {
+      "id": "Q-02",
+      "supplierId": "V-03",
+      "projectId": "P-03",
+      "material": "Specified roofing membrane package",
+      "priceCents": 389000,
+      "estimatedDelivery": "2026-12-05T15:00:00-05:00",
+      "availability": "unconfirmed",
+      "specMatch": "requires_confirmation",
+      "source": "synthetic research response",
+      "evidenceId": "E-09"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-01",
+      "type": "fixture_field_report",
+      "asOf": "2026-12-01T08:00:00-05:00",
+      "subjectId": "P-01",
+      "truth": "synthetic",
+      "claim": "Shingle installation"
+    },
+    {
+      "id": "E-02",
+      "type": "fixture_field_report",
+      "asOf": "2026-12-01T08:00:00-05:00",
+      "subjectId": "P-02",
+      "truth": "synthetic",
+      "claim": "Deck preparation"
+    },
+    {
+      "id": "E-03",
+      "type": "fixture_field_report",
+      "asOf": "2026-12-01T08:00:00-05:00",
+      "subjectId": "P-03",
+      "truth": "synthetic",
+      "claim": "Waiting for roofing materials"
+    },
+    {
+      "id": "E-04",
+      "type": "fixture_field_report",
+      "asOf": "2026-12-01T08:00:00-05:00",
+      "subjectId": "P-04",
+      "truth": "synthetic",
+      "claim": "Trim preparation"
+    },
+    {
+      "id": "E-05",
+      "type": "fixture_field_report",
+      "asOf": "2026-12-01T08:00:00-05:00",
+      "subjectId": "P-05",
+      "truth": "synthetic",
+      "claim": "Mobilization planned"
+    },
+    {
+      "id": "E-06",
+      "type": "fixture_field_report",
+      "asOf": "2026-12-01T08:00:00-05:00",
+      "subjectId": "P-06",
+      "truth": "synthetic",
+      "claim": "Final inspection complete"
+    },
+    {
+      "id": "E-07",
+      "type": "fixture_supplier_update",
+      "asOf": "2026-12-01T08:00:00-05:00",
+      "subjectId": "O-03",
+      "truth": "synthetic",
+      "claim": "ETA moved from Dec 2 to Dec 4."
+    },
+    {
+      "id": "E-08",
+      "type": "fixture_quote",
+      "asOf": "2026-12-01T08:00:00-05:00",
+      "subjectId": "Q-01",
+      "truth": "synthetic",
+      "claim": "Estimated Dec 2 delivery; price and spec/stock unconfirmed."
+    },
+    {
+      "id": "E-09",
+      "type": "fixture_quote",
+      "asOf": "2026-12-01T08:00:00-05:00",
+      "subjectId": "Q-02",
+      "truth": "synthetic",
+      "claim": "Estimated Dec 5 delivery; price and spec/stock unconfirmed."
+    }
+  ],
+  "equipment": [
+    {
+      "id": "EQ-01",
+      "name": "Work truck A",
+      "projectId": "P-01",
+      "crewId": "C-01",
+      "state": "assigned"
+    },
+    {
+      "id": "EQ-02",
+      "name": "Membrane welder",
+      "projectId": "P-03",
+      "crewId": "C-03",
+      "state": "reserved"
+    },
+    {
+      "id": "EQ-03",
+      "name": "Scissor lift rental",
+      "projectId": "P-03",
+      "crewId": "C-03",
+      "state": "reserved"
+    },
+    {
+      "id": "EQ-04",
+      "name": "Work truck D",
+      "projectId": "P-04",
+      "crewId": "C-04",
+      "state": "assigned"
+    }
+  ],
+  "delayScenario": {
+    "id": "SC-01",
+    "projectId": "P-03",
+    "orderId": "O-03",
+    "scheduleId": "S-03",
+    "crewId": "C-03",
+    "affectedWorkers": 5,
+    "affectedHoursPerWorker": 8,
+    "loadedRateCents": 4500,
+    "potentialIdleCostCents": 180000,
+    "existingOrderCents": 425000,
+    "alternativeQuoteId": "Q-01",
+    "alternativePremiumCents": 23000,
+    "netPotentialAvoidedCostCents": 157000,
+    "assumptions": [
+      "Original order can be cancelled with no fee",
+      "Replacement is specification compliant and available before installation",
+      "All five workers would otherwise be idle for eight hours",
+      "No additional freight or rental changes",
+      "No other schedule constraints change"
+    ],
+    "baselineEacCents": 15000000,
+    "delayNoMitigationEacCents": 15180000,
+    "replacementEacCents": 15023000,
+    "baselineProfitCents": 3000000,
+    "delayProfitCents": 2820000,
+    "replacementProfitCents": 2977000,
+    "recommendation": "Verify stock, specification, delivery, cancellation terms and owner authorization before proposing supplier change."
+  }
+}

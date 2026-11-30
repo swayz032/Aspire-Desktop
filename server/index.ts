@@ -565,6 +565,9 @@ app.use(helmet({
         "https://aerialview.googleapis.com",
         "https://tile.googleapis.com",
         "https://api.deepgram.com",
+        // Maps JS 3D (Map3DElement) streams its photorealistic imagery from here; without it every
+        // <gmp-map-3d> (Magic Canvas jobs map, Estimate Studio Earth view) spins forever.
+        "https://keyhole-pa.googleapis.com",
         "wss://api.deepgram.com",
         "https://cdn.jsdelivr.net",
         "https://*.sentry.io",
@@ -854,6 +857,28 @@ try {
 }
 
 if (registerObjectStorageRoutes) {
+// Test Tim (Magic Canvas V1.1 dev adapter) — never mounted in production or without TEST_TIM_ENABLED=true.
+try {
+  const testTim = require('./routes/testTim');
+  if (testTim.isTestTimEnabled()) {
+    app.use(testTim.createTestTimRouter());
+    logger.warn('Test Tim DEV routes registered (/api/dev/test-tim/*) — development only');
+  }
+} catch (e) {
+  logger.warn('Test Tim routes not available, skipping', { reason: e instanceof Error ? e.message.slice(0, 160) : 'unknown' });
+}
+
+// Magic Canvas local demo world (fictional fixture + map anchors) — local development only.
+try {
+  const magicCanvasDemo = require('./routes/magicCanvasDemo');
+  if (magicCanvasDemo.isMagicCanvasDemoEnabled()) {
+    app.use(magicCanvasDemo.createMagicCanvasDemoRouter());
+    logger.warn('Magic Canvas DEMO routes registered (/api/dev/magic-canvas/*) — development only');
+  }
+} catch (e) {
+  logger.warn('Magic Canvas demo routes not available, skipping', { reason: e instanceof Error ? e.message.slice(0, 160) : 'unknown' });
+}
+
   registerObjectStorageRoutes(app);
 }
 

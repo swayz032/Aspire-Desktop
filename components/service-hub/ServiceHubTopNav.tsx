@@ -72,7 +72,8 @@ function ServiceHubTopNavInner({ isTablet }: ServiceHubTopNavProps) {
     if (pill.isExternal) return false;
     const routeStr = String(pill.route);
     if (routeStr === '/service-hub') {
-      return pathname === '/service-hub' || pathname === '/service-hub/';
+      // Overview portals (e.g. "How is my business running?") open from Overview and keep it active.
+      return pathname === '/service-hub' || pathname === '/service-hub/' || pathname.startsWith('/service-hub/business');
     }
     if (pill.id === 'estimate-studio') return pathname.startsWith('/service-hub/estimate-studio');
     return pathname.startsWith(routeStr);

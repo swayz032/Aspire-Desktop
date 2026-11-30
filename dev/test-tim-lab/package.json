@@ -1,0 +1,11 @@
+{
+  "name": "aspire-test-tim-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tools.test.mjs"
+  },
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.80.0"
+  }
+}

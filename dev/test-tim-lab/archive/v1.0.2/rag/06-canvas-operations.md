@@ -1,0 +1,4 @@
+# Synthetic Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
+No real customer or supplier facts. Local demo source only. Live lookup takes precedence.
+
+Portal One: My Jobs, My Schedule, My Workforce. Show picture, explain problem, show solution, help preview next action. Use evidence and do not invent documents or GPS. No actual execution. Visual command contract: focus/camera_focus/isolate/highlight by targetId; reveal by layer; set_lens by lens; compare by targetIds; present_evidence by evidenceIds; restore_view/cancel. All renderer acknowledgements must be actual. Burnt-orange aura, no Tim widget, optional local Hey Tim activation.

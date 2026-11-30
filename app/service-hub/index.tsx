@@ -1,15 +1,11 @@
 import React from 'react';
 import { ServiceHubShell } from '@/components/service-hub/ServiceHubShell';
-import { ComingSoonStub } from '@/components/service-hub/ComingSoonStub';
+import { ServiceOverview } from '@/components/service-hub/overview/ServiceOverview';
 
 export default function ServiceHubOverview() {
   return (
     <ServiceHubShell>
-      <ComingSoonStub
-        title="Overview"
-        subtitle="Office health, active work, approvals, receipts, and Tim's recommendations."
-        icon="grid-outline"
-      />
+      <ServiceOverview />
     </ServiceHubShell>
   );
 }

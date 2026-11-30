@@ -243,6 +243,9 @@ importers:
       helmet:
         specifier: ^8.1.0
         version: 8.1.0
+      glassy-liquid:
+        specifier: 0.1.0
+        version: 0.1.0(react@19.1.0)
       imapflow:
         specifier: ^1.2.10
         version: 1.2.16
@@ -5715,6 +5718,21 @@ packages:
 
   google-logging-utils@1.1.3:
     resolution: {integrity: sha512-eAmLkjDjAFCVXg7A1unxHsLf961m6y17QFqXqAXGj/gVkKFrEICfStRfwUlGNfeCEjNRa32JEWOUTlYXPyyKvA==}
+  glassy-liquid@0.1.0:
+    resolution: {integrity: sha512-kWhyBztp9cVcn/WtVBW/qVlazTXg3pLXD4Afyr/3nxvzLMCxTpw3QCL6gWe3cwSQoh3k4c8/7jRYszRs6vmdAQ==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      react: '>=18'
+      svelte: ^4.0.0 || ^5.0.0
+      vue: ^3.3.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+
     engines: {node: '>=14'}
 
   gopd@1.2.0:
@@ -15613,6 +15631,10 @@ snapshots:
   has-bigints@1.1.0: {}
 
   has-flag@3.0.0: {}
+  glassy-liquid@0.1.0(react@19.1.0):
+    optionalDependencies:
+      react: 19.1.0
+
 
   has-flag@4.0.0: {}
 
