@@ -167,15 +167,16 @@ function VoiceSession() {
     },
   });
 
-  // Destructure stable refs to avoid eslint-disable on useEffect deps
   const { startSession, endSession } = voice;
+  const endSessionRef = useRef(endSession);
+  endSessionRef.current = endSession;
 
   // Cleanup on unmount.
   useEffect(() => {
     return () => {
-      endSession();
+      endSessionRef.current();
     };
-  }, [startSession, endSession]);
+  }, []);
 
   // Shimmer animation for status text
   useEffect(() => {

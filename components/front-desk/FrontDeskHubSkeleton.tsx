@@ -16,9 +16,10 @@ import {
   type VoiceSessionState,
 } from '@/hooks/useTiffanyVoiceSession';
 
-const CARD_BG = '#1C1C1E';
-const CARD_BORDER = 'rgba(255,255,255,0.07)';
-const CARD_RADIUS = 14;
+import { FRONT_DESK_CARD, FRONT_DESK_GLASS } from './frontDeskCardStyles';
+const CARD_BG = FRONT_DESK_CARD.background;
+const CARD_BORDER = FRONT_DESK_CARD.border;
+const CARD_RADIUS = FRONT_DESK_CARD.radius;
 const STAGE_BG = '#000000';
 
 const BREAKPOINT_TWO_COL = 900;
@@ -744,7 +745,7 @@ const styles = StyleSheet.create({
     ...(Platform.OS === 'web'
       ? ({
           backgroundImage:
-            'radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg, #050507 0%, #000000 100%)',
+            FRONT_DESK_GLASS.image,
         } as any)
       : null),
   },

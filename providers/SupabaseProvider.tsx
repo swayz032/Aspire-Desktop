@@ -33,6 +33,10 @@ const SupabaseContext = createContext<SupabaseContextType | undefined>(undefined
 
 export function SupabaseProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(DEV_BYPASS_AUTH ? DEV_FAKE_SESSION : null);
+  // The auth subscription is mounted once. Read the latest session through a ref,
+  // rather than the null session captured by its initial-render closure.
+  const currentSessionRef = useRef<Session | null>(session);
+  currentSessionRef.current = session;
   const [isLoading, setIsLoading] = useState(DEV_BYPASS_AUTH ? false : true);
   // Prevent rapid session oscillation — if session was valid within the last 2s,
   // don't set it to null (wait for a stable SIGNED_OUT event instead).
@@ -41,12 +45,14 @@ export function SupabaseProvider({ children }: { children: ReactNode }) {
   const deliberateSignOutRef = useRef(false);
   const stableSetSession = (s: Session | null) => {
     if (s) {
+      currentSessionRef.current = s;
       deliberateSignOutRef.current = false;
       lastValidSessionRef.current = Date.now();
       setSession(s);
     } else {
       // Deliberate sign-out — accept null immediately, no refresh attempt.
       if (deliberateSignOutRef.current) {
+        currentSessionRef.current = null;
         setSession(null);
         deliberateSignOutRef.current = false;
         return;
@@ -56,8 +62,8 @@ export function SupabaseProvider({ children }: { children: ReactNode }) {
       // signing me out — timer not working"). Anti-oscillation grace
       // widened: keep the previous session until the refresh token genuinely
       // fails AND the access_token is past expiry. Otherwise pin to current.
-      const currentToken = (session as Session | null)?.access_token;
-      const currentExpiresAt = (session as any)?.expires_at as number | undefined;
+      const currentToken = currentSessionRef.current?.access_token;
+      const currentExpiresAt = currentSessionRef.current?.expires_at;
       const tokenNotExpired =
         typeof currentExpiresAt === 'number' && currentExpiresAt * 1000 > Date.now();
       if (currentToken && tokenNotExpired) {
@@ -216,6 +222,7 @@ export function SupabaseProvider({ children }: { children: ReactNode }) {
     // Mark deliberate sign-out BEFORE calling supabase.auth.signOut() —
     // prevents stableSetSession from re-establishing the session via refreshSession().
     deliberateSignOutRef.current = true;
+    currentSessionRef.current = null;
     lastValidSessionRef.current = 0;
     try {
       // Founder lock 2026-05-13: use 'local' scope to revoke ONLY this

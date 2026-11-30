@@ -59,7 +59,8 @@ const app = express();
 // In production (Railway): PORT=5000, serves static build + APIs + WebSockets on one port.
 // In dev: PORT defaults to 5001 so Metro (port 5000) can proxy /api here without a loop.
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-const PORT = parseInt(process.env.PORT || (IS_PRODUCTION ? '5000' : '5001'), 10);
+const localDesktopPort = process.env.ASPIRE_LOCAL_DESKTOP_PORT;
+const PORT = parseInt(localDesktopPort || process.env.PORT || (IS_PRODUCTION ? '5000' : '5001'), 10);
 const ASPIRE_SYNTHETIC_ENV = (process.env.ASPIRE_SYNTHETIC_ENV || '').trim();
 const IS_LOCAL_SYNTHETIC_SMOKE = ASPIRE_SYNTHETIC_ENV === 'local-smoke';
 
@@ -564,10 +565,10 @@ app.use(helmet({
         "https://maps.googleapis.com",
         "https://aerialview.googleapis.com",
         "https://tile.googleapis.com",
-        "https://api.deepgram.com",
         // Maps JS 3D (Map3DElement) streams its photorealistic imagery from here; without it every
         // <gmp-map-3d> (Magic Canvas jobs map, Estimate Studio Earth view) spins forever.
         "https://keyhole-pa.googleapis.com",
+        "https://api.deepgram.com",
         "wss://api.deepgram.com",
         "https://cdn.jsdelivr.net",
         "https://*.sentry.io",
@@ -856,7 +857,6 @@ try {
   logger.warn('Deepgram routes not available, skipping');
 }
 
-if (registerObjectStorageRoutes) {
 // Test Tim (Magic Canvas V1.1 dev adapter) — never mounted in production or without TEST_TIM_ENABLED=true.
 try {
   const testTim = require('./routes/testTim');
@@ -879,6 +879,7 @@ try {
   logger.warn('Magic Canvas demo routes not available, skipping', { reason: e instanceof Error ? e.message.slice(0, 160) : 'unknown' });
 }
 
+if (registerObjectStorageRoutes) {
   registerObjectStorageRoutes(app);
 }
 
@@ -1590,7 +1591,7 @@ async function start() {
     logger.warn('Server will continue with JWT-based suite context');
   }
 
-  const server = app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, localDesktopPort ? '127.0.0.1' : '0.0.0.0', () => {
     logger.info('Aspire Desktop server running', { port: PORT });
   });
 

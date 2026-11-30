@@ -35,12 +35,12 @@ import { PageErrorBoundary } from '@/components/PageErrorBoundary';
 import { useTenant, useSupabase } from '@/providers';
 import type { CashPosition } from '@/types';
 
-const INTERACTION_MODES = [
+export const INTERACTION_MODES = [
   { id: 'conference', icon: 'people', title: 'Conference Call', subtitle: 'Multi-party business calls', route: '/session/conference-lobby' },
   // Renamed from "Return Calls" → "Front Desk" per spec §2 / §3. New hub route
   // is /session/front-desk; legacy /session/calls stays alive until Pass 5 redirect.
   { id: 'front-desk', icon: 'call', title: 'Front Desk', subtitle: 'Calls, voicemail, SMS, callbacks', route: '/session/front-desk' },
-  { id: 'messages', icon: 'chatbubble-ellipses', title: 'Text Messages', subtitle: 'SMS conversations', route: '/session/messages' },
+  { id: 'inbox-hub', icon: 'mail', title: 'Inbox Hub', subtitle: 'Email and Office messages', route: '/inbox/hub' },
 ];
 
 const EMPTY_CASH: CashPosition = { availableCash: 0, upcomingOutflows7d: 0, expectedInflows7d: 0, accountsConnected: 0 };
@@ -464,7 +464,7 @@ function DesktopHomeInner() {
 
   // ── Conditional render: CanvasWorkspace (canvas mode) vs dashboard (chat mode) ──
   return (
-    <DesktopShell>
+    <DesktopShell homeIsland>
       <View testID="smoke-home-root" style={styles.smokeRoot}>
         {mode === 'canvas' ? (
           <CanvasWorkspace />
@@ -598,8 +598,9 @@ function DesktopHomeInner() {
                     </CanvasTileWrapper>
                   </View>
 
-                  <View style={styles.calendarContainer}>
-                    <CalendarWidget suiteId={tenant?.suiteId || ''} officeId="" />
+                  <View style={[styles.section, styles.calendarContainer]} testID="home-calendar-card">
+                    <SectionHeader title="Calendar" />
+                    <CalendarWidget suiteId={tenant?.suiteId || ''} officeId="" compact />
                   </View>
                 </View>
               </View>
@@ -609,7 +610,7 @@ function DesktopHomeInner() {
             </View>
           </ScrollView>
 
-          <AuthorityQueueDrawer />
+          <AuthorityQueueDrawer showHomeLayout />
 
           {/* ── Canvas overlay components — rendered outside ScrollView ── */}
           {mode !== 'off' && (
@@ -732,16 +733,6 @@ const styles = StyleSheet.create({
   calendarContainer: {
     height: 388,
     flexShrink: 0,
-    // Outer frame matches the section pattern (lighter gray edges around
-    // the darker calendar inside) — same shell as Founder/Finance Hub +
-    // Today's Plan + Interaction Mode. Tightened outer padding so the
-    // frame is still visible while the inner calendar + "Open Calendar"
-    // button both fit without the button being cut off.
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.sm,
-    borderWidth: 1,
-    borderColor: Colors.surface.cardBorder,
-    backgroundColor: Colors.surface.card,
   },
   opsSnapshotWrap: {
     flex: 1,

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TouchableOpacity } from 'react-native';
 import { Colors, Spacing, Typography, BorderRadius } from '@/constants/tokens';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from './ui/Card';
+import { segmentedToggleStyles } from './ui/segmentedToggleStyles';
 import { CashPosition, PipelineStage, BusinessScore, FounderHubData } from '@/types';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PageErrorBoundary } from '@/components/PageErrorBoundary';
 
 interface OpsSnapshotTabsProps {
@@ -15,232 +16,141 @@ interface OpsSnapshotTabsProps {
   founderHubData?: FounderHubData;
 }
 
-const defaultFounderHubData: FounderHubData = {
-  topPriorities: [],
-  focusAreas: [
-    { id: 'cashflow', name: 'Cashflow', icon: 'wallet', count: 0, label: 'items', color: '#4facfe' },
-    { id: 'leads', name: 'Leads', icon: 'mail', count: 0, label: 'items', color: '#3B82F6' },
-    { id: 'ops', name: 'Operations', icon: 'construct', count: 0, label: 'items', color: '#a78bfa' },
-  ],
-  preparedArtifacts: [],
-  prioritiesCount: 0,
-  preparedCount: 0,
-};
-
-function OpsSnapshotTabsInner({ cashData, pipelineStages, businessScore, founderHubData }: OpsSnapshotTabsProps) {
+function OpsSnapshotTabsInner({ cashData }: OpsSnapshotTabsProps) {
   const [activeTab, setActiveTab] = useState<'cash' | 'hub'>('cash');
-  const hubData = founderHubData || defaultFounderHubData;
 
   return (
     <Card variant="elevated" style={styles.container}>
-      <View style={styles.tabHeader}>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === 'cash' && styles.activeTab]}
-          onPress={() => setActiveTab('cash')}
-        >
-          <Text style={[styles.tabText, activeTab === 'cash' && styles.activeTabText]}>
-            Finance Hub
-          </Text>
-          {activeTab === 'cash' && <View style={styles.activeIndicator} />}
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === 'hub' && styles.activeTab]}
-          onPress={() => setActiveTab('hub')}
-        >
-          <Text style={[styles.tabText, activeTab === 'hub' && styles.activeTabText]}>
-            Service Hub
-          </Text>
-          {activeTab === 'hub' && <View style={styles.activeIndicator} />}
-        </TouchableOpacity>
+      <View style={[segmentedToggleStyles.track, styles.tabHeader]} accessibilityRole="tablist">
+        {([
+          { id: 'cash', label: 'Finance Hub', icon: 'wallet-outline' },
+          { id: 'hub', label: 'Service Hub', icon: 'construct-outline' },
+        ] as const).map(({ id, label, icon }) => {
+          const selected = activeTab === id;
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="tab"
+              aria-selected={selected}
+              onPress={() => setActiveTab(id)}
+              style={[segmentedToggleStyles.option, styles.tab, selected && segmentedToggleStyles.selectedOption]}
+            >
+              <Ionicons name={icon} size={14} color={selected ? Colors.accent.cyan : Colors.text.tertiary} />
+              <Text style={[segmentedToggleStyles.label, styles.tabText, selected && segmentedToggleStyles.selectedLabel]}>
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
 
-      {activeTab === 'cash' ? (
-        <CashContent data={cashData} />
-      ) : (
-        <ServiceHubContent />
-      )}
+      {activeTab === 'cash' ? <CashContent data={cashData} /> : <ServiceHubContent />}
     </Card>
   );
 }
 
-function CashContent({ data }: { data: CashPosition }) {
-  const router = useRouter();
+const sampleCash: CashPosition = {
+  availableCash: 84750,
+  expectedInflows7d: 22900,
+  upcomingOutflows7d: 31400,
+  accountsConnected: 0,
+};
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
+const formatSnapshotAmount = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+});
 
-  const netChange = data.expectedInflows7d - data.upcomingOutflows7d;
-  const isPositive = netChange >= 0;
-  const hasProviders = data.accountsConnected > 0;
-
-  if (!hasProviders) {
-    return (
-      <View style={[styles.cashContainer, styles.emptyContainer]}>
-        <Ionicons name="wallet-outline" size={24} color={Colors.accent.cyan} style={styles.emptyStateIcon} />
-        <Text style={styles.emptyHeadline}>Connect your accounts to see live cash</Text>
-        <Text style={styles.emptyBody}>
-          Link your bank and payment accounts to see real-time cash position, upcoming flows, and financial alerts.
-        </Text>
-        <TouchableOpacity
-          style={styles.emptyCta}
-          onPress={() => router.push('/finance-hub/connections' as any)}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.emptyCtaText}>Connect accounts</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
-  return (
-    <View style={styles.cashContainer}>
-      <View style={styles.premiumCardWrapper}>
-        <LinearGradient
-          colors={['#0a1628', '#0d2847', '#1a4a6e', '#0d3a5c', '#0a1929']}
-          locations={[0, 0.2, 0.5, 0.8, 1]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.cashHero}
-        >
-          <View style={styles.heroGlowPrimary} />
-          <View style={styles.heroGlowSecondary} />
-          <View style={styles.heroGlowAccent} />
-          <View style={styles.heroMesh} />
-          
-          <View style={styles.cashHeroHeader}>
-            <View style={styles.walletIconOuter}>
-              <View style={styles.walletIconGlow} />
-              <View style={styles.walletIconInner}>
-                <Ionicons name="wallet" size={16} color="#fff" />
-              </View>
-            </View>
-            <View style={[styles.trendBadge, isPositive ? styles.trendBadgePositive : styles.trendBadgeNegative]}>
-              <Ionicons 
-                name={isPositive ? "trending-up" : "trending-down"} 
-                size={11} 
-                color={isPositive ? '#34c759' : '#ff3b30'} 
-              />
-              <Text style={[styles.trendText, { color: isPositive ? '#34c759' : '#ff3b30' }]}>
-                {isPositive ? '+' : ''}{formatCurrency(netChange)}
-              </Text>
-            </View>
-          </View>
-          
-          <Text style={styles.cashAmountLabel}>Total Balance</Text>
-          <Text style={styles.cashAmount}>{formatCurrency(data.availableCash)}</Text>
-          
-          <View style={styles.projectedRow}>
-            <View style={styles.projectedDot} />
-            <Text style={styles.projectedLabel}>7-day forecast</Text>
-            <Text style={styles.projectedAmount}>
-              {formatCurrency(data.availableCash + netChange)}
-            </Text>
-          </View>
-        </LinearGradient>
-      </View>
-      
-      <View style={styles.flowSection}>
-        <View style={styles.flowCard}>
-          <View style={styles.flowIconWrapper}>
-            <View style={[styles.flowIconBg, styles.inflowBg]}>
-              <Ionicons name="arrow-down" size={12} color="#34c759" />
-            </View>
-          </View>
-          <View style={styles.flowContent}>
-            <Text style={styles.flowTitle}>Inflows</Text>
-            <Text style={styles.flowAmount} numberOfLines={1}>+{formatCurrency(data.expectedInflows7d)}</Text>
-          </View>
-        </View>
-        
-        <View style={styles.flowDivider} />
-        
-        <View style={styles.flowCard}>
-          <View style={styles.flowIconWrapper}>
-            <View style={[styles.flowIconBg, styles.outflowBg]}>
-              <Ionicons name="arrow-up" size={12} color="#ff3b30" />
-            </View>
-          </View>
-          <View style={styles.flowContent}>
-            <Text style={styles.flowTitle}>Outflows</Text>
-            <Text style={styles.flowAmountOut} numberOfLines={1}>-{formatCurrency(data.upcomingOutflows7d)}</Text>
-          </View>
-        </View>
-      </View>
-
-      <TouchableOpacity 
-        style={styles.dashboardButton}
-        onPress={() => router.push('/finance-hub' as any)}
-        activeOpacity={0.8}
-      >
-        <View style={styles.dashboardButtonInner}>
-          <Text style={styles.dashboardButtonText}>Open Dashboard</Text>
-          <View style={styles.dashboardButtonIcon}>
-            <Ionicons name="arrow-forward" size={14} color="rgba(255,255,255,0.7)" />
-          </View>
-        </View>
-      </TouchableOpacity>
-    </View>
-  );
+export function CashContent({ data }: { data: CashPosition }) {
+  const { workspacePreview } = useLocalSearchParams<{ workspacePreview?: string }>();
+  const showSample = workspacePreview === '1' || data.accountsConnected === 0;
+  const cash = showSample ? sampleCash : data;
+  const forecast = cash.availableCash + cash.expectedInflows7d - cash.upcomingOutflows7d;
+  return <SnapshotPreview
+    label="Cash today" icon="wallet-outline" value={formatSnapshotAmount.format(cash.availableCash)}
+    summary={`7-day forecast: ${formatSnapshotAmount.format(forecast)}`} rowsTitle="Next 7 days"
+    rows={[
+      { label: 'Money in', value: formatSnapshotAmount.format(cash.expectedInflows7d), icon: 'arrow-down-outline' },
+      { label: 'Money out', value: formatSnapshotAmount.format(cash.upcomingOutflows7d), icon: 'arrow-up-outline' },
+    ]}
+    sample={showSample} reviewCount={showSample ? 2 : undefined}
+    href="/finance-hub" linkLabel="Open Finance Overview"
+  />;
 }
 
-function ServiceHubContent() {
+export function ServiceHubContent() {
+  return <SnapshotPreview
+    label="Jobs today" icon="briefcase-outline" value="4" summary="2 in progress"
+    rowsTitle="Work pipeline" rows={[
+      { label: 'Jobs in the next 7 days', value: '18', icon: 'calendar-outline' },
+      { label: 'Estimates awaiting approval', value: '3', icon: 'document-text-outline' },
+    ]}
+    sample reviewCount={2}
+    href="/service-hub" linkLabel="Enter Service Hub" linkTestId="enter-service-hub-button"
+  />;
+}
+
+interface SnapshotPreviewProps {
+  label: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  value: string;
+  summary: string;
+  rowsTitle: string;
+  rows: { label: string; value: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[];
+  sample: boolean;
+  reviewCount?: number;
+  href: '/finance-hub' | '/service-hub';
+  linkLabel: string;
+  linkTestId?: string;
+}
+
+function SnapshotPreview({ label, icon, value, summary, rowsTitle, rows, sample, reviewCount, href, linkLabel, linkTestId }: SnapshotPreviewProps) {
   const router = useRouter();
 
   return (
-    <View style={styles.serviceHubContainer}>
-      <TouchableOpacity
-        activeOpacity={0.92}
-        onPress={() => router.push('/service-hub/estimate-studio' as any)}
-        testID="enter-service-hub-card"
-        style={styles.serviceHubCard}
-      >
-        <ImageBackground
-          source={require('../assets/images/service-hub-hero.png')}
-          style={styles.serviceHubImage}
-          imageStyle={styles.serviceHubImageInner}
-          resizeMode="cover"
-        >
-          {/* Top gradient — readability for the pill badge */}
-          <LinearGradient
-            colors={['rgba(0,0,0,0.55)', 'rgba(0,0,0,0)']}
-            locations={[0, 1]}
-            style={styles.serviceHubTopScrim}
-            pointerEvents="none"
-          />
-          <View style={styles.serviceHubTopRow}>
-            <View style={styles.serviceHubBrandPill}>
-              <Ionicons name="construct" size={11} color="#fff" />
-              <Text style={styles.serviceHubBrandPillText}>Service Hub</Text>
+    <View style={styles.snapshotSurface}>
+      <LinearGradient pointerEvents="none" colors={['rgba(59, 130, 246, 0.11)', 'rgba(59, 130, 246, 0)']} style={styles.snapshotWash} />
+      <View style={styles.snapshotContent}>
+        <View style={styles.snapshotHero}>
+          <View style={styles.snapshotHeroHeader}>
+            <View style={styles.snapshotLabelGroup}>
+              <Ionicons name={icon} size={15} color={Colors.accent.cyan} />
+              <Text style={styles.snapshotLabel}>{label}</Text>
             </View>
+            {sample && <Text style={styles.snapshotSamplePill}>Sample figures</Text>}
           </View>
-
-          {/* Bottom gradient — premium fade for the CTA */}
-          <LinearGradient
-            colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.85)']}
-            locations={[0, 0.55, 1]}
-            style={styles.serviceHubBottomScrim}
-            pointerEvents="none"
-          />
-
-          <View style={styles.serviceHubBottomRow}>
-            <Text style={styles.serviceHubHeadline}>Your office, run end-to-end</Text>
-            <Text style={styles.serviceHubSubtitle}>Estimate, schedule, dispatch — Tim runs your service line.</Text>
-
-            <View style={styles.serviceHubCta} testID="enter-service-hub-button">
-              <Text style={styles.serviceHubCtaText}>Enter Service Hub</Text>
-              <View style={styles.serviceHubCtaIcon}>
-                <Ionicons name="arrow-forward" size={14} color="#ffffff" />
+          <Text style={styles.snapshotValue}>{value}</Text>
+          <Text style={styles.snapshotSummary}>{summary}</Text>
+        </View>
+        <View style={styles.snapshotRows}>
+          <Text style={styles.snapshotRowsTitle}>{rowsTitle}</Text>
+          {rows.map(row => (
+            <View style={styles.snapshotRow} key={row.label}>
+              <View style={styles.snapshotRowIcon}>
+                <Ionicons name={row.icon} size={14} color={Colors.accent.cyan} />
               </View>
+              <Text style={styles.snapshotRowLabel}>{row.label}</Text>
+              <Text style={styles.snapshotRowValue}>{row.value}</Text>
             </View>
+          ))}
+        </View>
+        {reviewCount !== undefined && (
+          <View style={styles.snapshotRow}>
+            <View style={styles.snapshotRowIcon}>
+              <Ionicons name="alert-circle-outline" size={15} color={Colors.accent.cyan} />
+            </View>
+            <Text style={styles.snapshotRowLabel}>{reviewCount} items to review</Text>
           </View>
-        </ImageBackground>
-      </TouchableOpacity>
+        )}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={linkLabel} testID={linkTestId} style={styles.snapshotLink}
+          onPress={() => router.push(href)} activeOpacity={0.8}>
+          <Text style={styles.snapshotLinkText}>{linkLabel}</Text>
+          <View style={styles.snapshotLinkIcon}>
+            <Ionicons name="arrow-forward" size={14} color={Colors.accent.cyan} />
+          </View>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -321,84 +231,145 @@ const styles = StyleSheet.create({
     minHeight: 0,
   },
   tabHeader: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border.subtle,
-    backgroundColor: '#141414',
+    alignSelf: 'stretch',
+    gap: 0,
+    padding: 2,
   },
   tab: {
     flex: 1,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    alignItems: 'center',
+    minWidth: 0,
     justifyContent: 'center',
-    position: 'relative',
-  },
-  activeTab: {
-    backgroundColor: 'rgba(79, 172, 254, 0.08)',
+    minHeight: 42,
+    paddingHorizontal: 4,
   },
   tabText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#A1A1AA',
-  },
-  activeTabText: {
-    color: '#ffffff',
-    fontWeight: '600',
-  },
-  activeIndicator: {
-    position: 'absolute',
-    bottom: 0,
-    left: Spacing.xl,
-    right: Spacing.xl,
-    height: 2,
-    backgroundColor: Colors.accent.cyan,
-    borderRadius: 1,
+    fontSize: 12,
   },
   content: {
     padding: Spacing.lg,
   },
-  cashContainer: {
-    padding: Spacing.md,
+  snapshotSurface: {
     flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
+    position: 'relative',
+    backgroundColor: Colors.background.secondary,
   },
-  emptyContainer: {
+  snapshotWash: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 116,
+  },
+  snapshotContent: {
+    flex: 1,
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    gap: 10,
+    padding: 14,
+  },
+  snapshotHero: {
+    gap: 4,
+  },
+  snapshotHeroHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    columnGap: 5,
+  },
+  snapshotLabelGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  snapshotLabel: {
+    color: Colors.text.secondary,
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  snapshotSamplePill: {
+    color: Colors.text.secondary,
+    backgroundColor: Colors.surface.cardHover,
+    borderRadius: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    fontSize: 11,
+  },
+  snapshotValue: {
+    color: Colors.text.primary,
+    fontSize: 34,
+    lineHeight: 40,
+    fontWeight: '700',
+    letterSpacing: -1.5,
+    fontVariant: ['tabular-nums'],
+  },
+  snapshotSummary: {
+    color: Colors.text.secondary,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  snapshotRows: {
+    paddingTop: 5,
+  },
+  snapshotRowsTitle: {
+    color: Colors.text.tertiary,
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  snapshotRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 36,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border.subtle,
+  },
+  snapshotRowIcon: {
+    width: 25,
+    height: 25,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 7,
+    backgroundColor: Colors.accent.cyanLight,
+  },
+  snapshotRowLabel: {
     flex: 1,
-    paddingHorizontal: Spacing.lg,
+    color: Colors.text.secondary,
+    fontSize: 13,
+    fontWeight: '500',
   },
-  emptyStateIcon: {
-    marginBottom: 8,
-  },
-  emptyHeadline: {
+  snapshotRowValue: {
     color: Colors.text.primary,
     fontSize: 14,
     fontWeight: '600',
-    textAlign: 'center',
-    marginBottom: 6,
+    fontVariant: ['tabular-nums'],
   },
-  emptyBody: {
-    color: Colors.text.tertiary,
-    fontSize: 12,
-    textAlign: 'center',
-    lineHeight: 17,
-    marginBottom: 16,
-  },
-  emptyCta: {
-    backgroundColor: Colors.accent.cyanLight,
+  snapshotLink: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    backgroundColor: Colors.accent.blueSurface,
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: Colors.accent.cyan,
+    borderColor: Colors.accent.blueSurface,
   },
-  emptyCtaText: {
-    color: Colors.accent.cyan,
+  snapshotLinkText: {
+    color: Colors.text.primary,
     fontSize: 13,
     fontWeight: '600',
+  },
+  snapshotLinkIcon: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: Colors.accent.cyanLight,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   premiumCardWrapper: {
     borderRadius: BorderRadius.lg,
@@ -461,7 +432,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(79, 172, 254, 0.1)',
+    backgroundColor: Colors.accent.cyanLight,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -478,7 +449,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(79, 172, 254, 0.25)',
+    backgroundColor: Colors.accent.cyanLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -570,7 +541,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#4facfe',
+    backgroundColor: Colors.accent.cyan,
   },
   projectedLabel: {
     fontSize: Typography.small.fontSize,
@@ -580,7 +551,7 @@ const styles = StyleSheet.create({
   projectedAmount: {
     fontSize: Typography.body.fontSize,
     fontWeight: '700',
-    color: '#4facfe',
+    color: Colors.accent.cyan,
     marginLeft: 'auto',
   },
   flowSection: {
@@ -921,111 +892,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  // ── Service Hub full-bleed image hero ──────────────────────────────
-  serviceHubContainer: {
-    flex: 1,
-    padding: Spacing.md,
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  serviceHubCard: {
-    flex: 1,
-    borderRadius: BorderRadius.lg,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.30)',
-  },
-  serviceHubImage: {
-    flex: 1,
-    width: '100%',
-    justifyContent: 'space-between',
-  },
-  serviceHubImageInner: {
-    borderRadius: BorderRadius.lg - 1,
-  },
-  serviceHubTopScrim: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 72,
-  },
-  serviceHubTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    padding: 12,
-  },
-  serviceHubBrandPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: BorderRadius.full,
-    backgroundColor: 'rgba(59, 130, 246, 0.85)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
-  },
-  serviceHubBrandPillText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#ffffff',
-    letterSpacing: 0.3,
-  } as any,
-  serviceHubBottomScrim: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: '60%',
-  } as any,
-  serviceHubBottomRow: {
-    padding: 14,
-    gap: 8,
-  },
-  serviceHubHeadline: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#ffffff',
-    letterSpacing: -0.3,
-    lineHeight: 22,
-  } as any,
-  serviceHubSubtitle: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.85)',
-    lineHeight: 17,
-    marginBottom: 4,
-  },
-  serviceHubCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#3B82F6',
-    borderRadius: BorderRadius.md,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.45,
-    shadowRadius: 14,
-  },
-  serviceHubCtaText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#ffffff',
-    letterSpacing: 0.2,
-  } as any,
-  serviceHubCtaIcon: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });
 
 export function OpsSnapshotTabs(props: any) {

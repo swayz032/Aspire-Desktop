@@ -412,6 +412,72 @@ export type Database = {
           },
         ]
       }
+      approval_links: {
+        Row: {
+          approval_id: string
+          approval_link_id: string
+          approval_status: string
+          approver_actor_id: string | null
+          created_at: string
+          decided_at: string | null
+          linked_candidate_id: string | null
+          linked_memory_ids: string[]
+          linked_workflow_run_id: string | null
+          reason: string | null
+          requested_at: string
+          requested_by_agent: string
+          suite_id: string
+          tenant_id: string
+        }
+        Insert: {
+          approval_id: string
+          approval_link_id?: string
+          approval_status?: string
+          approver_actor_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          linked_candidate_id?: string | null
+          linked_memory_ids?: string[]
+          linked_workflow_run_id?: string | null
+          reason?: string | null
+          requested_at?: string
+          requested_by_agent: string
+          suite_id: string
+          tenant_id: string
+        }
+        Update: {
+          approval_id?: string
+          approval_link_id?: string
+          approval_status?: string
+          approver_actor_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          linked_candidate_id?: string | null
+          linked_memory_ids?: string[]
+          linked_workflow_run_id?: string | null
+          reason?: string | null
+          requested_at?: string
+          requested_by_agent?: string
+          suite_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_links_approval_id_fkey"
+            columns: ["approval_id"]
+            isOneToOne: true
+            referencedRelation: "approval_requests"
+            referencedColumns: ["approval_id"]
+          },
+          {
+            foreignKeyName: "approval_links_linked_candidate_id_fkey"
+            columns: ["linked_candidate_id"]
+            isOneToOne: false
+            referencedRelation: "proactive_candidates"
+            referencedColumns: ["candidate_id"]
+          },
+        ]
+      }
       approval_requests: {
         Row: {
           approval_hash: string
@@ -635,6 +701,530 @@ export type Database = {
           suite_id?: string
         }
         Relationships: []
+      }
+      blueprint_assemblies: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          office_id: string | null
+          project_id: string
+          quantity: number | null
+          suite_id: string
+          supersedes_id: string | null
+          truth: Database["public"]["Enums"]["truth_class"] | null
+          type: string | null
+          unit: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          office_id?: string | null
+          project_id: string
+          quantity?: number | null
+          suite_id: string
+          supersedes_id?: string | null
+          truth?: Database["public"]["Enums"]["truth_class"] | null
+          type?: string | null
+          unit?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          office_id?: string | null
+          project_id?: string
+          quantity?: number | null
+          suite_id?: string
+          supersedes_id?: string | null
+          truth?: Database["public"]["Enums"]["truth_class"] | null
+          type?: string | null
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blueprint_assemblies_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blueprint_assemblies_supersedes_id_fkey"
+            columns: ["supersedes_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_assemblies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blueprint_materials: {
+        Row: {
+          assembly_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          line_item: string | null
+          office_id: string | null
+          project_id: string
+          quantity: number | null
+          suite_id: string
+          supersedes_id: string | null
+          supplier_id: string | null
+          tariff_exposure_usd: number | null
+          tariff_flag: Database["public"]["Enums"]["tariff_flag"] | null
+          truth: Database["public"]["Enums"]["truth_class"] | null
+          unit: string | null
+        }
+        Insert: {
+          assembly_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          line_item?: string | null
+          office_id?: string | null
+          project_id: string
+          quantity?: number | null
+          suite_id: string
+          supersedes_id?: string | null
+          supplier_id?: string | null
+          tariff_exposure_usd?: number | null
+          tariff_flag?: Database["public"]["Enums"]["tariff_flag"] | null
+          truth?: Database["public"]["Enums"]["truth_class"] | null
+          unit?: string | null
+        }
+        Update: {
+          assembly_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          line_item?: string | null
+          office_id?: string | null
+          project_id?: string
+          quantity?: number | null
+          suite_id?: string
+          supersedes_id?: string | null
+          supplier_id?: string | null
+          tariff_exposure_usd?: number | null
+          tariff_flag?: Database["public"]["Enums"]["tariff_flag"] | null
+          truth?: Database["public"]["Enums"]["truth_class"] | null
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blueprint_materials_assembly_id_fkey"
+            columns: ["assembly_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_assemblies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blueprint_materials_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blueprint_materials_supersedes_id_fkey"
+            columns: ["supersedes_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_materials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blueprint_missing_inputs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          description_hash: string | null
+          id: string
+          office_id: string | null
+          project_id: string
+          resolved_at: string | null
+          resolved_by: string | null
+          resolved_method: string | null
+          suggested_resolution: string | null
+          suite_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          description_hash?: string | null
+          id?: string
+          office_id?: string | null
+          project_id: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          resolved_method?: string | null
+          suggested_resolution?: string | null
+          suite_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          description_hash?: string | null
+          id?: string
+          office_id?: string | null
+          project_id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          resolved_method?: string | null
+          suggested_resolution?: string | null
+          suite_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blueprint_missing_inputs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blueprint_projects: {
+        Row: {
+          address: string | null
+          content_hash: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          office_id: string | null
+          pdf_storage_path: string | null
+          stage_progress: Json
+          suite_id: string
+          unwrangle_credits_used: number
+        }
+        Insert: {
+          address?: string | null
+          content_hash?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          office_id?: string | null
+          pdf_storage_path?: string | null
+          stage_progress?: Json
+          suite_id: string
+          unwrangle_credits_used?: number
+        }
+        Update: {
+          address?: string | null
+          content_hash?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          office_id?: string | null
+          pdf_storage_path?: string | null
+          stage_progress?: Json
+          suite_id?: string
+          unwrangle_credits_used?: number
+        }
+        Relationships: []
+      }
+      blueprint_sheets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          discipline: Database["public"]["Enums"]["discipline"] | null
+          hash: string | null
+          id: string
+          image_storage_path: string | null
+          ocr_text: string | null
+          office_id: string | null
+          project_id: string
+          revision: string | null
+          scale: string | null
+          seal_detected: boolean
+          sheet_code: string | null
+          sheet_number: string | null
+          sheet_title: string | null
+          suite_id: string
+          supersedes_id: string | null
+          thumbnail_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          discipline?: Database["public"]["Enums"]["discipline"] | null
+          hash?: string | null
+          id?: string
+          image_storage_path?: string | null
+          ocr_text?: string | null
+          office_id?: string | null
+          project_id: string
+          revision?: string | null
+          scale?: string | null
+          seal_detected?: boolean
+          sheet_code?: string | null
+          sheet_number?: string | null
+          sheet_title?: string | null
+          suite_id: string
+          supersedes_id?: string | null
+          thumbnail_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          discipline?: Database["public"]["Enums"]["discipline"] | null
+          hash?: string | null
+          id?: string
+          image_storage_path?: string | null
+          ocr_text?: string | null
+          office_id?: string | null
+          project_id?: string
+          revision?: string | null
+          scale?: string | null
+          seal_detected?: boolean
+          sheet_code?: string | null
+          sheet_number?: string | null
+          sheet_title?: string | null
+          suite_id?: string
+          supersedes_id?: string | null
+          thumbnail_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blueprint_sheets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blueprint_sheets_supersedes_id_fkey"
+            columns: ["supersedes_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blueprint_story: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          markdown: string | null
+          mean_confidence: number | null
+          model_version: string | null
+          office_id: string | null
+          phase: number | null
+          project_id: string
+          suite_id: string
+          supersedes_id: string | null
+          truth_distribution: Json | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          markdown?: string | null
+          mean_confidence?: number | null
+          model_version?: string | null
+          office_id?: string | null
+          phase?: number | null
+          project_id: string
+          suite_id: string
+          supersedes_id?: string | null
+          truth_distribution?: Json | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          markdown?: string | null
+          mean_confidence?: number | null
+          model_version?: string | null
+          office_id?: string | null
+          phase?: number | null
+          project_id?: string
+          suite_id?: string
+          supersedes_id?: string | null
+          truth_distribution?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blueprint_story_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blueprint_story_supersedes_id_fkey"
+            columns: ["supersedes_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_story"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blueprint_supplier_cache: {
+        Row: {
+          cache_key: string
+          created_at: string
+          credits_used: number
+          expires_at: string
+          id: string
+          payload: Json
+          source_apis: Json
+          suite_id: string
+        }
+        Insert: {
+          cache_key: string
+          created_at?: string
+          credits_used?: number
+          expires_at: string
+          id?: string
+          payload: Json
+          source_apis?: Json
+          suite_id: string
+        }
+        Update: {
+          cache_key?: string
+          created_at?: string
+          credits_used?: number
+          expires_at?: string
+          id?: string
+          payload?: Json
+          source_apis?: Json
+          suite_id?: string
+        }
+        Relationships: []
+      }
+      blueprint_symbol_memory: {
+        Row: {
+          aliases: Json
+          canonical_name: string
+          canonical_type: string | null
+          category: string | null
+          confidence: number | null
+          confirmation_count: number
+          created_at: string
+          created_by: string | null
+          embedding: string | null
+          extraction_mode: string | null
+          first_seen_project_id: string | null
+          graph_hash: string | null
+          id: string
+          last_confirmed_at: string | null
+          last_seen_project_id: string | null
+          model_version: string | null
+          motif_id: string | null
+          office_id: string | null
+          primitive_signature: string | null
+          signature_hash: string
+          source: string
+          suite_id: string
+          total_instances_observed: number
+          updated_at: string
+          wl_rotation_orbit: Json | null
+        }
+        Insert: {
+          aliases?: Json
+          canonical_name: string
+          canonical_type?: string | null
+          category?: string | null
+          confidence?: number | null
+          confirmation_count?: number
+          created_at?: string
+          created_by?: string | null
+          embedding?: string | null
+          extraction_mode?: string | null
+          first_seen_project_id?: string | null
+          graph_hash?: string | null
+          id?: string
+          last_confirmed_at?: string | null
+          last_seen_project_id?: string | null
+          model_version?: string | null
+          motif_id?: string | null
+          office_id?: string | null
+          primitive_signature?: string | null
+          signature_hash: string
+          source: string
+          suite_id: string
+          total_instances_observed?: number
+          updated_at?: string
+          wl_rotation_orbit?: Json | null
+        }
+        Update: {
+          aliases?: Json
+          canonical_name?: string
+          canonical_type?: string | null
+          category?: string | null
+          confidence?: number | null
+          confirmation_count?: number
+          created_at?: string
+          created_by?: string | null
+          embedding?: string | null
+          extraction_mode?: string | null
+          first_seen_project_id?: string | null
+          graph_hash?: string | null
+          id?: string
+          last_confirmed_at?: string | null
+          last_seen_project_id?: string | null
+          model_version?: string | null
+          motif_id?: string | null
+          office_id?: string | null
+          primitive_signature?: string | null
+          signature_hash?: string
+          source?: string
+          suite_id?: string
+          total_instances_observed?: number
+          updated_at?: string
+          wl_rotation_orbit?: Json | null
+        }
+        Relationships: []
+      }
+      blueprint_symbols: {
+        Row: {
+          bbox: Json | null
+          class: string | null
+          confidence: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          office_id: string | null
+          sheet_id: string
+          suite_id: string
+        }
+        Insert: {
+          bbox?: Json | null
+          class?: string | null
+          confidence?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          office_id?: string | null
+          sheet_id: string
+          suite_id: string
+        }
+        Update: {
+          bbox?: Json | null
+          class?: string | null
+          confidence?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          office_id?: string | null
+          sheet_id?: string
+          suite_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blueprint_symbols_sheet_id_fkey"
+            columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "blueprint_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       bookings: {
         Row: {
@@ -871,10 +1461,13 @@ export type Database = {
       }
       call_sessions: {
         Row: {
-          business_line_id: string
+          business_line_id: string | null
           call_session_id: string
           caller_name: string | null
+          contact_id: string | null
+          conversation_id: string | null
           created_at: string
+          data_collection_json: Json | null
           direction: Database["public"]["Enums"]["frontdesk_call_direction"]
           duration_seconds: number | null
           ended_at: string | null
@@ -889,14 +1482,18 @@ export type Database = {
           status: Database["public"]["Enums"]["frontdesk_call_status"]
           suite_id: string
           to_number: string | null
+          transcript_summary: string | null
           updated_at: string
           voicemail_url: string | null
         }
         Insert: {
-          business_line_id: string
+          business_line_id?: string | null
           call_session_id?: string
           caller_name?: string | null
+          contact_id?: string | null
+          conversation_id?: string | null
           created_at?: string
+          data_collection_json?: Json | null
           direction: Database["public"]["Enums"]["frontdesk_call_direction"]
           duration_seconds?: number | null
           ended_at?: string | null
@@ -911,14 +1508,18 @@ export type Database = {
           status?: Database["public"]["Enums"]["frontdesk_call_status"]
           suite_id: string
           to_number?: string | null
+          transcript_summary?: string | null
           updated_at?: string
           voicemail_url?: string | null
         }
         Update: {
-          business_line_id?: string
+          business_line_id?: string | null
           call_session_id?: string
           caller_name?: string | null
+          contact_id?: string | null
+          conversation_id?: string | null
           created_at?: string
+          data_collection_json?: Json | null
           direction?: Database["public"]["Enums"]["frontdesk_call_direction"]
           duration_seconds?: number | null
           ended_at?: string | null
@@ -933,6 +1534,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["frontdesk_call_status"]
           suite_id?: string
           to_number?: string | null
+          transcript_summary?: string | null
           updated_at?: string
           voicemail_url?: string | null
         }
@@ -944,7 +1546,59 @@ export type Database = {
             referencedRelation: "business_lines"
             referencedColumns: ["business_line_id"]
           },
+          {
+            foreignKeyName: "call_sessions_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "frontdesk_contacts"
+            referencedColumns: ["contact_id"]
+          },
         ]
+      }
+      callback_promises: {
+        Row: {
+          completed_at: string | null
+          contact_name: string | null
+          contact_phone: string
+          created_at: string | null
+          created_by: string | null
+          due_at: string
+          id: string
+          office_id: string | null
+          promise_context: string | null
+          status: string
+          suite_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          contact_name?: string | null
+          contact_phone: string
+          created_at?: string | null
+          created_by?: string | null
+          due_at: string
+          id?: string
+          office_id?: string | null
+          promise_context?: string | null
+          status?: string
+          suite_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          contact_name?: string | null
+          contact_phone?: string
+          created_at?: string | null
+          created_by?: string | null
+          due_at?: string
+          id?: string
+          office_id?: string | null
+          promise_context?: string | null
+          status?: string
+          suite_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       capability_tokens: {
         Row: {
@@ -1987,6 +2641,57 @@ export type Database = {
           },
         ]
       }
+      finance_brief_cache: {
+        Row: {
+          aging_summary: Json
+          brief_json: Json
+          brief_text: string | null
+          cash_narrative: string | null
+          due_now_count: number
+          freshness_seq: number
+          last_built_at: string
+          office_id: string
+          overdue_count: number
+          pending_approval_count: number
+          provider_health: Json
+          recent_receipts_count: number
+          suite_id: string
+          tenant_id: string
+        }
+        Insert: {
+          aging_summary?: Json
+          brief_json?: Json
+          brief_text?: string | null
+          cash_narrative?: string | null
+          due_now_count?: number
+          freshness_seq?: number
+          last_built_at?: string
+          office_id: string
+          overdue_count?: number
+          pending_approval_count?: number
+          provider_health?: Json
+          recent_receipts_count?: number
+          suite_id: string
+          tenant_id: string
+        }
+        Update: {
+          aging_summary?: Json
+          brief_json?: Json
+          brief_text?: string | null
+          cash_narrative?: string | null
+          due_now_count?: number
+          freshness_seq?: number
+          last_built_at?: string
+          office_id?: string
+          overdue_count?: number
+          pending_approval_count?: number
+          provider_health?: Json
+          recent_receipts_count?: number
+          suite_id?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       finance_connections: {
         Row: {
           created_at: string
@@ -2388,6 +3093,151 @@ export type Database = {
           },
         ]
       }
+      front_desk_configs: {
+        Row: {
+          after_hours_mode: string
+          business_hours: Json
+          busy_mode: string
+          catch_mode: string
+          created_at: string
+          forwarding_status: string
+          greeting_name_override: string | null
+          id: string
+          is_current: boolean
+          last_forwarding_test_at: string | null
+          last_forwarding_test_result: string | null
+          office_id: string
+          phone_number_id: string | null
+          pronunciation_override: string | null
+          public_number_mode: string
+          receptionist_persona: string
+          suite_id: string
+          tenant_id: string
+          timezone: string
+          updated_at: string
+          updated_by_user_id: string | null
+          version_no: number
+        }
+        Insert: {
+          after_hours_mode?: string
+          business_hours?: Json
+          busy_mode?: string
+          catch_mode?: string
+          created_at?: string
+          forwarding_status?: string
+          greeting_name_override?: string | null
+          id?: string
+          is_current?: boolean
+          last_forwarding_test_at?: string | null
+          last_forwarding_test_result?: string | null
+          office_id: string
+          phone_number_id?: string | null
+          pronunciation_override?: string | null
+          public_number_mode?: string
+          receptionist_persona?: string
+          suite_id: string
+          tenant_id: string
+          timezone?: string
+          updated_at?: string
+          updated_by_user_id?: string | null
+          version_no: number
+        }
+        Update: {
+          after_hours_mode?: string
+          business_hours?: Json
+          busy_mode?: string
+          catch_mode?: string
+          created_at?: string
+          forwarding_status?: string
+          greeting_name_override?: string | null
+          id?: string
+          is_current?: boolean
+          last_forwarding_test_at?: string | null
+          last_forwarding_test_result?: string | null
+          office_id?: string
+          phone_number_id?: string | null
+          pronunciation_override?: string | null
+          public_number_mode?: string
+          receptionist_persona?: string
+          suite_id?: string
+          tenant_id?: string
+          timezone?: string
+          updated_at?: string
+          updated_by_user_id?: string | null
+          version_no?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "front_desk_configs_phone_number_id_fkey"
+            columns: ["phone_number_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_phone_numbers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      front_desk_routing_contacts: {
+        Row: {
+          created_at: string
+          email: string | null
+          fallback_mode: string
+          front_desk_config_id: string | null
+          id: string
+          name: string
+          office_id: string
+          phone: string | null
+          role: string
+          sip_uri: string | null
+          sort_order: number
+          suite_id: string
+          tenant_id: string
+          transfer_allowed: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          fallback_mode?: string
+          front_desk_config_id?: string | null
+          id?: string
+          name: string
+          office_id: string
+          phone?: string | null
+          role: string
+          sip_uri?: string | null
+          sort_order?: number
+          suite_id: string
+          tenant_id: string
+          transfer_allowed?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          fallback_mode?: string
+          front_desk_config_id?: string | null
+          id?: string
+          name?: string
+          office_id?: string
+          phone?: string | null
+          role?: string
+          sip_uri?: string | null
+          sort_order?: number
+          suite_id?: string
+          tenant_id?: string
+          transfer_allowed?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "front_desk_routing_contacts_front_desk_config_id_fkey"
+            columns: ["front_desk_config_id"]
+            isOneToOne: false
+            referencedRelation: "front_desk_configs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       front_desk_setup: {
         Row: {
           after_hours_mode: string | null
@@ -2534,6 +3384,89 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "call_sessions"
             referencedColumns: ["call_session_id"]
+          },
+        ]
+      }
+      frontdesk_contacts: {
+        Row: {
+          blocked_at: string | null
+          category: string | null
+          company: string | null
+          contact_id: string
+          created_at: string
+          deleted_at: string | null
+          display_name: string | null
+          email: string | null
+          first_seen_at: string
+          last_call_summary: string | null
+          last_seen_at: string | null
+          merged_into_contact_id: string | null
+          notes: string | null
+          office_id: string
+          phone_e164: string
+          salutation: string | null
+          status: string
+          suite_id: string
+          tags: string[] | null
+          tenant_id: string
+          total_calls: number
+          updated_at: string
+        }
+        Insert: {
+          blocked_at?: string | null
+          category?: string | null
+          company?: string | null
+          contact_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          display_name?: string | null
+          email?: string | null
+          first_seen_at?: string
+          last_call_summary?: string | null
+          last_seen_at?: string | null
+          merged_into_contact_id?: string | null
+          notes?: string | null
+          office_id: string
+          phone_e164: string
+          salutation?: string | null
+          status?: string
+          suite_id: string
+          tags?: string[] | null
+          tenant_id: string
+          total_calls?: number
+          updated_at?: string
+        }
+        Update: {
+          blocked_at?: string | null
+          category?: string | null
+          company?: string | null
+          contact_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          display_name?: string | null
+          email?: string | null
+          first_seen_at?: string
+          last_call_summary?: string | null
+          last_seen_at?: string | null
+          merged_into_contact_id?: string | null
+          notes?: string | null
+          office_id?: string
+          phone_e164?: string
+          salutation?: string | null
+          status?: string
+          suite_id?: string
+          tags?: string[] | null
+          tenant_id?: string
+          total_calls?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "frontdesk_contacts_merged_into_contact_id_fkey"
+            columns: ["merged_into_contact_id"]
+            isOneToOne: false
+            referencedRelation: "frontdesk_contacts"
+            referencedColumns: ["contact_id"]
           },
         ]
       }
@@ -2845,12 +3778,25 @@ export type Database = {
       }
       frontdesk_voicemails: {
         Row: {
+          archived_at: string | null
+          audio_uri: string | null
           business_line_id: string
+          call_reason: string | null
           call_session_id: string | null
+          call_summary: string | null
+          callback_attempted_at: string | null
+          callback_number: string | null
+          callback_status: string | null
+          caller_name: string | null
+          contact_id: string | null
           created_at: string
+          data_collection_json: Json | null
           duration_seconds: number | null
           from_e164: string | null
+          notification_sent_at: string | null
           owner_office_id: string
+          preferred_callback_window: string | null
+          read_at: string | null
           recording_bytes: number
           recording_uri: string | null
           suite_id: string
@@ -2858,15 +3804,30 @@ export type Database = {
           transcript_status: Database["public"]["Enums"]["frontdesk_transcript_status"]
           transcript_text: string | null
           updated_at: string
+          urgency: string | null
           voicemail_id: string
+          wants_callback: boolean | null
         }
         Insert: {
+          archived_at?: string | null
+          audio_uri?: string | null
           business_line_id: string
+          call_reason?: string | null
           call_session_id?: string | null
+          call_summary?: string | null
+          callback_attempted_at?: string | null
+          callback_number?: string | null
+          callback_status?: string | null
+          caller_name?: string | null
+          contact_id?: string | null
           created_at?: string
+          data_collection_json?: Json | null
           duration_seconds?: number | null
           from_e164?: string | null
+          notification_sent_at?: string | null
           owner_office_id: string
+          preferred_callback_window?: string | null
+          read_at?: string | null
           recording_bytes?: number
           recording_uri?: string | null
           suite_id: string
@@ -2874,15 +3835,30 @@ export type Database = {
           transcript_status?: Database["public"]["Enums"]["frontdesk_transcript_status"]
           transcript_text?: string | null
           updated_at?: string
+          urgency?: string | null
           voicemail_id?: string
+          wants_callback?: boolean | null
         }
         Update: {
+          archived_at?: string | null
+          audio_uri?: string | null
           business_line_id?: string
+          call_reason?: string | null
           call_session_id?: string | null
+          call_summary?: string | null
+          callback_attempted_at?: string | null
+          callback_number?: string | null
+          callback_status?: string | null
+          caller_name?: string | null
+          contact_id?: string | null
           created_at?: string
+          data_collection_json?: Json | null
           duration_seconds?: number | null
           from_e164?: string | null
+          notification_sent_at?: string | null
           owner_office_id?: string
+          preferred_callback_window?: string | null
+          read_at?: string | null
           recording_bytes?: number
           recording_uri?: string | null
           suite_id?: string
@@ -2890,7 +3866,9 @@ export type Database = {
           transcript_status?: Database["public"]["Enums"]["frontdesk_transcript_status"]
           transcript_text?: string | null
           updated_at?: string
+          urgency?: string | null
           voicemail_id?: string
+          wants_callback?: boolean | null
         }
         Relationships: [
           {
@@ -2906,6 +3884,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "call_sessions"
             referencedColumns: ["call_session_id"]
+          },
+          {
+            foreignKeyName: "frontdesk_voicemails_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "frontdesk_contacts"
+            referencedColumns: ["contact_id"]
           },
         ]
       }
@@ -3374,6 +4359,356 @@ export type Database = {
         }
         Relationships: []
       }
+      material_bundles: {
+        Row: {
+          category_hint: string | null
+          created_at: string
+          created_by: string | null
+          estimate_draft_id: string | null
+          fetched_at: string
+          id: string
+          kind: Database["public"]["Enums"]["material_bundle_kind"]
+          office_id: string
+          product_payload: Json
+          project_id: string
+          pushed_to_estimate: boolean
+          quantity: number
+          store_id: string | null
+          suite_id: string
+          unit_price: number | null
+        }
+        Insert: {
+          category_hint?: string | null
+          created_at?: string
+          created_by?: string | null
+          estimate_draft_id?: string | null
+          fetched_at: string
+          id?: string
+          kind?: Database["public"]["Enums"]["material_bundle_kind"]
+          office_id: string
+          product_payload: Json
+          project_id: string
+          pushed_to_estimate?: boolean
+          quantity?: number
+          store_id?: string | null
+          suite_id: string
+          unit_price?: number | null
+        }
+        Update: {
+          category_hint?: string | null
+          created_at?: string
+          created_by?: string | null
+          estimate_draft_id?: string | null
+          fetched_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["material_bundle_kind"]
+          office_id?: string
+          product_payload?: Json
+          project_id?: string
+          pushed_to_estimate?: boolean
+          quantity?: number
+          store_id?: string | null
+          suite_id?: string
+          unit_price?: number | null
+        }
+        Relationships: []
+      }
+      materials_search_cache: {
+        Row: {
+          cache_key: string
+          engine: string
+          expires_at: string
+          fetched_at: string
+          payload: Json
+          query_normalized: string
+          store_id: string
+        }
+        Insert: {
+          cache_key: string
+          engine: string
+          expires_at: string
+          fetched_at?: string
+          payload: Json
+          query_normalized: string
+          store_id?: string
+        }
+        Update: {
+          cache_key?: string
+          engine?: string
+          expires_at?: string
+          fetched_at?: string
+          payload?: Json
+          query_normalized?: string
+          store_id?: string
+        }
+        Relationships: []
+      }
+      memory_event_inbox: {
+        Row: {
+          actor_id: string | null
+          attempts: number
+          channel: string | null
+          correlation_id: string
+          created_at: string
+          dead_lettered_at: string | null
+          entity_id: string | null
+          entity_type: string | null
+          event_at: string
+          event_id: string
+          event_type: string
+          idempotency_key: string
+          last_error: string | null
+          needs_approval: boolean
+          office_id: string
+          payload: Json
+          processed_at: string | null
+          receipt_required: boolean
+          risk_tier: string
+          runtime_family: string | null
+          schema_version: string
+          session_id: string | null
+          source_agent: string | null
+          source_record_id: string | null
+          source_surface: string | null
+          source_updated_at: string | null
+          status: string
+          suite_id: string
+          tenant_id: string
+          thread_id: string | null
+          trace_id: string
+          user_id: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          attempts?: number
+          channel?: string | null
+          correlation_id: string
+          created_at?: string
+          dead_lettered_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          event_at: string
+          event_id?: string
+          event_type: string
+          idempotency_key: string
+          last_error?: string | null
+          needs_approval?: boolean
+          office_id: string
+          payload?: Json
+          processed_at?: string | null
+          receipt_required?: boolean
+          risk_tier?: string
+          runtime_family?: string | null
+          schema_version?: string
+          session_id?: string | null
+          source_agent?: string | null
+          source_record_id?: string | null
+          source_surface?: string | null
+          source_updated_at?: string | null
+          status?: string
+          suite_id: string
+          tenant_id: string
+          thread_id?: string | null
+          trace_id: string
+          user_id?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          attempts?: number
+          channel?: string | null
+          correlation_id?: string
+          created_at?: string
+          dead_lettered_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          event_at?: string
+          event_id?: string
+          event_type?: string
+          idempotency_key?: string
+          last_error?: string | null
+          needs_approval?: boolean
+          office_id?: string
+          payload?: Json
+          processed_at?: string | null
+          receipt_required?: boolean
+          risk_tier?: string
+          runtime_family?: string | null
+          schema_version?: string
+          session_id?: string | null
+          source_agent?: string | null
+          source_record_id?: string | null
+          source_surface?: string | null
+          source_updated_at?: string | null
+          status?: string
+          suite_id?: string
+          tenant_id?: string
+          thread_id?: string | null
+          trace_id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      memory_objects: {
+        Row: {
+          approved_at: string | null
+          artifact_origin: string | null
+          channel: string | null
+          confidence: number | null
+          correlation_id: string
+          created_at: string
+          detail: Json
+          embedding: string | null
+          entity_id: string | null
+          entity_type: string | null
+          event_at: string | null
+          executed_at: string | null
+          external_session_id: string | null
+          fresh_until: string | null
+          idempotency_key: string | null
+          is_archived: boolean
+          is_pinned: boolean
+          last_activity_at: string
+          linked_approval_ids: string[]
+          linked_artifact_ids: string[]
+          linked_receipt_ids: string[]
+          linked_workflow_run_ids: string[]
+          memory_id: string
+          memory_type: string
+          office_id: string
+          promoted_at: string | null
+          read_at: string | null
+          recording_provider: string | null
+          runtime_family: string | null
+          schema_version: string
+          session_provider: string | null
+          source_agent: string | null
+          source_record_id: string | null
+          source_surface: string | null
+          source_updated_at: string | null
+          status: string | null
+          suite_id: string
+          summary: string
+          summary_origin: string | null
+          summary_window_end_at: string | null
+          summary_window_start_at: string | null
+          tenant_id: string
+          thread_id: string | null
+          title: string | null
+          trace_id: string
+          transcript_provider: string | null
+          tsv: unknown
+          visibility_scope: string
+        }
+        Insert: {
+          approved_at?: string | null
+          artifact_origin?: string | null
+          channel?: string | null
+          confidence?: number | null
+          correlation_id: string
+          created_at?: string
+          detail?: Json
+          embedding?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          event_at?: string | null
+          executed_at?: string | null
+          external_session_id?: string | null
+          fresh_until?: string | null
+          idempotency_key?: string | null
+          is_archived?: boolean
+          is_pinned?: boolean
+          last_activity_at?: string
+          linked_approval_ids?: string[]
+          linked_artifact_ids?: string[]
+          linked_receipt_ids?: string[]
+          linked_workflow_run_ids?: string[]
+          memory_id?: string
+          memory_type: string
+          office_id: string
+          promoted_at?: string | null
+          read_at?: string | null
+          recording_provider?: string | null
+          runtime_family?: string | null
+          schema_version?: string
+          session_provider?: string | null
+          source_agent?: string | null
+          source_record_id?: string | null
+          source_surface?: string | null
+          source_updated_at?: string | null
+          status?: string | null
+          suite_id: string
+          summary: string
+          summary_origin?: string | null
+          summary_window_end_at?: string | null
+          summary_window_start_at?: string | null
+          tenant_id: string
+          thread_id?: string | null
+          title?: string | null
+          trace_id: string
+          transcript_provider?: string | null
+          tsv?: unknown
+          visibility_scope?: string
+        }
+        Update: {
+          approved_at?: string | null
+          artifact_origin?: string | null
+          channel?: string | null
+          confidence?: number | null
+          correlation_id?: string
+          created_at?: string
+          detail?: Json
+          embedding?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          event_at?: string | null
+          executed_at?: string | null
+          external_session_id?: string | null
+          fresh_until?: string | null
+          idempotency_key?: string | null
+          is_archived?: boolean
+          is_pinned?: boolean
+          last_activity_at?: string
+          linked_approval_ids?: string[]
+          linked_artifact_ids?: string[]
+          linked_receipt_ids?: string[]
+          linked_workflow_run_ids?: string[]
+          memory_id?: string
+          memory_type?: string
+          office_id?: string
+          promoted_at?: string | null
+          read_at?: string | null
+          recording_provider?: string | null
+          runtime_family?: string | null
+          schema_version?: string
+          session_provider?: string | null
+          source_agent?: string | null
+          source_record_id?: string | null
+          source_surface?: string | null
+          source_updated_at?: string | null
+          status?: string | null
+          suite_id?: string
+          summary?: string
+          summary_origin?: string | null
+          summary_window_end_at?: string | null
+          summary_window_start_at?: string | null
+          tenant_id?: string
+          thread_id?: string | null
+          title?: string | null
+          trace_id?: string
+          transcript_provider?: string | null
+          tsv?: unknown
+          visibility_scope?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memory_objects_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["thread_id"]
+          },
+        ]
+      }
       oauth_tokens: {
         Row: {
           access_token: string
@@ -3422,6 +4757,48 @@ export type Database = {
           suite_id?: string
           token_type?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      office_brief_cache: {
+        Row: {
+          brief_json: Json
+          brief_text: string | null
+          due_now_count: number
+          freshness_seq: number
+          last_built_at: string
+          office_id: string
+          overdue_count: number
+          pending_approval_count: number
+          recent_receipts_count: number
+          suite_id: string
+          tenant_id: string
+        }
+        Insert: {
+          brief_json?: Json
+          brief_text?: string | null
+          due_now_count?: number
+          freshness_seq?: number
+          last_built_at?: string
+          office_id: string
+          overdue_count?: number
+          pending_approval_count?: number
+          recent_receipts_count?: number
+          suite_id: string
+          tenant_id: string
+        }
+        Update: {
+          brief_json?: Json
+          brief_text?: string | null
+          due_now_count?: number
+          freshness_seq?: number
+          last_built_at?: string
+          office_id?: string
+          overdue_count?: number
+          pending_approval_count?: number
+          recent_receipts_count?: number
+          suite_id?: string
+          tenant_id?: string
         }
         Relationships: []
       }
@@ -3737,6 +5114,92 @@ export type Database = {
         }
         Relationships: []
       }
+      proactive_candidates: {
+        Row: {
+          action_class: string
+          candidate_id: string
+          confidence: number
+          cooldown_until: string | null
+          created_at: string
+          due_at: string | null
+          entity_id: string | null
+          entity_type: string | null
+          last_activity_at: string
+          needs_approval: boolean
+          office_id: string
+          owner_agent: string
+          receipt_required: boolean
+          recommended_action: string
+          risk_tier: string
+          schema_version: string
+          source_event_ids: string[]
+          source_memory_ids: string[]
+          status: string
+          suite_id: string
+          tenant_id: string
+          thread_id: string | null
+          why_now: string
+        }
+        Insert: {
+          action_class: string
+          candidate_id?: string
+          confidence: number
+          cooldown_until?: string | null
+          created_at?: string
+          due_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          last_activity_at?: string
+          needs_approval?: boolean
+          office_id: string
+          owner_agent: string
+          receipt_required?: boolean
+          recommended_action: string
+          risk_tier: string
+          schema_version?: string
+          source_event_ids?: string[]
+          source_memory_ids?: string[]
+          status?: string
+          suite_id: string
+          tenant_id: string
+          thread_id?: string | null
+          why_now: string
+        }
+        Update: {
+          action_class?: string
+          candidate_id?: string
+          confidence?: number
+          cooldown_until?: string | null
+          created_at?: string
+          due_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          last_activity_at?: string
+          needs_approval?: boolean
+          office_id?: string
+          owner_agent?: string
+          receipt_required?: boolean
+          recommended_action?: string
+          risk_tier?: string
+          schema_version?: string
+          source_event_ids?: string[]
+          source_memory_ids?: string[]
+          status?: string
+          suite_id?: string
+          tenant_id?: string
+          thread_id?: string | null
+          why_now?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proactive_candidates_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["thread_id"]
+          },
+        ]
+      }
       processed_webhooks: {
         Row: {
           document_id: string
@@ -3785,6 +5248,39 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      property_snapshots: {
+        Row: {
+          address: string
+          aerial_video_data: Json | null
+          building_footprint_data: Json | null
+          created_at: string
+          data_jsonb: Json
+          fetched_at: string
+          id: string
+          suite_id: string
+        }
+        Insert: {
+          address: string
+          aerial_video_data?: Json | null
+          building_footprint_data?: Json | null
+          created_at?: string
+          data_jsonb: Json
+          fetched_at?: string
+          id?: string
+          suite_id: string
+        }
+        Update: {
+          address?: string
+          aerial_video_data?: Json | null
+          building_footprint_data?: Json | null
+          created_at?: string
+          data_jsonb?: Json
+          fetched_at?: string
+          id?: string
+          suite_id?: string
         }
         Relationships: []
       }
@@ -3917,6 +5413,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "receipt_items_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "receipts"
+            referencedColumns: ["receipt_id"]
+          },
+        ]
+      }
+      receipt_memory_links: {
+        Row: {
+          created_at: string
+          linked_via: string | null
+          memory_id: string
+          receipt_id: string
+          suite_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          linked_via?: string | null
+          memory_id: string
+          receipt_id: string
+          suite_id: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          linked_via?: string | null
+          memory_id?: string
+          receipt_id?: string
+          suite_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_memory_links_memory_id_fkey"
+            columns: ["memory_id"]
+            isOneToOne: false
+            referencedRelation: "memory_objects"
+            referencedColumns: ["memory_id"]
+          },
+          {
+            foreignKeyName: "receipt_memory_links_receipt_id_fkey"
             columns: ["receipt_id"]
             isOneToOne: false
             referencedRelation: "receipts"
@@ -4059,6 +5597,39 @@ export type Database = {
         }
         Relationships: []
       }
+      receipts_dead_letter: {
+        Row: {
+          dead_letter_id: string
+          failure_count: number
+          failure_reason: string
+          first_failed_at: string
+          last_failed_at: string
+          original_payload: Json
+          receipt_id: string
+          suite_id: string | null
+        }
+        Insert: {
+          dead_letter_id?: string
+          failure_count: number
+          failure_reason: string
+          first_failed_at?: string
+          last_failed_at?: string
+          original_payload: Json
+          receipt_id: string
+          suite_id?: string | null
+        }
+        Update: {
+          dead_letter_id?: string
+          failure_count?: number
+          failure_reason?: string
+          first_failed_at?: string
+          last_failed_at?: string
+          original_payload?: Json
+          receipt_id?: string
+          suite_id?: string | null
+        }
+        Relationships: []
+      }
       release_flags: {
         Row: {
           config: Json
@@ -4092,6 +5663,72 @@ export type Database = {
           tenant_id?: string
           updated_at?: string
           updated_by_user_id?: string | null
+        }
+        Relationships: []
+      }
+      serpapi_budget: {
+        Row: {
+          account_id: string
+          cap: number
+          count: number
+          month: string
+          updated_at: string
+        }
+        Insert: {
+          account_id: string
+          cap?: number
+          count?: number
+          month: string
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string
+          cap?: number
+          count?: number
+          month?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      service_brief_cache: {
+        Row: {
+          brief_json: Json
+          brief_text: string | null
+          due_now_count: number
+          freshness_seq: number
+          last_built_at: string
+          office_id: string
+          overdue_count: number
+          pending_approval_count: number
+          recent_receipts_count: number
+          suite_id: string
+          tenant_id: string
+        }
+        Insert: {
+          brief_json?: Json
+          brief_text?: string | null
+          due_now_count?: number
+          freshness_seq?: number
+          last_built_at?: string
+          office_id: string
+          overdue_count?: number
+          pending_approval_count?: number
+          recent_receipts_count?: number
+          suite_id: string
+          tenant_id: string
+        }
+        Update: {
+          brief_json?: Json
+          brief_text?: string | null
+          due_now_count?: number
+          freshness_seq?: number
+          last_built_at?: string
+          office_id?: string
+          overdue_count?: number
+          pending_approval_count?: number
+          recent_receipts_count?: number
+          suite_id?: string
+          tenant_id?: string
         }
         Relationships: []
       }
@@ -4214,6 +5851,69 @@ export type Database = {
           },
         ]
       }
+      sms_messages: {
+        Row: {
+          body: string
+          created_at: string
+          delivered_at: string | null
+          direction: string
+          error_code: number | null
+          from_number: string
+          id: string
+          last_status_at: string
+          media_urls: Json
+          num_media: number
+          office_id: string
+          sent_at: string
+          status: string
+          suite_id: string
+          tenant_id: string
+          thread_memory_id: string | null
+          to_number: string
+          twilio_message_sid: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          delivered_at?: string | null
+          direction: string
+          error_code?: number | null
+          from_number: string
+          id?: string
+          last_status_at?: string
+          media_urls?: Json
+          num_media?: number
+          office_id: string
+          sent_at?: string
+          status?: string
+          suite_id: string
+          tenant_id: string
+          thread_memory_id?: string | null
+          to_number: string
+          twilio_message_sid: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          delivered_at?: string | null
+          direction?: string
+          error_code?: number | null
+          from_number?: string
+          id?: string
+          last_status_at?: string
+          media_urls?: Json
+          num_media?: number
+          office_id?: string
+          sent_at?: string
+          status?: string
+          suite_id?: string
+          tenant_id?: string
+          thread_memory_id?: string | null
+          to_number?: string
+          twilio_message_sid?: string
+        }
+        Relationships: []
+      }
       suite_profiles: {
         Row: {
           accent_color: string | null
@@ -4271,7 +5971,10 @@ export type Database = {
           team_size: string | null
           timezone: string | null
           tools_planning: string[] | null
+          trade_id: string | null
+          trade_specialty: string | null
           updated_at: string
+          voicemail_email: string | null
           years_in_business: string | null
         }
         Insert: {
@@ -4330,7 +6033,10 @@ export type Database = {
           team_size?: string | null
           timezone?: string | null
           tools_planning?: string[] | null
+          trade_id?: string | null
+          trade_specialty?: string | null
           updated_at?: string
+          voicemail_email?: string | null
           years_in_business?: string | null
         }
         Update: {
@@ -4389,10 +6095,314 @@ export type Database = {
           team_size?: string | null
           timezone?: string | null
           tools_planning?: string[] | null
+          trade_id?: string | null
+          trade_specialty?: string | null
           updated_at?: string
+          voicemail_email?: string | null
           years_in_business?: string | null
         }
         Relationships: []
+      }
+      tenant_a2p_brands: {
+        Row: {
+          approved_at: string | null
+          brand_status: string
+          brand_type: string
+          created_at: string
+          id: string
+          otp_sent_at: string | null
+          otp_verified_at: string | null
+          rejection_reason: string | null
+          submitted_at: string | null
+          suite_id: string
+          tenant_id: string
+          twilio_brand_registration_sid: string | null
+          twilio_brand_sid: string | null
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          brand_status?: string
+          brand_type?: string
+          created_at?: string
+          id?: string
+          otp_sent_at?: string | null
+          otp_verified_at?: string | null
+          rejection_reason?: string | null
+          submitted_at?: string | null
+          suite_id: string
+          tenant_id: string
+          twilio_brand_registration_sid?: string | null
+          twilio_brand_sid?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          brand_status?: string
+          brand_type?: string
+          created_at?: string
+          id?: string
+          otp_sent_at?: string | null
+          otp_verified_at?: string | null
+          rejection_reason?: string | null
+          submitted_at?: string | null
+          suite_id?: string
+          tenant_id?: string
+          twilio_brand_registration_sid?: string | null
+          twilio_brand_sid?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tenant_a2p_campaigns: {
+        Row: {
+          approved_at: string | null
+          brand_id: string
+          campaign_description: string
+          campaign_status: string
+          campaign_use_case: string
+          created_at: string
+          has_embedded_links: boolean
+          has_embedded_phone: boolean
+          help_keywords: string[] | null
+          id: string
+          opt_in_keywords: string[] | null
+          opt_in_message: string | null
+          opt_out_keywords: string[] | null
+          rejection_reason: string | null
+          sample_messages: string[]
+          submitted_at: string | null
+          suite_id: string
+          tenant_id: string
+          twilio_campaign_sid: string | null
+          twilio_messaging_service_sid: string | null
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          brand_id: string
+          campaign_description: string
+          campaign_status?: string
+          campaign_use_case?: string
+          created_at?: string
+          has_embedded_links?: boolean
+          has_embedded_phone?: boolean
+          help_keywords?: string[] | null
+          id?: string
+          opt_in_keywords?: string[] | null
+          opt_in_message?: string | null
+          opt_out_keywords?: string[] | null
+          rejection_reason?: string | null
+          sample_messages?: string[]
+          submitted_at?: string | null
+          suite_id: string
+          tenant_id: string
+          twilio_campaign_sid?: string | null
+          twilio_messaging_service_sid?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          brand_id?: string
+          campaign_description?: string
+          campaign_status?: string
+          campaign_use_case?: string
+          created_at?: string
+          has_embedded_links?: boolean
+          has_embedded_phone?: boolean
+          help_keywords?: string[] | null
+          id?: string
+          opt_in_keywords?: string[] | null
+          opt_in_message?: string | null
+          opt_out_keywords?: string[] | null
+          rejection_reason?: string | null
+          sample_messages?: string[]
+          submitted_at?: string | null
+          suite_id?: string
+          tenant_id?: string
+          twilio_campaign_sid?: string | null
+          twilio_messaging_service_sid?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_a2p_campaigns_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_a2p_brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_a2p_registrations: {
+        Row: {
+          brand_id: string | null
+          campaign_id: string | null
+          created_at: string
+          id: string
+          last_verified_at: string | null
+          registered_at: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          brand_id?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          last_verified_at?: string | null
+          registered_at?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          last_verified_at?: string | null
+          registered_at?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tenant_authorized_reps: {
+        Row: {
+          created_at: string
+          dob_vault_secret_id: string | null
+          email: string
+          first_name: string
+          id: string
+          last_name: string
+          phone_e164: string
+          ssn_last4_vault_secret_id: string | null
+          suite_id: string
+          tenant_id: string
+          title: string
+          trust_profile_id: string
+          twilio_end_user_sid: string | null
+          twilio_end_user_type: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          dob_vault_secret_id?: string | null
+          email: string
+          first_name: string
+          id?: string
+          last_name: string
+          phone_e164: string
+          ssn_last4_vault_secret_id?: string | null
+          suite_id: string
+          tenant_id: string
+          title: string
+          trust_profile_id: string
+          twilio_end_user_sid?: string | null
+          twilio_end_user_type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          dob_vault_secret_id?: string | null
+          email?: string
+          first_name?: string
+          id?: string
+          last_name?: string
+          phone_e164?: string
+          ssn_last4_vault_secret_id?: string | null
+          suite_id?: string
+          tenant_id?: string
+          title?: string
+          trust_profile_id?: string
+          twilio_end_user_sid?: string | null
+          twilio_end_user_type?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_authorized_reps_trust_profile_id_fkey"
+            columns: ["trust_profile_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_trust_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_cnam_records: {
+        Row: {
+          approved_at: string | null
+          caller_id_lookup_enabled: boolean
+          cnam_display_name: string
+          cnam_status: string
+          created_at: string
+          id: string
+          phone_number_id: string
+          raw_business_name: string
+          submitted_at: string | null
+          suite_id: string
+          tenant_id: string
+          trust_profile_id: string
+          twilio_cnam_bundle_sid: string | null
+          twilio_cnam_channel_endpoint_sid: string | null
+          twilio_cnam_end_user_sid: string | null
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          caller_id_lookup_enabled?: boolean
+          cnam_display_name: string
+          cnam_status?: string
+          created_at?: string
+          id?: string
+          phone_number_id: string
+          raw_business_name: string
+          submitted_at?: string | null
+          suite_id: string
+          tenant_id: string
+          trust_profile_id: string
+          twilio_cnam_bundle_sid?: string | null
+          twilio_cnam_channel_endpoint_sid?: string | null
+          twilio_cnam_end_user_sid?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          caller_id_lookup_enabled?: boolean
+          cnam_display_name?: string
+          cnam_status?: string
+          created_at?: string
+          id?: string
+          phone_number_id?: string
+          raw_business_name?: string
+          submitted_at?: string | null
+          suite_id?: string
+          tenant_id?: string
+          trust_profile_id?: string
+          twilio_cnam_bundle_sid?: string | null
+          twilio_cnam_channel_endpoint_sid?: string | null
+          twilio_cnam_end_user_sid?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_cnam_records_phone_number_id_fkey"
+            columns: ["phone_number_id"]
+            isOneToOne: true
+            referencedRelation: "tenant_phone_numbers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_cnam_records_trust_profile_id_fkey"
+            columns: ["trust_profile_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_trust_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tenant_memberships: {
         Row: {
@@ -4423,6 +6433,188 @@ export type Database = {
           },
         ]
       }
+      tenant_phone_numbers: {
+        Row: {
+          attached_to_agent_id: string | null
+          capabilities: Json
+          created_at: string
+          elevenlabs_phone_number_id: string | null
+          id: string
+          monthly_cost_cents: number | null
+          office_id: string
+          phone_number: string
+          purchase_idempotency_key: string | null
+          purchased_at: string | null
+          released_at: string | null
+          sms_enabled: boolean
+          status: string
+          suite_id: string
+          tenant_id: string
+          trust_profile_id: string | null
+          twilio_friendly_name: string | null
+          twilio_sid: string
+          updated_at: string
+          voice_enabled: boolean
+        }
+        Insert: {
+          attached_to_agent_id?: string | null
+          capabilities?: Json
+          created_at?: string
+          elevenlabs_phone_number_id?: string | null
+          id?: string
+          monthly_cost_cents?: number | null
+          office_id: string
+          phone_number: string
+          purchase_idempotency_key?: string | null
+          purchased_at?: string | null
+          released_at?: string | null
+          sms_enabled?: boolean
+          status?: string
+          suite_id: string
+          tenant_id: string
+          trust_profile_id?: string | null
+          twilio_friendly_name?: string | null
+          twilio_sid: string
+          updated_at?: string
+          voice_enabled?: boolean
+        }
+        Update: {
+          attached_to_agent_id?: string | null
+          capabilities?: Json
+          created_at?: string
+          elevenlabs_phone_number_id?: string | null
+          id?: string
+          monthly_cost_cents?: number | null
+          office_id?: string
+          phone_number?: string
+          purchase_idempotency_key?: string | null
+          purchased_at?: string | null
+          released_at?: string | null
+          sms_enabled?: boolean
+          status?: string
+          suite_id?: string
+          tenant_id?: string
+          trust_profile_id?: string | null
+          twilio_friendly_name?: string | null
+          twilio_sid?: string
+          updated_at?: string
+          voice_enabled?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_phone_numbers_trust_profile_id_fkey"
+            columns: ["trust_profile_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_trust_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_trust_profiles: {
+        Row: {
+          address_city: string
+          address_country: string
+          address_state: string
+          address_street: string
+          address_zip: string
+          branded_calling_display_name: string | null
+          branded_calling_enabled: boolean
+          business_type: string
+          cnam_approved_at: string | null
+          created_at: string
+          dba_name: string | null
+          dispute_count: number
+          dispute_submitted_at: string | null
+          ein_vault_secret_id: string | null
+          id: string
+          industry_code: string | null
+          kyb_collected_at: string | null
+          legal_business_name: string
+          office_id: string
+          profile_approved_at: string | null
+          rejection_code: string | null
+          rejection_fields: string[] | null
+          rejection_reason: string | null
+          ssn_vault_secret_id: string | null
+          suite_id: string
+          tenant_id: string
+          trust_state: string
+          twilio_cnam_bundle_sid: string | null
+          twilio_secondary_profile_sid: string | null
+          twilio_shaken_bundle_sid: string | null
+          twilio_voice_integrity_bundle_sid: string | null
+          updated_at: string
+        }
+        Insert: {
+          address_city: string
+          address_country?: string
+          address_state: string
+          address_street: string
+          address_zip: string
+          branded_calling_display_name?: string | null
+          branded_calling_enabled?: boolean
+          business_type: string
+          cnam_approved_at?: string | null
+          created_at?: string
+          dba_name?: string | null
+          dispute_count?: number
+          dispute_submitted_at?: string | null
+          ein_vault_secret_id?: string | null
+          id?: string
+          industry_code?: string | null
+          kyb_collected_at?: string | null
+          legal_business_name: string
+          office_id: string
+          profile_approved_at?: string | null
+          rejection_code?: string | null
+          rejection_fields?: string[] | null
+          rejection_reason?: string | null
+          ssn_vault_secret_id?: string | null
+          suite_id: string
+          tenant_id: string
+          trust_state?: string
+          twilio_cnam_bundle_sid?: string | null
+          twilio_secondary_profile_sid?: string | null
+          twilio_shaken_bundle_sid?: string | null
+          twilio_voice_integrity_bundle_sid?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address_city?: string
+          address_country?: string
+          address_state?: string
+          address_street?: string
+          address_zip?: string
+          branded_calling_display_name?: string | null
+          branded_calling_enabled?: boolean
+          business_type?: string
+          cnam_approved_at?: string | null
+          created_at?: string
+          dba_name?: string | null
+          dispute_count?: number
+          dispute_submitted_at?: string | null
+          ein_vault_secret_id?: string | null
+          id?: string
+          industry_code?: string | null
+          kyb_collected_at?: string | null
+          legal_business_name?: string
+          office_id?: string
+          profile_approved_at?: string | null
+          rejection_code?: string | null
+          rejection_fields?: string[] | null
+          rejection_reason?: string | null
+          ssn_vault_secret_id?: string | null
+          suite_id?: string
+          tenant_id?: string
+          trust_state?: string
+          twilio_cnam_bundle_sid?: string | null
+          twilio_secondary_profile_sid?: string | null
+          twilio_shaken_bundle_sid?: string | null
+          twilio_voice_integrity_bundle_sid?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tenants: {
         Row: {
           created_at: string
@@ -4438,6 +6630,116 @@ export type Database = {
           created_at?: string
           name?: string
           tenant_id?: string
+        }
+        Relationships: []
+      }
+      thread_brief_cache: {
+        Row: {
+          freshness_seq: number
+          last_built_at: string
+          last_promise: string | null
+          latest_receipt_id: string | null
+          next_best_action: Json
+          pending_blockers: Json
+          suite_id: string
+          summary: string | null
+          tenant_id: string
+          thread_id: string
+        }
+        Insert: {
+          freshness_seq?: number
+          last_built_at?: string
+          last_promise?: string | null
+          latest_receipt_id?: string | null
+          next_best_action?: Json
+          pending_blockers?: Json
+          suite_id: string
+          summary?: string | null
+          tenant_id: string
+          thread_id: string
+        }
+        Update: {
+          freshness_seq?: number
+          last_built_at?: string
+          last_promise?: string | null
+          latest_receipt_id?: string | null
+          next_best_action?: Json
+          pending_blockers?: Json
+          suite_id?: string
+          summary?: string | null
+          tenant_id?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "thread_brief_cache_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: true
+            referencedRelation: "threads"
+            referencedColumns: ["thread_id"]
+          },
+        ]
+      }
+      threads: {
+        Row: {
+          canonical_entity_id: string | null
+          canonical_entity_type: string | null
+          created_at: string
+          finance_thread_subtype: string | null
+          first_event_at: string
+          last_activity_at: string
+          latest_approval_id: string | null
+          latest_memory_id: string | null
+          latest_receipt_id: string | null
+          office_id: string
+          participants: string[]
+          status: string
+          suite_id: string
+          tags: string[]
+          tenant_id: string
+          thread_id: string
+          thread_type: string
+          title: string | null
+        }
+        Insert: {
+          canonical_entity_id?: string | null
+          canonical_entity_type?: string | null
+          created_at?: string
+          finance_thread_subtype?: string | null
+          first_event_at?: string
+          last_activity_at?: string
+          latest_approval_id?: string | null
+          latest_memory_id?: string | null
+          latest_receipt_id?: string | null
+          office_id: string
+          participants?: string[]
+          status?: string
+          suite_id: string
+          tags?: string[]
+          tenant_id: string
+          thread_id?: string
+          thread_type: string
+          title?: string | null
+        }
+        Update: {
+          canonical_entity_id?: string | null
+          canonical_entity_type?: string | null
+          created_at?: string
+          finance_thread_subtype?: string | null
+          first_event_at?: string
+          last_activity_at?: string
+          latest_approval_id?: string | null
+          latest_memory_id?: string | null
+          latest_receipt_id?: string | null
+          office_id?: string
+          participants?: string[]
+          status?: string
+          suite_id?: string
+          tags?: string[]
+          tenant_id?: string
+          thread_id?: string
+          thread_type?: string
+          title?: string | null
         }
         Relationships: []
       }
@@ -4477,6 +6779,84 @@ export type Database = {
           prompt_tokens?: number
           suite_id?: string | null
           total_tokens?: number
+        }
+        Relationships: []
+      }
+      tool_chain_beacons: {
+        Row: {
+          artifact_type: string | null
+          fired_at: string
+          id: string
+          invoke_correlation_id: string | null
+          record_count: number | null
+          tenant_id: string
+          tool_name: string
+          user_id: string | null
+        }
+        Insert: {
+          artifact_type?: string | null
+          fired_at?: string
+          id?: string
+          invoke_correlation_id?: string | null
+          record_count?: number | null
+          tenant_id: string
+          tool_name: string
+          user_id?: string | null
+        }
+        Update: {
+          artifact_type?: string | null
+          fired_at?: string
+          id?: string
+          invoke_correlation_id?: string | null
+          record_count?: number | null
+          tenant_id?: string
+          tool_name?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      tool_envelope_shapes: {
+        Row: {
+          body_keys: string[]
+          content_type: string | null
+          first_seen: string
+          flagged_as_novel: boolean
+          has_nested_arguments: boolean
+          id: string
+          last_seen: string
+          raw_body_len: number | null
+          sample_count: number
+          shape_hash: string
+          tenant_id: string
+          tool_name: string
+        }
+        Insert: {
+          body_keys?: string[]
+          content_type?: string | null
+          first_seen?: string
+          flagged_as_novel?: boolean
+          has_nested_arguments?: boolean
+          id?: string
+          last_seen?: string
+          raw_body_len?: number | null
+          sample_count?: number
+          shape_hash: string
+          tenant_id: string
+          tool_name: string
+        }
+        Update: {
+          body_keys?: string[]
+          content_type?: string | null
+          first_seen?: string
+          flagged_as_novel?: boolean
+          has_nested_arguments?: boolean
+          id?: string
+          last_seen?: string
+          raw_body_len?: number | null
+          sample_count?: number
+          shape_hash?: string
+          tenant_id?: string
+          tool_name?: string
         }
         Relationships: []
       }
@@ -4524,6 +6904,71 @@ export type Database = {
           trace_id?: string
         }
         Relationships: []
+      }
+      trust_state_transitions: {
+        Row: {
+          created_at: string
+          event_type: string
+          from_state: string
+          id: string
+          previous_receipt_id: string | null
+          receipt_id: string | null
+          retry_count: number
+          suite_id: string
+          tenant_id: string
+          to_state: string
+          trust_profile_id: string
+          twilio_rejection_code: string | null
+          twilio_rejection_reason: string | null
+          twilio_resource_sid: string | null
+          twilio_status: string | null
+          worker_job_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          from_state: string
+          id?: string
+          previous_receipt_id?: string | null
+          receipt_id?: string | null
+          retry_count?: number
+          suite_id: string
+          tenant_id: string
+          to_state: string
+          trust_profile_id: string
+          twilio_rejection_code?: string | null
+          twilio_rejection_reason?: string | null
+          twilio_resource_sid?: string | null
+          twilio_status?: string | null
+          worker_job_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          from_state?: string
+          id?: string
+          previous_receipt_id?: string | null
+          receipt_id?: string | null
+          retry_count?: number
+          suite_id?: string
+          tenant_id?: string
+          to_state?: string
+          trust_profile_id?: string
+          twilio_rejection_code?: string | null
+          twilio_rejection_reason?: string | null
+          twilio_resource_sid?: string | null
+          twilio_status?: string | null
+          worker_job_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trust_state_transitions_trust_profile_id_fkey"
+            columns: ["trust_profile_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_trust_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -4782,6 +7227,7 @@ export type Database = {
       complete_outbox_job: { Args: { p_job_id: string }; Returns: undefined }
       current_office_id: { Args: never; Returns: string }
       current_suite_id: { Args: never; Returns: string }
+      expire_orphan_ringing_calls: { Args: never; Returns: undefined }
       fail_outbox_job: {
         Args: { p_error: string; p_job_id: string }
         Returns: undefined
@@ -4876,6 +7322,75 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_serpapi_budget: {
+        Args: { p_account_id: string; p_cap?: number; p_month: string }
+        Returns: number
+      }
+      lookup_contact_by_phone: {
+        Args: { p_phone: string; p_suite_id: string }
+        Returns: Json
+      }
+      mveo_detect_low_success_rate: {
+        Args: never
+        Returns: {
+          detected_count: number
+        }[]
+      }
+      mveo_detect_missing_show_cards: {
+        Args: never
+        Returns: {
+          detected_count: number
+        }[]
+      }
+      mveo_detect_missing_task_rate: {
+        Args: never
+        Returns: {
+          detected_count: number
+        }[]
+      }
+      mveo_detect_novel_envelope_shapes: {
+        Args: never
+        Returns: {
+          detected_count: number
+        }[]
+      }
+      mveo_detect_session_quality_low: {
+        Args: never
+        Returns: {
+          detected_count: number
+        }[]
+      }
+      mveo_insert_incident: {
+        Args: {
+          p_component: string
+          p_correlation_id?: string
+          p_dedupe_window?: string
+          p_description: string
+          p_fingerprint: string
+          p_metadata: Json
+          p_severity: string
+          p_source: string
+          p_tenant_id: string
+          p_title: string
+        }
+        Returns: string
+      }
+      mveo_record_envelope_sample: {
+        Args: {
+          p_body_keys: string[]
+          p_content_type: string
+          p_has_nested_arguments: boolean
+          p_raw_body_len: number
+          p_shape_hash: string
+          p_tenant_id: string
+          p_tool_name: string
+        }
+        Returns: undefined
+      }
+      mveo_run_ava_paint_canary: { Args: never; Returns: number }
+      resolve_personalization_by_phone:
+        | { Args: { p_phone: string }; Returns: Json }
+        | { Args: { p_caller_id?: string; p_phone: string }; Returns: Json }
       rpc_approve_request: {
         Args: {
           p_approval_hash: string
@@ -5215,6 +7730,71 @@ export type Database = {
           vector_similarity: number
         }[]
       }
+      search_memory_objects: {
+        Args: {
+          p_date_range_end?: string
+          p_date_range_start?: string
+          p_entity_id?: string
+          p_entity_type?: string
+          p_limit?: number
+          p_memory_types?: string[]
+          p_min_confidence?: number
+          p_office_id: string
+          p_query_embedding?: string
+          p_query_text?: string
+          p_suite_id: string
+          p_tags?: string[]
+          p_tenant_id: string
+          p_thread_id?: string
+          p_visibility_scope?: string
+        }
+        Returns: {
+          approved_at: string
+          artifact_origin: string
+          channel: string
+          confidence: number
+          correlation_id: string
+          created_at: string
+          detail: Json
+          entity_id: string
+          entity_type: string
+          event_at: string
+          executed_at: string
+          external_session_id: string
+          fresh_until: string
+          idempotency_key: string
+          last_activity_at: string
+          linked_approval_ids: string[]
+          linked_artifact_ids: string[]
+          linked_receipt_ids: string[]
+          linked_workflow_run_ids: string[]
+          memory_id: string
+          memory_type: string
+          office_id: string
+          promoted_at: string
+          recording_provider: string
+          runtime_family: string
+          schema_version: string
+          score: number
+          session_provider: string
+          source_agent: string
+          source_record_id: string
+          source_surface: string
+          source_updated_at: string
+          status: string
+          suite_id: string
+          summary: string
+          summary_origin: string
+          summary_window_end_at: string
+          summary_window_start_at: string
+          tenant_id: string
+          thread_id: string
+          title: string
+          trace_id: string
+          transcript_provider: string
+          visibility_scope: string
+        }[]
+      }
       trust_apply_retention: {
         Args: {
           p_outbox_dead_letter_days?: number
@@ -5302,6 +7882,18 @@ export type Database = {
         | "quarantined"
         | "canceled"
       app_role: "admin" | "operator" | "viewer"
+      discipline:
+        | "A"
+        | "S"
+        | "M"
+        | "E"
+        | "P"
+        | "FP"
+        | "C"
+        | "L"
+        | "Specs"
+        | "Schedules"
+        | "Addenda"
       frontdesk_a2p_status:
         | "unknown"
         | "pending"
@@ -5325,6 +7917,21 @@ export type Database = {
         | "released"
         | "failed"
       frontdesk_transcript_status: "pending" | "complete" | "failed"
+      material_bundle_kind: "product" | "supplier_line"
+      tariff_flag:
+        | "section_232_steel"
+        | "section_232_aluminum"
+        | "softwood_lumber"
+        | "none"
+      truth_class:
+        | "observed"
+        | "derived"
+        | "assumed"
+        | "field_confirmed"
+        | "vendor_confirmed"
+        | "permit_confirmed"
+        | "user_skipped"
+        | "user_overridden"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -5474,6 +8081,19 @@ export const Constants = {
         "canceled",
       ],
       app_role: ["admin", "operator", "viewer"],
+      discipline: [
+        "A",
+        "S",
+        "M",
+        "E",
+        "P",
+        "FP",
+        "C",
+        "L",
+        "Specs",
+        "Schedules",
+        "Addenda",
+      ],
       frontdesk_a2p_status: [
         "unknown",
         "pending",
@@ -5500,6 +8120,23 @@ export const Constants = {
         "failed",
       ],
       frontdesk_transcript_status: ["pending", "complete", "failed"],
+      material_bundle_kind: ["product", "supplier_line"],
+      tariff_flag: [
+        "section_232_steel",
+        "section_232_aluminum",
+        "softwood_lumber",
+        "none",
+      ],
+      truth_class: [
+        "observed",
+        "derived",
+        "assumed",
+        "field_confirmed",
+        "vendor_confirmed",
+        "permit_confirmed",
+        "user_skipped",
+        "user_overridden",
+      ],
     },
   },
 } as const

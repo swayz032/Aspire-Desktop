@@ -1,18 +1,30 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Platform, TextInput, Switch, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Platform, TextInput, Switch, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Colors, Spacing, Typography, BorderRadius } from '@/constants/tokens';
+import { Colors } from '@/constants/tokens';
 import { DesktopShell } from '@/components/desktop/DesktopShell';
+import { InboxHubNavigation } from '@/components/inbox-hub/InboxHubNavigation';
+import { inboxNavigationStyles } from '@/components/inbox-hub/inboxNavigationStyles';
+import { magicBoardStyles } from '@/components/inbox-hub/magicBoardStyles';
 import { mailApi, initMailApi, DomainSearchResult } from '@/lib/mailApi';
 import { useAuthFetch } from '@/lib/authenticatedFetch';
-import type { MailProvider, MailOnboardingState, OnboardingCheck, DnsPlanRecord, MailSetupReceipt, DomainMode, EliConfig, DnsCheckResult } from '@/types/mailbox';
+import type { MailProvider, MailOnboardingState, OnboardingCheck, DnsPlanRecord, DomainMode, DnsCheckResult } from '@/types/mailbox';
 import { PageErrorBoundary } from '@/components/PageErrorBoundary';
 import { devError } from '@/lib/devLog';
 
 const STEPS = ['Choose Provider', 'Configure', 'Verify', 'Enable Eli'];
 
 const IS_OPERATOR = true;
+
+function MailboxSetupShell({ children }: { children: React.ReactNode }) {
+  if (Platform.OS !== 'web') return <DesktopShell>{children}</DesktopShell>;
+  return <div className="mb-app ih-app ih-setup-app">
+    <style>{magicBoardStyles + inboxNavigationStyles}</style>
+    <InboxHubNavigation current="setup"/>
+    {children}
+  </div>;
+}
 
 function MailboxSetupContent() {
   const router = useRouter();
@@ -27,7 +39,6 @@ function MailboxSetupContent() {
   const [jobId, setJobId] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [onboarding, setOnboarding] = useState<MailOnboardingState>({});
-  const [receipts, setReceipts] = useState<MailSetupReceipt[]>([]);
   const [loading, setLoading] = useState(false);
   const [domainInput, setDomainInput] = useState('');
   const [mailboxInput, setMailboxInput] = useState('');
@@ -50,7 +61,6 @@ function MailboxSetupContent() {
     try {
       const data = await mailApi.runChecks(jId);
       setOnboarding(prev => ({ ...prev, checks: data.checks }));
-      fetchReceipts(jId);
       // If all checks pass, auto-advance to step 3 (Enable Eli)
       const allPassed = data.checks?.every((c: any) => c.status === 'PASS' || c.status === 'SKIP');
       if (allPassed) {
@@ -82,7 +92,6 @@ function MailboxSetupContent() {
       // Use saved jobId — do NOT call resumeFromJob (it would clobber our OAuth state)
       if (savedJobId) {
         setJobId(savedJobId);
-        fetchReceipts(savedJobId);
         // Auto-run verification checks so user doesn't get stuck
         autoRunChecksForGoogle(savedJobId);
       }
@@ -147,7 +156,6 @@ function MailboxSetupContent() {
         }
       }
 
-      fetchReceipts(jId);
     } catch (e) {
       devError('Failed to resume job', e);
       sessionStorage.removeItem('mailSetupJobId');
@@ -161,17 +169,7 @@ function MailboxSetupContent() {
     if (savedJobId) {
       setJobId(savedJobId);
       await resumeFromJob(savedJobId);
-      fetchReceipts(savedJobId);
     }
-  };
-
-  const fetchReceipts = async (jId?: string) => {
-    const id = jId || jobId;
-    if (!id) return;
-    try {
-      const data = await mailApi.getReceipts(id);
-      setReceipts(data.receipts || []);
-    } catch (e) { devError(e); }
   };
 
   const handleSelectProvider = async (provider: MailProvider) => {
@@ -184,7 +182,6 @@ function MailboxSetupContent() {
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('mailSetupJobId', newJobId);
       }
-      fetchReceipts(newJobId);
       setCurrentStep(1);
     } catch (e) { devError(e); }
     setLoading(false);
@@ -204,7 +201,6 @@ function MailboxSetupContent() {
         dnsPlan: result.dnsPlan,
         mailboxes: [{ email: `${mb}@${domainInput.trim()}`, displayName: dn }],
       }));
-      fetchReceipts();
       setCurrentStep(2);
     } catch (e) { devError(e); }
     setLoading(false);
@@ -216,7 +212,6 @@ function MailboxSetupContent() {
     try {
       const result = await mailApi.checkDns(jobId);
       setOnboarding(prev => ({ ...prev, dnsStatus: result.dnsStatus }));
-      fetchReceipts();
     } catch (e) { devError(e); }
     setDnsChecking(false);
   };
@@ -251,13 +246,11 @@ function MailboxSetupContent() {
             dnsPlan: result.dnsPlan,
             mailboxes: [{ email: `${brandName}@${domain}`, displayName: 'Business Email' }],
           }));
-          fetchReceipts();
           setCurrentStep(2);
         }
       } else {
         const result = await mailApi.requestDomainPurchase(jobId, domain);
         setPurchaseStatus(result.status);
-        fetchReceipts();
       }
     } catch (e) { devError(e); }
     setLoading(false);
@@ -280,7 +273,6 @@ function MailboxSetupContent() {
           oauthStatus: { connectedEmail: result.email, scopes: result.scopes },
           mailboxes: [{ email: result.email, displayName: 'Google Workspace' }],
         }));
-        fetchReceipts();
         setCurrentStep(2);
       }
     } catch (e) { devError(e); }
@@ -293,7 +285,6 @@ function MailboxSetupContent() {
     try {
       const data = await mailApi.runChecks(jobId);
       setOnboarding(prev => ({ ...prev, checks: data.checks }));
-      fetchReceipts();
     } catch (e) { devError(e); }
     setChecksRunning(false);
   };
@@ -309,7 +300,6 @@ function MailboxSetupContent() {
     };
     try {
       await mailApi.applyEliPolicy(jobId, eli);
-      fetchReceipts();
     } catch (e) { devError(e); }
   };
 
@@ -320,7 +310,6 @@ function MailboxSetupContent() {
       const data = await mailApi.activate(jobId);
       setActivatedEmail(data.account?.email || '');
       setCompleted(true);
-      fetchReceipts();
       if (typeof window !== 'undefined') {
         sessionStorage.removeItem('mailSetupJobId');
       }
@@ -345,7 +334,7 @@ function MailboxSetupContent() {
 
   if (completed) {
     return (
-      <DesktopShell>
+      <MailboxSetupShell>
         <View style={s.page}>
           <View style={s.completionContainer}>
             <View style={s.completionIcon}>
@@ -383,7 +372,6 @@ function MailboxSetupContent() {
                   setDomainSearchResults([]);
                   setSelectedDomainResult(null);
                   setPurchaseStatus(null);
-                  setReceipts([]);
                 }}
               >
                 <Ionicons name="add-circle-outline" size={18} color={Colors.text.secondary} />
@@ -392,202 +380,165 @@ function MailboxSetupContent() {
             </View>
           </View>
         </View>
-      </DesktopShell>
+      </MailboxSetupShell>
     );
   }
 
   return (
-    <DesktopShell>
+    <MailboxSetupShell>
       <View style={s.page}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
-          {/* Header */}
           <View style={s.header}>
-            <View style={s.headerLeft}>
-              <Pressable onPress={() => router.back()} style={({ hovered }: any) => [s.backBtn, hovered && s.backBtnHover]}>
-                <Ionicons name="arrow-back" size={18} color={Colors.text.secondary} />
-              </Pressable>
-              <View>
-                <Text style={s.headerTitle}>Mailbox Setup</Text>
-                <Text style={s.headerSubtitle}>Provision Aspire Business Email or connect Google Workspace / Gmail.</Text>
-              </View>
-            </View>
-            <View style={s.headerRight}>
-              <Pressable
-                style={({ hovered }: any) => [s.headerAction, hovered && s.headerActionHover]}
-                onPress={() => router.push('/(tabs)/receipts' as any)}
-              >
-                <Ionicons name="receipt-outline" size={16} color={Colors.text.secondary} />
-                <Text style={s.headerActionText}>View Receipts</Text>
-              </Pressable>
-              <Pressable style={({ hovered }: any) => [s.headerAction, hovered && s.headerActionHover]}>
-                <Ionicons name="help-circle-outline" size={16} color={Colors.text.secondary} />
-                <Text style={s.headerActionText}>Help</Text>
-              </Pressable>
-            </View>
+            {Platform.OS !== 'web' && <Pressable accessibilityRole="button" accessibilityLabel="Back to Inbox Hub"
+              onPress={() => router.push('/(tabs)/inbox')}
+              style={({ hovered }: any) => [s.backBtn, hovered && s.backBtnHover]}
+            >
+              <Ionicons name="arrow-back" size={18} color="#dbe8f1" />
+            </Pressable>}
+            <Text accessibilityRole="header" style={s.headerTitle}>Mailbox Setup</Text>
+          </View>
+          <View style={s.stepper}>
+            {STEPS.map((step, i) => {
+              const isActive = i === currentStep;
+              const isDone = i < currentStep;
+              return (
+                <Pressable
+                  key={step}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isActive, disabled: !isDone }}
+                  disabled={!isDone}
+                  style={s.stepRow}
+                  onPress={() => { if (isDone) setCurrentStep(i); }}
+                >
+                  <View style={[s.stepCircle, isActive && s.stepCircleActive, isDone && s.stepCircleDone]}>
+                    {isDone ? (
+                      <Ionicons name="checkmark" size={14} color="#fff" />
+                    ) : (
+                      <Text style={[s.stepNumber, isActive && s.stepNumberActive]}>{i + 1}</Text>
+                    )}
+                  </View>
+                  {i < STEPS.length - 1 && (
+                    <View style={[s.stepLine, isDone && s.stepLineDone]} />
+                  )}
+                  <Text style={[s.stepLabel, isActive && s.stepLabelActive, isDone && s.stepLabelDone]}>{step}</Text>
+                </Pressable>
+              );
+            })}
           </View>
 
-          {/* Two-column body */}
-          <View style={s.body}>
-            {/* Left column: Stepper + Content */}
-            <View style={s.leftCol}>
-              {/* Stepper */}
-              <View style={s.stepper}>
-                {STEPS.map((step, i) => {
-                  const isActive = i === currentStep;
-                  const isDone = i < currentStep;
-                  return (
-                    <Pressable
-                      key={i}
-                      style={s.stepRow}
-                      onPress={() => { if (isDone) setCurrentStep(i); }}
-                    >
-                      <View style={[s.stepCircle, isActive && s.stepCircleActive, isDone && s.stepCircleDone]}>
-                        {isDone ? (
-                          <Ionicons name="checkmark" size={14} color="#fff" />
-                        ) : (
-                          <Text style={[s.stepNumber, isActive && s.stepNumberActive]}>{i}</Text>
-                        )}
-                      </View>
-                      {i < STEPS.length - 1 && (
-                        <View style={[s.stepLine, isDone && s.stepLineDone]} />
-                      )}
-                      <Text style={[s.stepLabel, isActive && s.stepLabelActive, isDone && s.stepLabelDone]}>{step}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              {/* Step content */}
-              <View style={s.stepContent}>
-                {currentStep === 0 && (
-                  <Step0ChooseProvider onSelect={handleSelectProvider} loading={loading} />
-                )}
-                {currentStep === 1 && onboarding.provider === 'POLARIS' && (
-                  <Step1APolaris
-                    domainMode={domainMode}
-                    setDomainMode={setDomainMode}
-                    domainInput={domainInput}
-                    setDomainInput={setDomainInput}
-                    mailboxInput={mailboxInput}
-                    setMailboxInput={setMailboxInput}
-                    displayNameInput={displayNameInput}
-                    setDisplayNameInput={setDisplayNameInput}
-                    onSave={handleSaveDomain}
-                    loading={loading}
-                    onboarding={onboarding}
-                    dnsChecking={dnsChecking}
-                    onCheckDns={handleCheckDns}
-                    domainSearchQuery={domainSearchQuery}
-                    setDomainSearchQuery={setDomainSearchQuery}
-                    domainSearchResults={domainSearchResults}
-                    domainSearching={domainSearching}
-                    onSearchDomains={handleSearchDomains}
-                    selectedDomainResult={selectedDomainResult}
-                    setSelectedDomainResult={setSelectedDomainResult}
-                    onDomainPurchase={handleDomainPurchase}
-                    purchaseStatus={purchaseStatus}
-                    isOperator={IS_OPERATOR}
-                  />
-                )}
-                {currentStep === 1 && onboarding.provider === 'GOOGLE' && (
-                  <Step1BGoogle onConnect={handleConnectGoogle} loading={loading} oauthStatus={onboarding.oauthStatus} />
-                )}
-                {currentStep === 2 && (
-                  <Step2Verify
-                    checks={onboarding.checks || []}
-                    onRunChecks={handleRunChecks}
-                    running={checksRunning}
-                    onContinue={() => setCurrentStep(3)}
-                  />
-                )}
-                {currentStep === 3 && (
-                  <Step3Eli
-                    eli={onboarding.eli}
-                    onUpdate={updateEli}
-                    onSave={handleSaveEli}
-                    onActivate={handleActivate}
-                    loading={loading}
-                  />
-                )}
-              </View>
-            </View>
-
-            {/* Right column: Summary */}
-            <View style={s.rightCol}>
-              <SetupSummary
-                onboarding={onboarding}
-                receipts={receipts}
+          {onboarding.lastError && <Text accessibilityRole="alert" style={s.setupError}>{onboarding.lastError}</Text>}
+          <View style={s.stepContent}>
+            {currentStep === 0 && (
+              <Step0ChooseProvider onSelect={handleSelectProvider} loading={loading} />
+            )}
+            {currentStep === 1 && onboarding.provider === 'POLARIS' && (
+              <Step1APolaris
+                domainMode={domainMode}
+                setDomainMode={setDomainMode}
                 domainInput={domainInput}
+                setDomainInput={setDomainInput}
                 mailboxInput={mailboxInput}
+                setMailboxInput={setMailboxInput}
+                displayNameInput={displayNameInput}
+                setDisplayNameInput={setDisplayNameInput}
+                onSave={handleSaveDomain}
+                loading={loading}
+                onboarding={onboarding}
+                dnsChecking={dnsChecking}
+                onCheckDns={handleCheckDns}
+                domainSearchQuery={domainSearchQuery}
+                setDomainSearchQuery={setDomainSearchQuery}
+                domainSearchResults={domainSearchResults}
+                domainSearching={domainSearching}
+                onSearchDomains={handleSearchDomains}
+                selectedDomainResult={selectedDomainResult}
+                setSelectedDomainResult={setSelectedDomainResult}
+                onDomainPurchase={handleDomainPurchase}
+                purchaseStatus={purchaseStatus}
+                isOperator={IS_OPERATOR}
               />
-            </View>
+            )}
+            {currentStep === 1 && onboarding.provider === 'GOOGLE' && (
+              <Step1BGoogle onConnect={handleConnectGoogle} loading={loading} oauthStatus={onboarding.oauthStatus} />
+            )}
+            {currentStep === 2 && (
+              <Step2Verify
+                checks={onboarding.checks || []}
+                onRunChecks={handleRunChecks}
+                running={checksRunning}
+                onContinue={() => setCurrentStep(3)}
+              />
+            )}
+            {currentStep === 3 && (
+              <Step3Eli
+                eli={onboarding.eli}
+                onUpdate={updateEli}
+                onSave={handleSaveEli}
+                onActivate={handleActivate}
+                loading={loading}
+              />
+            )}
           </View>
         </ScrollView>
       </View>
-    </DesktopShell>
+    </MailboxSetupShell>
   );
 }
 
 /* ─── Step 0: Choose Provider ─── */
 function Step0ChooseProvider({ onSelect, loading }: { onSelect: (p: MailProvider) => void; loading: boolean }) {
   const [selected, setSelected] = useState<MailProvider | null>(null);
+  const { width } = useWindowDimensions();
 
   return (
     <View style={s.stepPanel}>
       <Text style={s.stepTitle}>Choose Your Email Provider</Text>
-      <Text style={s.stepDescription}>Select how you'd like to set up business email for your office.</Text>
 
-      <View style={s.providerCards}>
+      <View style={[s.providerCards, width < 700 && s.providerCardsStacked]}>
         <Pressable
-          style={({ hovered }: any) => [s.providerCard, selected === 'POLARIS' && s.providerCardSelected, hovered && s.providerCardHover]}
+          style={({ hovered }: any) => [s.providerCard, hovered && s.providerCardHover, selected === 'POLARIS' && s.providerCardSelected]}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: selected === 'POLARIS' }}
           onPress={() => setSelected('POLARIS')}
         >
           <View style={[s.providerIconWrap, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
             <Ionicons name="shield-checkmark" size={28} color="#3B82F6" />
           </View>
           <Text style={s.providerName}>Aspire Business Email</Text>
-          <Text style={s.providerDesc}>Custom domain email powered by Aspire. Full control over DNS, DKIM, and mailbox provisioning.</Text>
-          <View style={s.providerFeatures}>
-            <FeatureTag label="Custom Domain" />
-            <FeatureTag label="DKIM/SPF" />
-            <FeatureTag label="Full Control" />
-          </View>
+          <Text style={s.providerDesc}>Set up a mailbox on your business domain.</Text>
           {selected === 'POLARIS' && (
             <View style={s.selectedCheck}>
-              <Ionicons name="checkmark-circle" size={22} color="#3B82F6" />
+              <Ionicons name="checkmark-circle" size={22} color="#ecb666" />
             </View>
           )}
         </Pressable>
 
         <Pressable
-          style={({ hovered }: any) => [s.providerCard, selected === 'GOOGLE' && s.providerCardSelected, hovered && s.providerCardHover]}
+          style={({ hovered }: any) => [s.providerCard, hovered && s.providerCardHover, selected === 'GOOGLE' && s.providerCardSelected]}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: selected === 'GOOGLE' }}
           onPress={() => setSelected('GOOGLE')}
         >
           <View style={[s.providerIconWrap, { backgroundColor: 'rgba(234, 67, 53, 0.12)' }]}>
             <Ionicons name="logo-google" size={28} color="#EA4335" />
           </View>
           <Text style={s.providerName}>Google Workspace / Gmail</Text>
-          <Text style={s.providerDesc}>Connect your existing Google mailbox. OAuth-based access with full Gmail API integration.</Text>
-          <View style={s.providerFeatures}>
-            <FeatureTag label="OAuth" />
-            <FeatureTag label="Gmail API" />
-            <FeatureTag label="Labels" />
-          </View>
+          <Text style={s.providerDesc}>Connect an existing Google mailbox.</Text>
           {selected === 'GOOGLE' && (
             <View style={s.selectedCheck}>
-              <Ionicons name="checkmark-circle" size={22} color="#EA4335" />
+              <Ionicons name="checkmark-circle" size={22} color="#ecb666" />
             </View>
           )}
         </Pressable>
       </View>
 
       <Pressable
-        style={({ hovered }: any) => [s.primaryBtn, !selected && s.primaryBtnDisabled, hovered && selected && s.primaryBtnHover]}
+        style={({ hovered }: any) => [s.primaryBtn, s.providerContinue, hovered && selected && !loading && s.providerContinueHover, (!selected || loading) && s.primaryBtnDisabled]}
         onPress={() => selected && onSelect(selected)}
         disabled={!selected || loading}
       >
-        <Text style={s.primaryBtnText}>{loading ? 'Saving...' : 'Continue'}</Text>
-        <Ionicons name="arrow-forward" size={16} color="#fff" />
+        <Text style={s.providerContinueText}>{loading ? 'Saving...' : 'Continue'}</Text>
+        <Ionicons name="arrow-forward" size={16} color="#22180b" />
       </Pressable>
     </View>
   );
@@ -1141,7 +1092,7 @@ function Step3Eli({ eli, onUpdate, onSave, onActivate, loading }: any) {
   return (
     <View style={s.stepPanel}>
       <Text style={s.stepTitle}>Enable Eli (Optional)</Text>
-      <Text style={s.stepDescription}>Configure Eli's email drafting and sending capabilities. You can change these settings later.</Text>
+      <Text style={s.stepDescription}>Configure Eli&apos;s email drafting and sending capabilities. You can change these settings later.</Text>
 
       <View style={s.eliToggleGroup}>
         <View style={s.eliToggle}>
@@ -1245,141 +1196,34 @@ function Step3Eli({ eli, onUpdate, onSave, onActivate, loading }: any) {
   );
 }
 
-/* ─── Setup Summary Panel (fixed: uses live draft inputs) ─── */
-function SetupSummary({ onboarding, receipts, domainInput, mailboxInput }: {
-  onboarding: MailOnboardingState;
-  receipts: MailSetupReceipt[];
-  domainInput: string;
-  mailboxInput: string;
-}) {
-  const formatTime = (ts: string) => {
-    const d = new Date(ts);
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
-  const formatAction = (action: string) => {
-    return action.replace(/^mail\./, '').replace(/^domain\./, '').replace(/\./g, ' › ').replace(/_/g, ' ');
-  };
-
-  const displayDomain = onboarding.domain || domainInput || null;
-  const displayMailbox = onboarding.mailboxes?.[0]?.email
-    || (domainInput && mailboxInput ? `${mailboxInput}@${domainInput}` : null);
-
-  return (
-    <View style={s.summaryPanel}>
-      <Text style={s.summaryTitle}>Setup Summary</Text>
-
-      <View style={s.summarySection}>
-        <Text style={s.summaryLabel}>Provider</Text>
-        <View style={s.summaryRow}>
-          {onboarding.provider ? (
-            <>
-              <View style={s.summaryIcon}>
-                <Ionicons name={onboarding.provider === 'GOOGLE' ? 'logo-google' : 'shield-checkmark'} size={14} color={onboarding.provider === 'GOOGLE' ? '#EA4335' : '#3B82F6'} />
-              </View>
-              <Text style={s.summaryValue}>{onboarding.provider === 'GOOGLE' ? 'Google Workspace' : 'Aspire Business Email'}</Text>
-            </>
-          ) : (
-            <Text style={s.summaryEmpty}>Not selected</Text>
-          )}
-        </View>
-      </View>
-
-      <View style={s.summaryDivider} />
-
-      <View style={s.summarySection}>
-        <Text style={s.summaryLabel}>Domain</Text>
-        <Text style={displayDomain ? s.summaryValue : s.summaryEmpty}>
-          {displayDomain || 'Not configured'}
-        </Text>
-      </View>
-
-      <View style={s.summaryDivider} />
-
-      <View style={s.summarySection}>
-        <Text style={s.summaryLabel}>Mailbox</Text>
-        {displayMailbox ? (
-          <View style={s.mailboxRow}>
-            <Ionicons name="mail" size={13} color={Colors.accent.cyan} />
-            <Text style={s.summaryValue}>{displayMailbox}</Text>
-          </View>
-        ) : (
-          <Text style={s.summaryEmpty}>Not created</Text>
-        )}
-      </View>
-
-      <View style={s.summaryDivider} />
-
-      <View style={s.summarySection}>
-        <Text style={s.summaryLabel}>Status</Text>
-        <View style={s.statusRow}>
-          <View style={[s.statusDot, { backgroundColor: onboarding.checks?.every(c => c.status === 'PASS') ? '#22c55e' : '#f59e0b' }]} />
-          <Text style={s.summaryValue}>
-            {onboarding.checks?.every(c => c.status === 'PASS') ? 'VERIFIED' : onboarding.checks?.length ? 'VERIFYING' : 'SETUP_REQUIRED'}
-          </Text>
-        </View>
-      </View>
-
-      {receipts.length > 0 && (
-        <>
-          <View style={s.summaryDivider} />
-          <View style={s.summarySection}>
-            <Text style={s.summaryLabel}>Recent Activity</Text>
-            {receipts.slice(0, 5).map((r, i) => (
-              <View key={r.id || i} style={s.receiptRow}>
-                <View style={[s.receiptDot, r.status === 'success' ? s.receiptDotSuccess : r.status === 'failure' ? s.receiptDotFail : s.receiptDotPending]} />
-                <View style={{ flex: 1 }}>
-                  <Text style={s.receiptAction} numberOfLines={1}>{formatAction(r.action)}</Text>
-                  <Text style={s.receiptTime}>{formatTime(r.timestamp)}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
-        </>
-      )}
-    </View>
-  );
-}
-
-/* ─── Feature Tag ─── */
-function FeatureTag({ label }: { label: string }) {
-  return (
-    <View style={s.featureTag}>
-      <Text style={s.featureTagText}>{label}</Text>
-    </View>
-  );
-}
-
 /* ─── Styles ─── */
 const s = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: Colors.background.primary,
+    backgroundColor: '#090b0d',
   },
   scrollContent: {
-    padding: 32,
-    paddingBottom: 80,
+    width: '100%',
+    maxWidth: 928,
+    alignSelf: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 32,
+    paddingBottom: 64,
   },
 
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 32,
-  },
-  headerLeft: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
-    flex: 1,
+    gap: 14,
+    marginBottom: 32,
   },
   backBtn: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: '#111315',
     borderWidth: 1,
-    borderColor: Colors.border.subtle,
+    borderColor: '#343b40',
     alignItems: 'center',
     justifyContent: 'center',
     ...(Platform.OS === 'web' ? { transition: 'all 0.15s ease-out', cursor: 'pointer' } : {}),
@@ -1389,58 +1233,17 @@ const s = StyleSheet.create({
     borderColor: Colors.border.default,
   },
   headerTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: Colors.text.primary,
+    fontSize: 32,
+    fontWeight: '600',
+    color: '#f0f3f4',
     letterSpacing: -0.3,
   },
-  headerSubtitle: {
-    fontSize: 14,
-    color: Colors.text.secondary,
-    marginTop: 4,
-  },
-  headerRight: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  headerAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: Colors.surface.card,
-    borderWidth: 1,
-    borderColor: Colors.border.subtle,
-    ...(Platform.OS === 'web' ? { transition: 'all 0.15s ease-out', cursor: 'pointer' } : {}),
-  } as any,
-  headerActionHover: {
-    backgroundColor: Colors.background.tertiary,
-    borderColor: Colors.border.default,
-  },
-  headerActionText: {
-    fontSize: 13,
-    color: Colors.text.secondary,
-    fontWeight: '500',
-  },
 
-  body: {
-    flexDirection: 'row',
-    gap: 28,
-  },
-  leftCol: {
-    flex: 1,
-    minWidth: 0,
-  },
-  rightCol: {
-    width: 300,
-  },
 
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 28,
+    marginBottom: 36,
     paddingHorizontal: 4,
   },
   stepRow: {
@@ -1453,7 +1256,7 @@ const s = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: '#111315',
     borderWidth: 1.5,
     borderColor: Colors.border.default,
     alignItems: 'center',
@@ -1461,68 +1264,69 @@ const s = StyleSheet.create({
     zIndex: 1,
   },
   stepCircleActive: {
-    borderColor: '#3B82F6',
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    borderColor: '#ecb666',
+    backgroundColor: '#31271b',
   },
   stepCircleDone: {
-    borderColor: '#22c55e',
-    backgroundColor: '#22c55e',
+    borderColor: '#79b994',
+    backgroundColor: '#79b994',
   },
   stepNumber: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.text.muted,
+    color: '#aab8c4',
   },
   stepNumberActive: {
-    color: '#3B82F6',
+    color: '#ecb666',
   },
   stepLine: {
     flex: 1,
     height: 2,
-    backgroundColor: Colors.border.subtle,
+    backgroundColor: '#343b40',
     marginHorizontal: -2,
   },
   stepLineDone: {
-    backgroundColor: '#22c55e',
+    backgroundColor: '#79b994',
   },
   stepLabel: {
     position: 'absolute',
     top: 34,
     left: 0,
     fontSize: 11,
-    color: Colors.text.muted,
+    color: '#aab8c4',
     fontWeight: '500',
-    width: 80,
+    width: '100%',
+    minWidth: 54,
   } as any,
   stepLabelActive: {
-    color: '#3B82F6',
+    color: '#ecb666',
     fontWeight: '600',
   },
   stepLabelDone: {
-    color: '#22c55e',
+    color: '#79b994',
   },
 
   stepContent: {
     marginTop: 16,
   },
   stepPanel: {
-    backgroundColor: Colors.surface.card,
+    backgroundColor: '#111315',
     borderRadius: 16,
-    padding: 28,
+    padding: 20,
     borderWidth: 1,
-    borderColor: Colors.border.subtle,
-    ...(Platform.OS === 'web' ? { boxShadow: '0 2px 12px rgba(0,0,0,0.15)' } : {}),
+    borderColor: '#343b40',
+    ...(Platform.OS === 'web' ? { backgroundImage: 'linear-gradient(145deg, #15181a, #101214 85%)', boxShadow: '0 16px 38px #0003' } : {}),
   } as any,
   stepTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: Colors.text.primary,
+    color: '#f0f3f4',
     letterSpacing: -0.2,
-    marginBottom: 8,
+    marginBottom: 16,
   },
   stepDescription: {
     fontSize: 14,
-    color: Colors.text.secondary,
+    color: '#c7d3dd',
     lineHeight: 22,
     marginBottom: 24,
   },
@@ -1534,17 +1338,19 @@ const s = StyleSheet.create({
   },
   providerCard: {
     flex: 1,
-    backgroundColor: Colors.background.tertiary,
-    borderRadius: 14,
+    minWidth: 0,
+    minHeight: 140,
+    backgroundColor: '#0d1012',
+    borderRadius: 12,
     padding: 22,
     borderWidth: 1.5,
-    borderColor: Colors.border.subtle,
+    borderColor: '#343b40',
     position: 'relative',
     ...(Platform.OS === 'web' ? { transition: 'all 0.2s ease-out', cursor: 'pointer' } : {}),
   } as any,
   providerCardSelected: {
-    borderColor: '#3B82F6',
-    backgroundColor: 'rgba(59, 130, 246, 0.06)',
+    borderColor: '#ecb666',
+    backgroundColor: '#211b14',
   },
   providerCardHover: {
     borderColor: Colors.border.default,
@@ -1561,38 +1367,25 @@ const s = StyleSheet.create({
   providerName: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text.primary,
+    color: '#f0f3f4',
     marginBottom: 6,
   },
   providerDesc: {
     fontSize: 13,
-    color: Colors.text.secondary,
+    color: '#c7d3dd',
     lineHeight: 20,
-    marginBottom: 14,
-  },
-  providerFeatures: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
   },
   selectedCheck: {
     position: 'absolute',
     top: 14,
     right: 14,
   },
-  featureTag: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  featureTagText: {
-    fontSize: 11,
-    color: Colors.text.muted,
-    fontWeight: '500',
-  },
+
+  providerCardsStacked: { flexDirection: 'column' },
+  providerContinue: { alignSelf: 'flex-end', backgroundColor: '#ecb666', borderRadius: 9, ...(Platform.OS === 'web' ? { boxShadow: '0 4px 16px #0004' } : {}) },
+  providerContinueHover: { backgroundColor: '#ffce85' },
+  providerContinueText: { color: '#22180b', fontSize: 14, fontWeight: '700' },
+  setupError: { color: '#ffbc9e', fontSize: 14, marginBottom: 8 },
 
   segmentedControl: {
     flexDirection: 'row',
@@ -2194,77 +1987,6 @@ const s = StyleSheet.create({
     gap: 8,
   },
 
-  summaryPanel: {
-    backgroundColor: Colors.surface.card,
-    borderRadius: 16,
-    padding: 22,
-    borderWidth: 1,
-    borderColor: Colors.border.subtle,
-    position: 'sticky' as any,
-    top: 32,
-    ...(Platform.OS === 'web' ? { boxShadow: '0 2px 12px rgba(0,0,0,0.12)' } : {}),
-  } as any,
-  summaryTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.text.primary,
-    marginBottom: 20,
-    letterSpacing: -0.2,
-  },
-  summarySection: {
-    gap: 6,
-  },
-  summaryLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.text.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  summaryIcon: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  summaryValue: {
-    fontSize: 13,
-    color: Colors.text.primary,
-    fontWeight: '500',
-  },
-  summaryEmpty: {
-    fontSize: 13,
-    color: Colors.text.muted,
-    fontStyle: 'italic',
-  },
-  summaryDivider: {
-    height: 1,
-    backgroundColor: Colors.border.subtle,
-    marginVertical: 14,
-  },
-  mailboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 2,
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
   providerDot: {
     width: 8,
     height: 8,
@@ -2277,12 +1999,6 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 8,
     marginTop: 8,
-  },
-  receiptDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginTop: 5,
   },
   receiptDotSuccess: {
     backgroundColor: '#22c55e',
@@ -2297,11 +2013,6 @@ const s = StyleSheet.create({
     fontSize: 12,
     color: Colors.text.secondary,
     fontWeight: '500',
-  },
-  receiptTime: {
-    fontSize: 11,
-    color: Colors.text.muted,
-    marginTop: 1,
   },
 
   completionContainer: {

@@ -98,6 +98,8 @@ import { useIdleTimeout } from '@/hooks/useIdleTimeout';
 import { SessionTimeoutWarning } from '@/components/ui/SessionTimeoutWarning';
 import { AvaMiniPlayer } from '@/components/AvaMiniPlayer';
 import { IncomingCallOverlay } from '@/components/calls/IncomingCallOverlay';
+import AvaWakeOverlay from '@/components/desktop/AvaWakeOverlay';
+import { ProactiveProvider } from '@/components/proactive/ProactiveProvider';
 import { IncomingVideoCallOverlay } from '@/components/calls/IncomingVideoCallOverlay';
 import { CalendarNotificationOverlay } from '@/components/calendar/CalendarNotificationOverlay';
 import { AvaPresentsProvider, useAvaPresentsContext } from '@/contexts/AvaPresentsContext';
@@ -622,10 +624,13 @@ function AppNavigator() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <ProactiveProvider>
       <Stack>
         <Stack.Screen name="landing" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="aspire-depth" options={{ headerShown: false }} />
+        <Stack.Screen name="demo" options={{ headerShown: false }} />
         <Stack.Screen
           name="session"
           options={{
@@ -747,6 +752,7 @@ function AppNavigator() {
         />
         <Stack.Screen name="+not-found" />
       </Stack>
+      <AvaWakeOverlay />
       <IncomingCallOverlay />
       <IncomingVideoCallOverlay />
       <CalendarNotificationOverlay />
@@ -782,6 +788,7 @@ function AppNavigator() {
         </View>
       )}
       <StatusBar style="light" />
+      </ProactiveProvider>
     </ThemeProvider>
   );
 }

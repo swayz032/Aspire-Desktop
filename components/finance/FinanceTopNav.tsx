@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter, usePathname, type Href } from 'expo-router';
-import { useSupabase, useTenant } from '@/providers';
+import { useRouter, usePathname, useLocalSearchParams, type Href } from 'expo-router';
 import { PageErrorBoundary } from '@/components/PageErrorBoundary';
+import { topNavPillContainer, topNavPillItem } from '../ui/topNavPillStyles';
 
 type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -26,7 +26,13 @@ const navPills: NavPill[] = [
   { id: 'home', label: 'Home', route: '/(tabs)', isExternal: true },
   { id: 'overview', label: 'Overview', route: '/finance-hub' },
   { id: 'cash', label: 'Cash', route: '/finance-hub/cash' },
-  { id: 'books', label: 'Books', route: '/finance-hub/books' },
+  {
+    id: 'books', label: 'Books', route: '/finance-hub/books',
+    subItems: [
+      { id: 'books-overview', label: 'Overview', icon: 'grid-outline', route: '/finance-hub/books' },
+      { id: 'books-records', label: 'Reports & Ledger', icon: 'document-text-outline', route: { pathname: '/finance-hub/books', params: { view: 'records' } } },
+    ],
+  },
   {
     id: 'payroll',
     label: 'Payroll',
@@ -72,6 +78,7 @@ interface FinanceTopNavProps {
 function FinanceTopNavInner({ isTablet }: FinanceTopNavProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { view } = useLocalSearchParams<{ view?: string }>();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   useEffect(() => {
@@ -83,7 +90,17 @@ function FinanceTopNavInner({ isTablet }: FinanceTopNavProps) {
       }
     };
     document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const trigger = document.querySelector<HTMLButtonElement>(`[aria-controls="finance-${openDropdown}-dropdown"]`);
+      setOpenDropdown(null);
+      trigger?.focus();
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
   }, [openDropdown]);
 
   const isActive = (pill: NavPill) => {
@@ -96,10 +113,12 @@ function FinanceTopNavInner({ isTablet }: FinanceTopNavProps) {
       return pathname === '/finance-hub/invoices' || pathname.startsWith('/finance-hub/quotes') || pathname.startsWith('/finance-hub/clients');
     }
     if (pill.id === 'documents') return pathname.startsWith('/finance-hub/documents');
-    return pathname.startsWith(pill.route);
+    return typeof pill.route === 'string' && pathname.startsWith(pill.route);
   };
 
   const isSubActive = (sub: SubItem) => {
+    if (sub.id === 'books-overview') return pathname === '/finance-hub/books' && view !== 'records';
+    if (sub.id === 'books-records') return pathname === '/finance-hub/books' && view === 'records';
     if (sub.route === '/finance-hub/payroll') return pathname === '/finance-hub/payroll' || pathname === '/finance-hub/payroll/';
     if (sub.route === '/finance-hub/invoices') return pathname === '/finance-hub/invoices' || pathname === '/finance-hub/invoices/';
     if (sub.route === '/finance-hub/documents') return pathname === '/finance-hub/documents' || pathname === '/finance-hub/documents/';
@@ -107,16 +126,24 @@ function FinanceTopNavInner({ isTablet }: FinanceTopNavProps) {
   };
 
   const handlePillPress = (pill: NavPill) => {
-    if (pill.subItems && pill.subItems.length > 0) {
+    if (pill.id !== 'books' && pill.subItems && pill.subItems.length > 0) {
       setOpenDropdown(prev => prev === pill.id ? null : pill.id);
     } else {
       setOpenDropdown(null);
+      if (pill.id === 'books' && pathname === pill.route) {
+        if (view === 'records') router.replace(pill.route);
+        return;
+      }
       router.push(pill.route);
     }
   };
 
   const handleSubPress = (sub: SubItem) => {
     setOpenDropdown(null);
+    if (pathname === '/finance-hub/books' && sub.id.startsWith('books-')) {
+      if (!isSubActive(sub)) router.replace(sub.route);
+      return;
+    }
     router.push(sub.route);
   };
 
@@ -129,60 +156,38 @@ function FinanceTopNavInner({ isTablet }: FinanceTopNavProps) {
   }
 
   return (
-    <div style={{
+    <div className="finance-top-navigation" style={{
       width: '100%',
-      height: 52,
+      minHeight: 52,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      paddingLeft: 24,
-      paddingRight: 24,
+      paddingLeft: 12,
+      paddingRight: 12,
       backgroundColor: 'transparent',
       position: 'relative' as const,
       zIndex: 100,
       flexShrink: 0,
     }}>
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#1C1C1E',
-        borderRadius: 26,
-        padding: '3px 4px',
-        border: '1px solid rgba(255,255,255,0.04)',
-        gap: 1,
-        position: 'relative' as const,
-        ...(isTablet ? { overflowX: 'auto' as const, whiteSpace: 'nowrap' as const, maxWidth: 'calc(100% - 240px)' } : {}),
-      }} data-finance-dropdown="true">
+      <style>{`.finance-top-navigation button:focus-visible{outline:2px solid #fff!important;outline-offset:2px}.finance-top-navigation{padding-top:4px;padding-bottom:4px}@media(max-width:600px){.finance-top-navigation button{min-height:44px}}`}</style>
+      <div style={topNavPillContainer} data-finance-dropdown="true">
         {navPills.map((pill) => {
           const active = isActive(pill);
           const hasDropdown = pill.subItems && pill.subItems.length > 0;
           const isDropdownOpen = openDropdown === pill.id;
+          const books = pill.id === 'books';
+          const chevron = <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" style={{ marginLeft: 1, opacity: 0.75, transform: isDropdownOpen ? 'rotate(180deg)' : 'none' }}>
+            <path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>;
 
           return (
-            <div key={pill.id} style={{ position: 'relative' as const }}>
+            <div key={pill.id} style={{ position: 'relative', display: books ? 'flex' : undefined }}>
               <button
                 onClick={() => handlePillPress(pill)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 3,
-                  padding: '6px 14px',
-                  borderRadius: 22,
-                  border: 'none',
-                  outline: 'none',
-                  cursor: 'pointer',
-                  fontSize: 13,
-                  fontWeight: active ? 600 : 400,
-                  color: active ? '#0A0A0F' : 'rgba(255,255,255,0.5)',
-                  background: active
-                    ? 'linear-gradient(135deg, #ffffff 0%, #e8e8e8 100%)'
-                    : 'transparent',
-                  transition: 'all 0.2s ease',
-                  whiteSpace: 'nowrap' as const,
-                  letterSpacing: '-0.1px',
-                  boxShadow: active ? '0 1px 4px rgba(0,0,0,0.2)' : 'none',
-                }}
+                aria-current={books && active && view !== 'records' ? 'page' : undefined}
+                aria-expanded={hasDropdown && !books ? isDropdownOpen : undefined}
+                aria-controls={hasDropdown && !books ? `finance-${pill.id}-dropdown` : undefined}
+                style={{ ...topNavPillItem(active), outline: 'none', ...(books && { borderTopRightRadius: 0, borderBottomRightRadius: 0, paddingRight: 7 }) }}
                 onMouseEnter={(e) => {
                   if (!active) {
                     (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.8)';
@@ -191,21 +196,22 @@ function FinanceTopNavInner({ isTablet }: FinanceTopNavProps) {
                 }}
                 onMouseLeave={(e) => {
                   if (!active) {
-                    (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.5)';
+                    (e.currentTarget as HTMLElement).style.color = '#D1D1D6';
                     (e.currentTarget as HTMLElement).style.background = 'transparent';
                   }
                 }}
               >
                 {pill.label}
-                {hasDropdown && (
-                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style={{ marginLeft: 1, opacity: 0.6, transform: isDropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
-                    <path d="M2.5 3.75L5 6.25L7.5 3.75" stroke={active ? '#0A0A0F' : 'currentColor'} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
+                {hasDropdown && !books && chevron}
               </button>
+              {books && <button
+                type="button" aria-label="Books pages" aria-expanded={isDropdownOpen} aria-controls="finance-books-dropdown"
+                onClick={() => setOpenDropdown(isDropdownOpen ? null : 'books')}
+                style={{ ...topNavPillItem(active), borderTopLeftRadius: 0, borderBottomLeftRadius: 0, paddingLeft: 7, paddingRight: 11, minWidth: 30 }}
+              >{chevron}</button>}
 
               {hasDropdown && isDropdownOpen && (
-                <div style={{
+                <div id={`finance-${pill.id}-dropdown`} style={{
                   position: 'absolute' as const,
                   top: 'calc(100% + 8px)',
                   left: '50%',
@@ -225,6 +231,8 @@ function FinanceTopNavInner({ isTablet }: FinanceTopNavProps) {
                     return (
                       <button
                         key={sub.id}
+                        aria-label={sub.label}
+                        aria-current={subActive ? 'page' : undefined}
                         onClick={() => handleSubPress(sub)}
                         style={{
                           display: 'flex',

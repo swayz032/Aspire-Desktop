@@ -9,7 +9,7 @@ import {
 const LONG_BUSINESS_NAME = 'T&Scott Remodeling and Construction LLC with Extended Commercial Services Division';
 
 test.describe('Desktop header layout', () => {
-  test('long company name stays pinned right and does not collide with search on narrower desktop widths', async ({ page }, testInfo) => {
+  test('long company name stays pinned right and does not collide with the homepage island on narrower desktop widths', async ({ page }, testInfo) => {
     const diagnostics = installSmokeDiagnostics(page);
 
     await page.addInitScript((businessName) => {
@@ -25,14 +25,14 @@ test.describe('Desktop header layout', () => {
 
     await expect(page.getByTestId('smoke-home-root')).toBeVisible({ timeout: 45_000 });
     await expect(page.getByTestId('desktop-header-business-name')).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId('desktop-header-search-bar')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('aspire-island-trigger')).toBeVisible({ timeout: 20_000 });
 
-    const searchBar = await page.getByTestId('desktop-header-search-bar').boundingBox();
+    const island = await page.getByTestId('aspire-island-trigger').boundingBox();
     const businessName = await page.getByTestId('desktop-header-business-name').boundingBox();
 
-    expect(searchBar, 'search bar should have a layout box').not.toBeNull();
+    expect(island, 'homepage island should have a layout box').not.toBeNull();
     expect(businessName, 'business name should have a layout box').not.toBeNull();
-    expect(searchBar!.x + searchBar!.width).toBeLessThanOrEqual(businessName!.x - 8);
+    expect(island!.x + island!.width).toBeLessThanOrEqual(businessName!.x - 8);
 
     await expect(page.getByTestId('desktop-suite-toggle')).toHaveAttribute('aria-label', LONG_BUSINESS_NAME);
 

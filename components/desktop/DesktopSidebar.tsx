@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
-import { View, Text, StyleSheet, Pressable, Platform, Animated, Image } from 'react-native';
+import React, { useEffect, useId, useRef, useState, useMemo } from 'react';
+import { View, Text, StyleSheet, Pressable, Platform, Animated, Image, ScrollView, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Svg, { Circle, Defs, Mask, Path, Rect } from 'react-native-svg';
 import { usePathname, useRouter } from 'expo-router';
 import { Colors, Spacing, Typography, BorderRadius } from '@/constants/tokens';
 import { useSidebarState } from '@/lib/uiStore';
@@ -21,20 +22,47 @@ interface SubNavItem {
 interface NavItem {
   id: string;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  iconActive: keyof typeof Ionicons.glyphMap;
+  icon: NavIconName;
+  iconActive: NavIconName;
   route: string;
+  activeRoute?: string;
+  startsGroup?: boolean;
   subItems?: SubNavItem[];
 }
 
-const navItems: NavItem[] = [
+type NavIconName = keyof typeof Ionicons.glyphMap | 'finance-chart' | 'connect-nodes';
+
+export function NavIcon({ name, size, color }: { name: NavIconName; size: number; color: string }) {
+  const arrowMask = `sidebar-chart-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  if (name !== 'finance-chart' && name !== 'connect-nodes') return <Ionicons name={name} size={size} color={color} />;
+
+  return <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+    {name === 'finance-chart' ? <>
+      <Defs>
+        <Mask id={arrowMask} x={0} y={0} width={24} height={24} maskUnits="userSpaceOnUse" maskType="luminance">
+          <Rect width={24} height={24} fill="white" />
+          <Path d="M5.75 16.25l4.45-4.45 2.85 2.85 5.2-6.15m-4.1 0h4.1v4.1"
+            fill="none" stroke="black" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        </Mask>
+      </Defs>
+      <Rect x={2.5} y={3} width={19} height={18} rx={4.5} fill={color} mask={`url(#${arrowMask})`} />
+    </> : <>
+      <Path d="M6.25 12 18.2 5.6M6.25 12l11.95 6.4" fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" />
+      <Circle cx={6.25} cy={12} r={4} fill={color} />
+      <Circle cx={18.2} cy={5.6} r={3.55} fill={color} />
+      <Circle cx={18.2} cy={18.4} r={3.55} fill={color} />
+    </>}
+  </Svg>;
+}
+
+export const navItems: NavItem[] = [
   { id: 'home', label: 'Home', icon: 'home', iconActive: 'home', route: '/(tabs)' },
   {
     id: 'inbox',
-    label: 'Inbox',
+    label: 'Inbox Hub',
     icon: 'mail',
     iconActive: 'mail',
-    route: '/(tabs)/inbox',
+    route: Platform.OS === 'web' ? '/inbox/hub' : '/(tabs)/inbox',
     subItems: [
       { id: 'mailbox-setup', label: 'Mailbox Setup', route: '/inbox/setup', ownerOnly: true },
     ]
@@ -53,9 +81,12 @@ const navItems: NavItem[] = [
       { id: 'front-desk-setup', label: 'Front Desk Setup', route: '/session/calls/setup' },
     ]
   },
+  { id: 'service', label: 'Service Hub', icon: 'construct', iconActive: 'construct', route: '/service-hub', activeRoute: '/service-hub', startsGroup: true },
+  { id: 'finance', label: 'Finance Hub', icon: 'finance-chart', iconActive: 'finance-chart', route: '/finance-hub' },
+  { id: 'team', label: 'Team Hub', icon: 'people', iconActive: 'people', route: '/team-workspace' },
+  { id: 'connect', label: 'Connect Hub', icon: 'connect-nodes', iconActive: 'connect-nodes', route: '/more/integrations', startsGroup: true },
   { id: 'office-memory', label: 'Office Memory', icon: 'archive', iconActive: 'archive', route: '/office-memory' },
   { id: 'office-store', label: 'Office Store', icon: 'storefront', iconActive: 'storefront', route: '/office-store' },
-  { id: 'team', label: 'Team Workspace', icon: 'people', iconActive: 'people', route: '/team-workspace' },
 ];
 
 const SIDEBAR_EXPANDED = 240;
@@ -70,6 +101,12 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
   const router = useRouter();
   const { toggleSidebar } = useSidebarState();
   const { tenant } = useTenant();
+  const { height } = useWindowDimensions();
+  const compact = height < 720;
+  const scrollMenu = expanded || height < 545;
+  const onMore = pathname === '/more' || pathname === '/(tabs)/more';
+  const NavList = scrollMenu ? ScrollView : View;
+  const navListStyle = [styles.navList, !expanded && styles.navListCollapsed];
   const widthAnim = useRef(new Animated.Value(expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED)).current;
   const opacityAnim = useRef(new Animated.Value(expanded ? 1 : 0)).current;
   const [isLogoHovered, setIsLogoHovered] = useState(false);
@@ -105,7 +142,11 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
     if (route === '/(tabs)') {
       return pathname === '/' || pathname === '/(tabs)' || pathname === '/(tabs)/index';
     }
-    return pathname.startsWith(route.replace('/(tabs)', ''));
+    if (route === '/inbox/hub') {
+      return pathname === '/inbox' || pathname.startsWith('/inbox/');
+    }
+    const baseRoute = route.replace('/(tabs)', '');
+    return pathname === baseRoute || pathname.startsWith(`${baseRoute}/`);
   };
 
   const webStyle = Platform.OS === 'web' ? {
@@ -114,7 +155,7 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
   } : {};
 
   return (
-    <Animated.View style={[styles.container, Platform.OS !== 'web' && { width: widthAnim }, webStyle as any]}>
+    <Animated.View testID="desktop-sidebar" style={[styles.container, Platform.OS !== 'web' && { width: widthAnim }, webStyle as any]}>
       {/* Logo section with Lovable-style collapse toggle */}
       <View style={[styles.logoSection, !expanded && styles.logoSectionCollapsed]}>
         <Pressable 
@@ -128,7 +169,7 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
               <View style={styles.logoCenter}>
                 <Image
                   source={logoSource}
-                  style={styles.logoImageFull}
+                  style={[styles.logoImageFull, compact && styles.logoImageCompact]}
                   resizeMode="contain"
                 />
               </View>
@@ -167,13 +208,16 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
         </Pressable>
       </View>
 
-      <View style={[styles.navList, !expanded && styles.navListCollapsed]}>
+      <NavList {...(scrollMenu ? { style: styles.navScroll, contentContainerStyle: navListStyle, showsVerticalScrollIndicator: false }
+        : { style: [styles.navScroll, ...navListStyle] })}>
         {filteredNavItems.map((item) => {
-          const active = isActive(item.route);
+          const active = isActive(item.activeRoute ?? item.route);
           const hasSubItems = item.subItems && item.subItems.length > 0;
           const isParentOfActive = hasSubItems && item.subItems!.some(sub => pathname.startsWith(sub.route));
           const showActive = active || isParentOfActive;
-          const webProps = Platform.OS === 'web' && !expanded ? { title: item.label } : {};
+          const webProps = Platform.OS === 'web'
+            ? { title: expanded ? undefined : item.label, 'aria-current': showActive ? 'page' as const : undefined }
+            : {};
           // Collapsed-mode hover flyout: when sidebar is collapsed and this
           // item has sub-pages (e.g. Front Desk → Setup), hovering the icon
           // surfaces a small popover to the right with parent + sub-items.
@@ -185,22 +229,26 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
           } : {};
           return (
             <View key={item.id} style={{ position: 'relative' }} {...hoverHandlers}>
+              {item.startsGroup && <View style={[styles.navDivider, compact && styles.navDividerCompact]} />}
               <Pressable
                 style={({ hovered, pressed }: any) => [
                   styles.navItem,
                   expanded && showActive && styles.navItemActive,
                   !expanded && styles.navItemCollapsed,
+                  compact && (expanded ? styles.navItemCompact : styles.navItemCollapsedCompact),
                   !expanded && showActive && styles.navItemCollapsedActive,
                   expanded && !showActive && hovered && styles.navItemHover,
                   !expanded && hovered && styles.navItemCollapsedHover,
                   pressed && styles.navItemPressed,
                 ]}
                 onPress={() => router.push(item.route as any)}
+                accessibilityRole="link"
+                accessibilityLabel={item.label}
                 {...webProps}
               >
                 {expanded ? (
                   <View style={[styles.iconContainer, showActive && styles.iconContainerActive]}>
-                    <Ionicons
+                    <NavIcon
                       name={showActive ? item.iconActive : item.icon}
                       size={20}
                       color={showActive ? Colors.accent.cyan : Colors.text.secondary}
@@ -208,7 +256,7 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
                   </View>
                 ) : (
                   <View style={styles.collapsedIconContainer}>
-                    <Ionicons
+                    <NavIcon
                       name={showActive ? item.iconActive : item.icon}
                       size={22}
                       color={showActive ? Colors.accent.cyan : Colors.text.secondary}
@@ -254,7 +302,7 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
                     ]}
                     onPress={() => { setFlyoutFor(null); router.push(item.route as any); }}
                   >
-                    <Ionicons name={item.iconActive} size={16} color={Colors.accent.cyan} />
+                    <NavIcon name={item.iconActive} size={16} color={Colors.accent.cyan} />
                     <Text style={styles.flyoutHeaderText}>{item.label}</Text>
                   </Pressable>
                   <View style={styles.flyoutDivider} />
@@ -310,7 +358,7 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
             </View>
           );
         })}
-      </View>
+      </NavList>
 
       <View style={[styles.footer, !expanded && styles.footerCollapsed]}>
         <View style={[styles.footerDivider, !expanded && styles.footerDividerCollapsed]} />
@@ -324,13 +372,13 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
           {...(Platform.OS === 'web' && !expanded ? { title: 'More' } : {})}
         >
           <View style={styles.footerIconContainer}>
-            <Ionicons name="ellipsis-horizontal-circle" size={18} color={isActive('/(tabs)/more') ? Colors.accent.cyan : Colors.text.tertiary} />
+            <Ionicons name="ellipsis-horizontal-circle" size={18} color={onMore ? Colors.accent.cyan : Colors.text.tertiary} />
           </View>
           {Platform.OS === 'web' ? (
             <Text 
               style={[
                 styles.navLabelMuted,
-                isActive('/(tabs)/more') && styles.navLabelActive,
+                onMore && styles.navLabelActive,
                 { 
                   opacity: expanded ? 1 : 0,
                   width: expanded ? 'auto' : 0,
@@ -343,7 +391,7 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
             </Text>
           ) : (
             <Animated.Text 
-              style={[styles.navLabelMuted, isActive('/(tabs)/more') && styles.navLabelActive, { opacity: opacityAnim }]}
+              style={[styles.navLabelMuted, onMore && styles.navLabelActive, { opacity: opacityAnim }]}
               numberOfLines={1}
             >
               {expanded ? 'More' : ''}
@@ -356,6 +404,9 @@ function DesktopSidebarInner({ expanded = true }: DesktopSidebarProps) {
             !expanded && styles.footerItemCollapsed,
             hovered && styles.footerItemHover,
           ]}
+          onPress={() => router.push('/more/help')}
+          accessibilityRole="link"
+          accessibilityLabel="Help & Support"
           {...(Platform.OS === 'web' && !expanded ? { title: 'Help & Support' } : {})}
         >
           <View style={styles.footerIconContainer}>
@@ -429,6 +480,9 @@ const styles = StyleSheet.create({
     width: '100%' as unknown as number,
     maxWidth: 200,
   },
+  logoImageCompact: {
+    height: 68,
+  },
   collapseToggle: {
     position: 'absolute',
     right: 4,
@@ -484,10 +538,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  navScroll: {
+    flex: 1,
+    minHeight: 0,
+  },
   navList: {
     gap: 2,
     paddingHorizontal: 8,
-    flex: 1,
+  },
+  navDivider: {
+    height: 1,
+    marginHorizontal: 10,
+    marginVertical: 7,
+    backgroundColor: Colors.border.subtle,
+  },
+  navDividerCompact: {
+    marginVertical: 4,
   },
   navListCollapsed: {
     alignItems: 'center',
@@ -533,6 +599,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     gap: 0,
   },
+  navItemCompact: {
+    paddingVertical: 3,
+  },
+  navItemCollapsedCompact: {
+    height: 38,
+  },
   navItemCollapsedActive: {
     borderWidth: 0,
     borderColor: 'transparent',
@@ -545,7 +617,6 @@ const styles = StyleSheet.create({
   },
   collapsedIconContainer: {
     width: 48,
-    height: 48,
     justifyContent: 'center',
     alignItems: 'center',
   },

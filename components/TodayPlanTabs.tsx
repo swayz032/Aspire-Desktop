@@ -214,15 +214,15 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyCta: {
-    backgroundColor: Colors.accent.cyanLight,
+    backgroundColor: Colors.accent.blueSurface,
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: Colors.accent.cyan,
+    borderColor: Colors.accent.blueSurface,
   },
   emptyCtaText: {
-    color: Colors.accent.cyan,
+    color: Colors.text.primary,
     fontSize: 13,
     fontWeight: '600',
   },

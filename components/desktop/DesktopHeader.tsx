@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { PageErrorBoundary } from '@/components/PageErrorBoundary';
-import { View, Text, StyleSheet, Pressable, Platform, ScrollView, Animated } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform, ScrollView, Animated, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/tokens';
@@ -17,6 +17,9 @@ import {
 import { useDynamicAuthorityQueue } from '@/lib/authorityQueueStore';
 import { useBackendConnected, useDeviceOnline } from '@/lib/connectivityStore';
 import { stripLegalSuffixes } from '@/lib/businessName';
+import AspireLivingIsland from './AspireLivingIsland';
+import { AspireGlassLayer } from './AspireDepthGlass';
+import { useProactiveReview } from '@/components/proactive/ProactiveProvider';
 
 interface Notification {
   id: string;
@@ -56,13 +59,20 @@ const PROFILE_MENU: ProfileMenuItem[] = [
   { id: 'signout', label: 'Sign Out', icon: 'log-out-outline', destructive: true, section: 'signout' },
 ];
 
-type ActivePanel = 'none' | 'suite' | 'notifications' | 'profile';
+export type DesktopHeaderPanel = 'none' | 'suite' | 'notifications' | 'profile';
 
 interface DesktopHeaderProps {
   businessName?: string;
   role?: string;
   suiteId?: string;
   hideSearch?: boolean;
+  homeIsland?: boolean;
+  depth?: boolean;
+  dockPanels?: {
+    state: [DesktopHeaderPanel, React.Dispatch<React.SetStateAction<DesktopHeaderPanel>>];
+    bottom: number;
+  };
+  renderWorkspace?: (notifications: { unreadCount: number; renderPanel: (onSelect: () => void) => React.ReactNode }) => React.ReactNode;
 }
 
 function DesktopHeaderInner({
@@ -70,10 +80,16 @@ function DesktopHeaderInner({
   role: roleProp,
   suiteId: suiteIdProp,
   hideSearch,
+  homeIsland = false,
+  depth = false,
+  dockPanels,
+  renderWorkspace,
 }: DesktopHeaderProps) {
   const { session, signOut } = useSupabase();
   const { tenant } = useTenant();
   const router = useRouter();
+  const { height: viewportHeight } = useWindowDimensions();
+  const proactive = useProactiveReview();
   const [viewportWidth, setViewportWidth] = useState(() =>
     Platform.OS === 'web' && typeof window !== 'undefined' ? window.innerWidth : 1440,
   );
@@ -150,14 +166,19 @@ function DesktopHeaderInner({
   const isCompactHeader = viewportWidth < 1024;
   const isTabletHeader = viewportWidth < 800;
   const showSuiteIdentity = viewportWidth >= 1000;
-  const suiteToggleMaxWidth = isTabletHeader ? 220 : isCompactHeader ? 280 : 360;
+  // Keep existing sizing on other pages. Compact the suite label only beside the homepage island.
+  const suiteToggleMaxWidth = homeIsland && Platform.OS === 'web'
+    ? (viewportWidth < 1160 ? 140 : viewportWidth < 1450 ? 220 : viewportWidth < 1600 ? 300 : 360)
+    : (isTabletHeader ? 220 : isCompactHeader ? 280 : 360);
   const searchPlaceholderText = isTabletHeader ? 'Search' : 'Search or press ⌘K';
 
   // S3-M8: Backend connectivity status + device network state (Wave 2C)
   const backendConnected = useBackendConnected();
   const deviceOnline = useDeviceOnline();
 
-  const [activePanel, setActivePanel] = useState<ActivePanel>('none');
+  const localPanels = useState<DesktopHeaderPanel>('none');
+  const [activePanel, setActivePanel] = dockPanels?.state ?? localPanels;
+  const closeOnEscape = Boolean(dockPanels);
   const [notifications, setNotifications] = useState<Notification[]>(INITIAL_NOTIFICATIONS);
   const [notifFilter, setNotifFilter] = useState<'all' | 'unread'>('all');
 
@@ -219,19 +240,28 @@ function DesktopHeaderInner({
     });
   }, [authorityItems]);
 
-  const unreadCount = useMemo(() => notifications.filter(n => !n.read).length, [notifications]);
+  const reviewNotice = proactive.state?.notice;
+  const displayNotifications = useMemo(() => reviewNotice ? [{
+    id: 'proactive-finn-review', type: 'activity' as const, title: 'Finn’s finance briefing is ready',
+    message: 'Open the review of your Finance Hub sample.',
+    time: new Date(reviewNotice.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+    read: !reviewNotice.unread, icon: 'document-text-outline' as const,
+    iconColor: '#7DAFFF', iconBg: 'rgba(59, 130, 246, 0.16)',
+  }, ...notifications] : notifications, [notifications, reviewNotice]);
+  const unreadCount = useMemo(() => displayNotifications.filter(n => !n.read).length, [displayNotifications]);
 
   const filteredNotifications = useMemo(() => {
-    if (notifFilter === 'unread') return notifications.filter(n => !n.read);
-    return notifications;
-  }, [notifications, notifFilter]);
+    if (notifFilter === 'unread') return displayNotifications.filter(n => !n.read);
+    return displayNotifications;
+  }, [displayNotifications, notifFilter]);
 
-  const togglePanel = (panel: ActivePanel) => {
+  const togglePanel = (panel: DesktopHeaderPanel) => {
     setActivePanel(prev => prev === panel ? 'none' : panel);
   };
 
   const markAllRead = () => {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    proactive.acknowledge();
   };
 
   const markRead = (id: string) => {
@@ -262,12 +292,19 @@ function DesktopHeaderInner({
         setActivePanel('none');
       }
     };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActivePanel('none');
+    };
     document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, [activePanel]);
+    if (closeOnEscape) document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [activePanel, closeOnEscape, setActivePanel]);
 
-  const renderNotificationPanel = () => (
-    <View style={s.panelDropdown} {...(Platform.OS === 'web' ? { 'data-header-panel': 'true' } as any : {})}>
+  const renderNotificationPanel = (onWorkspaceSelect?: () => void) => (
+    <View style={onWorkspaceSelect ? s.workspaceNotificationPanel : s.panelDropdown} {...(Platform.OS === 'web' ? { 'data-header-panel': 'true' } as any : {})}>
       <View style={s.panelHeader}>
         <Text style={s.panelTitle}>Notifications</Text>
         {unreadCount > 0 && (
@@ -293,7 +330,7 @@ function DesktopHeaderInner({
 
       <View style={s.panelDivider} />
 
-      <ScrollView style={s.notifScroll} showsVerticalScrollIndicator={false}>
+      <ScrollView style={onWorkspaceSelect ? s.workspaceNotificationList : s.notifScroll} showsVerticalScrollIndicator={false}>
         {filteredNotifications.length === 0 ? (
           <View style={s.emptyState}>
             <Ionicons name="checkmark-done-circle" size={40} color="#2C2C2E" />
@@ -306,13 +343,15 @@ function DesktopHeaderInner({
               key={notif.id}
               onPress={() => {
                 markRead(notif.id);
+                if (notif.id === 'proactive-finn-review') proactive.openBriefing();
                 if (notif.icon === 'videocam') {
                   const currentState = getIncomingVideoCallState();
                   if (currentState.invitation && currentState.invitation.id === notif.id && currentState.invitation.status === 'pending') {
                     showIncomingVideoCall(currentState.invitation);
                   }
                 }
-                setActivePanel('none');
+                if (onWorkspaceSelect) onWorkspaceSelect();
+                else setActivePanel('none');
               }}
               style={({ hovered }: any) => [
                 s.notifItem,
@@ -338,11 +377,13 @@ function DesktopHeaderInner({
         )}
       </ScrollView>
 
-      <View style={s.panelDivider} />
-      <Pressable style={({ hovered }: any) => [s.panelFooterBtn, hovered && s.panelFooterBtnHover]}>
-        <Text style={s.panelFooterText}>View All Notifications</Text>
-        <Ionicons name="arrow-forward" size={14} color="#3B82F6" />
-      </Pressable>
+      {!onWorkspaceSelect && <>
+        <View style={s.panelDivider} />
+        <Pressable style={({ hovered }: any) => [s.panelFooterBtn, hovered && s.panelFooterBtnHover]}>
+          <Text style={s.panelFooterText}>View All Notifications</Text>
+          <Ionicons name="arrow-forward" size={14} color="#3B82F6" />
+        </Pressable>
+      </>}
     </View>
   );
 
@@ -355,7 +396,7 @@ function DesktopHeaderInner({
         {
           translateY: profilePanelAnim.interpolate({
             inputRange: [0, 1],
-            outputRange: [-8, 0],
+            outputRange: [dockPanels ? 8 : -8, 0],
           }),
         },
       ],
@@ -363,7 +404,7 @@ function DesktopHeaderInner({
 
     return (
       <Animated.View
-        style={[s.panelDropdown, s.profileDropdown, animatedStyle]}
+        style={[s.panelDropdown, s.profileDropdown, dockPanels && s.dockDropdown, dockPanels && s.dockProfileDropdown, animatedStyle]}
         {...(Platform.OS === 'web' ? { 'data-header-panel': 'true' } as any : {})}
       >
         {/* --- Profile header: avatar + identity --- */}
@@ -463,11 +504,13 @@ function DesktopHeaderInner({
 
   return (
     <>
-    <View style={s.container} testID="desktop-header">
+    <View pointerEvents={depth ? 'box-none' : 'auto'} style={[s.container, depth && s.depthHeader]} testID="desktop-header">
       <View style={s.leftSection} />
 
-      <View style={s.centerSection}>
-        {!hideSearch && (
+      <View style={[s.centerSection, homeIsland && viewportWidth < 1100 ? { marginLeft: -290 } : homeIsland && viewportWidth < 1450 ? { marginLeft: -275 } : homeIsland && viewportWidth < 1600 ? { marginLeft: -260 } : null, depth && s.depthIsland]}>
+        {homeIsland && Platform.OS === 'web' && (depth || viewportWidth >= 1024) ? (
+          <AspireLivingIsland depth={depth} />
+        ) : !hideSearch ? (
           <Pressable
             style={({ hovered }: any) => [s.searchBar, hovered && s.searchBarHover]}
             testID="desktop-header-search-bar"
@@ -476,10 +519,11 @@ function DesktopHeaderInner({
             <Ionicons name="search" size={16} color={Colors.text.tertiary} />
             <Text style={s.searchPlaceholder}>Search or press ⌘K</Text>
           </Pressable>
-        )}
+        ) : null}
       </View>
 
       <View style={s.rightSection}>
+        {!depth && (
         <View style={s.panelWrapper} {...(Platform.OS === 'web' ? { 'data-header-panel': 'true' } as any : {})}>
           <Pressable
             onPress={() => togglePanel('suite')}
@@ -562,19 +606,25 @@ function DesktopHeaderInner({
             </View>
           )}
         </View>
+        )}
 
-        <CanvasToggle />
+        {!depth && <CanvasToggle />}
 
+        {!dockPanels && <>
         <View style={s.panelWrapper} {...(Platform.OS === 'web' ? { 'data-header-panel': 'true' } as any : {})}>
           <Pressable
             onPress={() => togglePanel('notifications')}
+            accessibilityRole="button"
+            accessibilityLabel="Notifications"
             style={({ pressed, hovered }: any) => [
               s.iconButton,
               hovered && s.iconButtonHover,
               pressed && s.iconButtonPressed,
               activePanel === 'notifications' && s.iconButtonActive,
+              depth && s.depthBubble,
             ]}
           >
+            {depth && <View pointerEvents="none" style={s.depthGlass}><AspireGlassLayer radius={18} /></View>}
             <Ionicons name="notifications" size={18} color={activePanel === 'notifications' ? '#3B82F6' : Colors.text.secondary} />
             {unreadCount > 0 && (
               <View style={s.notificationBadge}>
@@ -593,9 +643,13 @@ function DesktopHeaderInner({
               hovered && s.profileButtonHover,
               pressed && s.profileButtonPressed,
               activePanel === 'profile' && s.profileButtonActive,
+              depth && s.depthBubble,
             ]}
             testID="desktop-profile-button"
+            accessibilityLabel={depth ? 'Profile' : undefined}
+            accessibilityRole={depth ? 'button' : undefined}
           >
+            {depth && <View pointerEvents="none" style={s.depthGlass}><AspireGlassLayer radius={18} /></View>}
             <View style={[s.profileRing, { borderColor: avatarColor }, activePanel === 'profile' && s.profileRingActive]}>
               <View style={[s.profileImagePlaceholder, { backgroundColor: `${avatarColor}25` }]}>
                 <Text style={[s.profileImageInitials, { color: avatarColor }]} testID="desktop-header-avatar-initials">{userInitials}</Text>
@@ -604,8 +658,18 @@ function DesktopHeaderInner({
           </Pressable>
           {activePanel === 'profile' && renderProfilePanel()}
         </View>
+        </>}
       </View>
     </View>
+    {dockPanels && activePanel === 'profile' && (
+      <View pointerEvents="box-none" style={[s.dockPanelPosition, {
+        bottom: dockPanels.bottom,
+        maxHeight: viewportHeight - dockPanels.bottom - 12,
+      }]} testID="depth-dock-panel">
+        {renderProfilePanel()}
+      </View>
+    )}
+    {renderWorkspace?.({ unreadCount, renderPanel: renderNotificationPanel })}
     <SettingsPanel
       visible={settingsVisible}
       onClose={closeSettings}
@@ -621,6 +685,15 @@ const PANEL_SHADOW = '0 16px 48px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0
 const TRANSITION_FAST = 'all 0.15s ease-out';
 
 const s = StyleSheet.create({
+  depthHeader: { backgroundColor: 'transparent', paddingHorizontal: 16, height: 62 },
+  depthIsland: { width: 264, marginLeft: -132, zIndex: 210 },
+  depthBubble: { backgroundColor: 'transparent', borderColor: 'transparent', position: 'relative', zIndex: 0, borderRadius: 22 },
+  depthGlass: { ...StyleSheet.absoluteFillObject, zIndex: -1 },
+  dockPanelPosition: { position: 'absolute', left: 12, right: 12, alignItems: 'center', zIndex: 220 },
+  dockDropdown: { position: 'relative', top: 0, marginTop: 0, width: '100%', maxWidth: 380, flexShrink: 1 },
+  dockProfileDropdown: { maxWidth: 300 },
+  workspaceNotificationPanel: { flex: 1, margin: 16, borderRadius: 12, backgroundColor: PANEL_BG, borderWidth: 1, borderColor: PANEL_BORDER, overflow: 'hidden' },
+  workspaceNotificationList: { flex: 1 },
   container: {
     height: 56,
     backgroundColor: Colors.background.primary,

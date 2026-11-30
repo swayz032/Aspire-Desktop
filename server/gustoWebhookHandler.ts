@@ -247,6 +247,7 @@ export async function fetchGustoPayrolls(suiteId?: string, officeId?: string): P
         metadata: {
           processing_status: processingStatus,
           check_date: checkDate,
+          scheduledPayDate: payroll.check_date,
           employee_count: payroll.employee_compensations?.length || 0,
           totals: payroll.totals || {},
           source: 'payroll_fetch',

@@ -1,0 +1,77 @@
+{
+  "description": "Original generated optical glass and titanium task icons; alpha preserved; no interface labels baked into artwork.",
+  "assets": [
+    {
+      "id": "active",
+      "source": "assets/finance-workspace/originals/active-v1.png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true,
+      "transparentAlphaMinimum": 0,
+      "generated": true,
+      "generator": "Built-in image generation",
+      "variants": [
+        {
+          "file": "public/finance-workspace/active-128.webp",
+          "width": 128,
+          "height": 128,
+          "bytes": 8362
+        },
+        {
+          "file": "public/finance-workspace/active-256.webp",
+          "width": 256,
+          "height": 256,
+          "bytes": 21106
+        }
+      ]
+    },
+    {
+      "id": "attention",
+      "source": "assets/finance-workspace/originals/attention-v1.png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true,
+      "transparentAlphaMinimum": 0,
+      "generated": true,
+      "generator": "Built-in image generation",
+      "variants": [
+        {
+          "file": "public/finance-workspace/attention-128.webp",
+          "width": 128,
+          "height": 128,
+          "bytes": 7812
+        },
+        {
+          "file": "public/finance-workspace/attention-256.webp",
+          "width": 256,
+          "height": 256,
+          "bytes": 20244
+        }
+      ]
+    },
+    {
+      "id": "completed",
+      "source": "assets/finance-workspace/originals/completed-v1.png",
+      "width": 1312,
+      "height": 1199,
+      "hasAlpha": true,
+      "transparentAlphaMinimum": 0,
+      "generated": true,
+      "generator": "Built-in image generation",
+      "variants": [
+        {
+          "file": "public/finance-workspace/completed-128.webp",
+          "width": 128,
+          "height": 128,
+          "bytes": 5980
+        },
+        {
+          "file": "public/finance-workspace/completed-256.webp",
+          "width": 256,
+          "height": 256,
+          "bytes": 14900
+        }
+      ]
+    }
+  ]
+}

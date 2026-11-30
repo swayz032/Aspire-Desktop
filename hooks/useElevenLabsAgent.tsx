@@ -25,6 +25,7 @@ import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   ConversationProvider,
   useConversation,
+  useRawConversation,
   type ConversationStatus,
 } from '@elevenlabs/react';
 import { devLog, devWarn, devError } from '@/lib/devLog';
@@ -37,6 +38,7 @@ import { supabase } from '@/lib/supabase';
 
 const AUTH_COOLDOWN_MS = 60_000;
 const CARD_FETCH_TIMEOUT_MS = 8_000;
+const sessionOwners = new WeakMap<() => void, object>();
 const PROPERTY_ARTIFACT_TYPES = new Set([
   'LandlordPropertyPack',
   'PropertyFactPack',
@@ -202,6 +204,7 @@ export interface UseElevenLabsAgentReturn {
   endSession: () => Promise<void>;
   isMuted: boolean;
   setMuted: (muted: boolean) => void;
+  getInputVolume: () => number;
   transcript: string;
   lastResponse: string;
   sendTextMessage: (text: string) => void;
@@ -364,6 +367,12 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
   const authBlockedUntilRef = useRef(0);
 
   const sessionActiveRef = useRef(false);
+  const owner = useRef({});
+  const connectedRef = useRef(false);
+  const sessionAttempt = useRef(0);
+  const manuallyMuted = useRef(false);
+  const pendingContext = useRef<string | null>(null);
+  const pendingMessages = useRef<string[]>([]);
   const reconnectAttemptsRef = useRef(0);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startSessionRef = useRef<(() => Promise<void>) | null>(null);
@@ -548,12 +557,17 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
   const conversation = useConversation({
     clientTools,
     onConnect: ({ conversationId }) => {
+      if (!sessionActiveRef.current) return;
+      connectedRef.current = true;
       devLog(`[ElevenLabsAgent] Connected: ${conversationId} (agent: ${agent})`);
       Sentry.addBreadcrumb({ category: 'voice', message: 'ElevenLabs session connected', level: 'info', data: { agent, conversationId } });
       reconnectAttemptsRef.current = 0;
       updateStatus('listening');
     },
     onDisconnect: (details) => {
+      if (!sessionActiveRef.current) return;
+      releaseOwnership();
+      connectedRef.current = false;
       devLog(`[ElevenLabsAgent] Disconnected:`, details.reason);
       Sentry.addBreadcrumb({ category: 'voice', message: 'ElevenLabs session disconnected', level: 'info', data: { agent, reason: details.reason } });
       sessionActiveRef.current = false;
@@ -568,7 +582,7 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
         updateStatus('thinking');
         reconnectTimerRef.current = setTimeout(() => {
           // startSession is defined below — use the ref pattern to avoid stale closure
-          startSessionRef.current?.();
+          void startSessionRef.current?.().catch(() => {});
         }, delayMs);
       } else {
         updateStatus('idle');
@@ -578,9 +592,10 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
       }
     },
     onError: (message: string) => {
-      handleError(new Error(message));
+      if (sessionActiveRef.current) handleError(new Error(message));
     },
     onMessage: (payload) => {
+      if (!sessionActiveRef.current) return;
       if (payload.role === 'user') {
         setTranscript(payload.message);
         onTranscriptRef.current?.(payload.message);
@@ -590,27 +605,43 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
       }
     },
     onStatusChange: ({ status: sdkStatus }) => {
+      if (!sessionActiveRef.current) return;
+      if (sdkStatus === 'disconnected' && !connectedRef.current) {
+        releaseOwnership();
+        pendingContext.current = null;
+        pendingMessages.current = [];
+        sessionActiveRef.current = false;
+        setIsSessionActiveState(false);
+        handleError(new Error('Voice could not connect. Check microphone access and try again.'));
+        return;
+      }
       const mapped = mapStatus(sdkStatus as ConversationStatus, conversation.mode);
       updateStatus(mapped);
     },
     onModeChange: ({ mode }) => {
-      if (conversation.status === 'connected') {
+      if (sessionActiveRef.current && connectedRef.current) {
         updateStatus(mode === 'speaking' ? 'speaking' : 'listening');
       }
     },
   });
+  const sdkEndSession = conversation.endSession;
+  const sdkSetMuted = conversation.setMuted;
+  const sdkSendMessage = conversation.sendUserMessage;
+  const sdkSendContext = conversation.sendContextualUpdate;
+  const rawConversation = useRawConversation();
+  const isConnected = isSessionActiveState && rawConversation !== null && conversation.status === 'connected';
+  const releaseOwnership = useCallback(() => {
+    if (sessionOwners.get(sdkEndSession) !== owner.current) return false;
+    sessionOwners.delete(sdkEndSession);
+    return true;
+  }, [sdkEndSession]);
 
   const startSession = useCallback(async () => {
-    // If a previous session is still active (same hook or lingering SDK connection
-    // from a different agent page), end it and wait briefly for WebRTC teardown.
-    const needsCleanup = sessionActiveRef.current || conversation.status === 'connected';
-    if (needsCleanup) {
-      devLog('[ElevenLabsAgent] Cleaning up previous session before starting new one');
-      try { conversation.endSession(); } catch (_e) { /* swallow */ }
-      sessionActiveRef.current = false;
-      setIsSessionActiveState(false);
-      // Brief wait for SDK to release WebRTC connections and audio hardware
-      await new Promise(resolve => setTimeout(resolve, 300));
+    if (sessionActiveRef.current) return;
+    if (sessionOwners.has(sdkEndSession) || rawConversation !== null) {
+      const error = new Error('Another voice session is already in progress.');
+      handleError(error);
+      throw error;
     }
 
     if (Date.now() < authBlockedUntilRef.current) {
@@ -619,6 +650,8 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
       return;
     }
 
+    const attempt = ++sessionAttempt.current;
+    sessionOwners.set(sdkEndSession, owner.current);
     try {
       sessionActiveRef.current = true;
       setIsSessionActiveState(true);
@@ -631,6 +664,7 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
       // hardware audio contention and crackling artifacts. Let the SDK handle it.
 
       const { signed_url, dynamic_variables: serverVars } = await fetchSignedUrl(agent, accessTokenRef.current);
+      if (attempt !== sessionAttempt.current || !sessionActiveRef.current) return;
 
       const ownerName = userProfile?.ownerName || '';
       const lastName = userProfile?.lastName || ownerName.trim().split(' ').pop() || '';
@@ -663,6 +697,10 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
 
       devLog(`[ElevenLabsAgent] Session started for agent "${agent}"`);
     } catch (err) {
+      if (attempt !== sessionAttempt.current) return;
+      releaseOwnership();
+      pendingContext.current = null;
+      pendingMessages.current = [];
       sessionActiveRef.current = false;
       setIsSessionActiveState(false);
       if (err instanceof AgentSessionHttpError && (err.status === 401 || err.status === 403)) {
@@ -670,27 +708,28 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
       }
       const error = err instanceof Error ? err : new Error(String(err));
       handleError(error);
+      throw error;
     }
-  }, [agent, suiteId, userId, userProfile, conversation, updateStatus, handleError]);
+  }, [agent, suiteId, userId, userProfile, conversation, rawConversation, releaseOwnership, sdkEndSession, updateStatus, handleError]);
 
   // Keep ref in sync for reconnect callback (avoids stale closure in onDisconnect)
   startSessionRef.current = startSession;
 
   const endSession = useCallback(async () => {
-    // Pass D fix 2026-05-12: previously bailed out if sessionActiveRef was
-    // already false, which caused the mic tap to look "stuck" when the
-    // session went into an error/connecting/post-failure state but the SDK
-    // still held the audio track. Always force the disconnect + reset UI
-    // state — idempotent on the SDK side.
-    // Cancel any pending reconnect
+    // Stop an owned stream or pending connection, including during teardown.
     if (reconnectTimerRef.current) {
       clearTimeout(reconnectTimerRef.current);
       reconnectTimerRef.current = null;
     }
     reconnectAttemptsRef.current = 0;
+    sessionAttempt.current++;
+    sessionActiveRef.current = false;
+    connectedRef.current = false;
+    manuallyMuted.current = false;
+    pendingContext.current = null;
+    pendingMessages.current = [];
     try {
-      conversation.endSession();
-      sessionActiveRef.current = false;
+      if (releaseOwnership()) sdkEndSession();
       setIsSessionActiveState(false);
       updateStatus('idle');
       Sentry.addBreadcrumb({ category: 'voice', message: 'ElevenLabs session ended', level: 'info', data: { agent } });
@@ -702,62 +741,70 @@ export function useElevenLabsAgent(options: UseElevenLabsAgentOptions): UseEleve
       setIsSessionActiveState(false);
       updateStatus('idle');
     }
-  }, [agent, conversation, updateStatus]);
+  }, [agent, releaseOwnership, sdkEndSession, updateStatus]);
 
   const sendTextMessage = useCallback((text: string) => {
-    if (!sessionActiveRef.current) {
-      devWarn('[ElevenLabsAgent] Cannot send text — no active session');
-      return;
-    }
     const trimmed = text.trim();
-    if (!trimmed) return;
-    devLog(`[ElevenLabsAgent] Sending text message to agent "${agent}":`, trimmed);
-    conversation.sendUserMessage(trimmed);
-  }, [agent, conversation]);
+    if (!trimmed || !sessionActiveRef.current) return;
+    if (isConnected) sdkSendMessage(trimmed);
+    else pendingMessages.current.push(trimmed);
+  }, [sdkSendMessage, isConnected]);
 
   // v1.0: Send background context to agent (not shown to user)
   const sendContextualUpdate = useCallback((text: string) => {
     if (!sessionActiveRef.current) return;
-    conversation.sendContextualUpdate(text);
-  }, [conversation]);
+    if (isConnected) sdkSendContext(text);
+    else pendingContext.current = text;
+  }, [sdkSendContext, isConnected]);
+
+  useEffect(() => {
+    if (!isConnected) return;
+    const context = pendingContext.current;
+    const messages = pendingMessages.current;
+    pendingContext.current = null;
+    pendingMessages.current = [];
+    if (context) sdkSendContext(context);
+    messages.forEach(message => sdkSendMessage(message));
+  }, [isConnected, sdkSendContext, sdkSendMessage]);
+
+  const setMuted = useCallback((muted: boolean) => {
+    manuallyMuted.current = muted;
+    if (isConnected) sdkSetMuted(muted || (typeof document !== 'undefined' && document.hidden));
+  }, [isConnected, sdkSetMuted]);
 
   // Mute mic when tab is hidden, unmute when visible (prevents background capture)
   useEffect(() => {
-    if (typeof document === 'undefined') return;
+    if (typeof document === 'undefined' || !isConnected) return;
     const handleVisibility = () => {
       if (!sessionActiveRef.current) return;
-      if (document.hidden) {
-        conversation.setMuted(true);
-        devLog('[ElevenLabsAgent] Tab hidden — mic muted');
-      } else {
-        conversation.setMuted(false);
-        devLog('[ElevenLabsAgent] Tab visible — mic unmuted');
-      }
+      sdkSetMuted(document.hidden || manuallyMuted.current);
     };
+    handleVisibility();
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [conversation]);
+  }, [isConnected, sdkSetMuted]);
 
-  // Cleanup on unmount
+  // The SDK's action is stable. Its aggregate conversation object changes on every render.
   useEffect(() => {
     return () => {
       if (reconnectTimerRef.current) {
         clearTimeout(reconnectTimerRef.current);
         reconnectTimerRef.current = null;
       }
-      if (sessionActiveRef.current) {
-        try { conversation.endSession(); } catch (_e) { /* swallow */ }
-        sessionActiveRef.current = false;
-      }
+      sessionAttempt.current++;
+      sessionActiveRef.current = false;
+      connectedRef.current = false;
+      if (releaseOwnership()) sdkEndSession();
     };
-  }, [conversation]);
+  }, [releaseOwnership, sdkEndSession]);
 
   return {
     status: voiceStatus,
     startSession,
     endSession,
     isMuted: conversation.isMuted,
-    setMuted: conversation.setMuted,
+    setMuted,
+    getInputVolume: conversation.getInputVolume,
     transcript,
     lastResponse,
     sendTextMessage,

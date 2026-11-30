@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, Pressable, Platform, ScrollView, Modal, TextInput, ActivityIndicator, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams } from 'expo-router';
 import { FinanceHubShell } from '@/components/finance/FinanceHubShell';
 import { Colors, Typography } from '@/constants/tokens';
 import { CARD_BG, CARD_BORDER, svgPatterns } from '@/constants/cardPatterns';
@@ -83,7 +84,11 @@ function InvoicesContent() {
   const [invoices, setInvoices] = useState<StripeInvoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<FilterTab>('all');
+  const { status } = useLocalSearchParams<{ status?: string }>();
+  const [activeTab, setActiveTab] = useState<FilterTab>(() => status === 'overdue' ? 'overdue' : 'all');
+  useEffect(() => {
+    if (status === 'overdue') setActiveTab('overdue');
+  }, [status]);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<{ id: string; type: 'void' | 'delete' } | null>(null);

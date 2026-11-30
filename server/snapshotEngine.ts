@@ -93,6 +93,16 @@ export async function computeChapterNow(suiteId: string, officeId: string): Prom
   }
 }
 
+function paymentDay(value: unknown): string | undefined {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    const date = new Date(value * 1000);
+    return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : undefined;
+  }
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : undefined;
+}
+
 export async function computeChapterNext(suiteId: string, officeId: string): Promise<ChapterNext> {
   try {
     const items: any[] = [];
@@ -113,6 +123,7 @@ export async function computeChapterNext(suiteId: string, officeId: string): Pro
         description: row.metadata?.description || 'Pending invoice',
         amount: row.amount || 0,
         expectedDate: new Date(row.occurred_at).toISOString(),
+        scheduledDate: paymentDay(row.metadata?.dueDate),
         provider: row.provider,
       });
     }
@@ -138,6 +149,7 @@ export async function computeChapterNext(suiteId: string, officeId: string): Pro
         description: row.metadata?.description || 'Pending payout deposit',
         amount: row.amount || 0,
         expectedDate: new Date(row.occurred_at).toISOString(),
+        scheduledDate: paymentDay(row.metadata?.arrivalDate),
         provider: row.provider,
       });
     }
@@ -163,6 +175,7 @@ export async function computeChapterNext(suiteId: string, officeId: string): Pro
         description: row.metadata?.description || 'Upcoming payroll',
         amount: row.amount || 0,
         expectedDate: new Date(row.occurred_at).toISOString(),
+        scheduledDate: paymentDay(row.metadata?.scheduledPayDate),
         provider: row.provider,
       });
     }
