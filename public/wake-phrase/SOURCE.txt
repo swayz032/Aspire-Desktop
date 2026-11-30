@@ -1,0 +1,6 @@
+Sherpa-ONNX Zipformer GigaSpeech 3.3M English Keyword Spotting model
+
+Source: https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2
+The original tokens and three INT8 ONNX files are concatenated without changes. The metadata lists their byte ranges.
+SHA-256 (preload.data): f7088fe090fda6997f0e9df7c6bc716469962a11ac35bafc287e3a5f4653cc97
+License: Apache 2.0. See LICENSE in this directory.

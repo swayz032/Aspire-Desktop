@@ -10,6 +10,8 @@ import { StoryCard, StoryExplainDrawer, StoryTimeline, StoryWizard, categorizeTo
 import type { FinanceEvent, ExplainItem, DepartmentShelf } from '@/components/finance/story';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
 import { PageErrorBoundary } from '@/components/PageErrorBoundary';
+import { useLocalSearchParams } from 'expo-router';
+import BooksOverview from '@/components/finance/BooksOverview';
 
 type TabKey = 'overview' | 'reports' | 'accounts' | 'journal' | 'ledger';
 
@@ -999,6 +1001,7 @@ function JournalEntriesTab({ entries, accounts, authenticatedFetch }: { entries:
 }
 
 function GeneralLedgerTab({ initialData }: { initialData: any }) {
+  const { authenticatedFetch } = useAuthFetch();
   const [startDate, setStartDate] = useState(new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0]);
   const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
   const [ledgerData, setLedgerData] = useState<any>(initialData);
@@ -1015,7 +1018,7 @@ function GeneralLedgerTab({ initialData }: { initialData: any }) {
     } finally {
       setLoading(false);
     }
-  }, [startDate, endDate]);
+  }, [startDate, endDate, authenticatedFetch]);
 
   const rows = parseQBRows(ledgerData?.Rows);
 
@@ -1195,6 +1198,7 @@ function MoneyShelvesOwner({ accounts }: { accounts: any[] }) {
 }
 
 function MoneyMovesOwner({ accounts }: { accounts: any[] }) {
+  const { authenticatedFetch } = useAuthFetch();
   const handleWizardSubmit = async (journalEntry: { date: string; memo: string; lines: { accountId: string; accountName: string; type: 'Debit' | 'Credit'; amount: string; description: string }[] }) => {
     const res = await authenticatedFetch('/api/quickbooks/journal-entries', {
       method: 'POST',
@@ -1342,7 +1346,7 @@ function MoneyTrailOwner({ ledgerData }: { ledgerData: any }) {
       </View>
       <StoryTimeline
         groups={groups}
-        onExplain={(event) => setExplainEvent(event)}
+        onExplain={(event: FinanceEvent) => setExplainEvent(event)}
         emptyMessage="No ledger activity found. Try refreshing the general ledger data."
       />
       <StoryExplainDrawer
@@ -1363,9 +1367,9 @@ function MoneyTrailOwner({ ledgerData }: { ledgerData: any }) {
   );
 }
 
-function BooksContent() {
+function BooksContent({ initialTab = 'overview' }: { initialTab?: TabKey }) {
   const { authenticatedFetch } = useAuthFetch();
-  const [activeTab, setActiveTab] = useState<TabKey>('overview');
+  const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
   const [hoveredTab, setHoveredTab] = useState<string | null>(null);
   const [qbConnected, setQbConnected] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -1672,9 +1676,10 @@ function BooksContent() {
 
 
 export default function BooksScreen() {
+  const { view } = useLocalSearchParams<{ view?: string }>();
   return (
     <PageErrorBoundary pageName="finance-books">
-      <BooksContent />
+      {isWeb && view !== 'records' ? <BooksOverview /> : <BooksContent initialTab={view === 'records' ? 'reports' : 'overview'} />}
     </PageErrorBoundary>
   );
 }

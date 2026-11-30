@@ -11,6 +11,7 @@ import { captureServerException } from './sentry';
 import { reportAdminIncident } from './incidentReporter';
 import { collectAcceptedSecrets } from './agentToolRoutes';
 import { mintCapabilityToken, resolveSigningKey } from './lib/capabilityToken';
+import { createDepthAnamTestSession, parseDepthPersona } from './anamDepthTest';
 
 // Supabase admin client for bootstrap operations (user_metadata updates)
 const supabaseAdmin = process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -5493,6 +5494,15 @@ router.post('/api/anam/session', async (req: Request, res: Response) => {
       return res.status(401).json({ error: 'AUTH_REQUIRED', message: 'Authentication required for avatar sessions' });
     }
 
+    if (req.body?.surface === 'depth' && process.env.ANAM_DEPTH_TEST_ENABLED === '1') {
+      // Free Anam plan: one test persona at a time, chosen by ANAM_DEPTH_TEST_TARGET (ava | finn | tim).
+      const target = parseDepthPersona(process.env.ANAM_DEPTH_TEST_TARGET);
+      const requested = parseDepthPersona(req.body.persona);
+      if (target === requested) return createDepthAnamTestSession(res, target);
+      const targetName = target === 'finn' ? 'Finn' : target === 'tim' ? 'Tim' : 'Ava';
+      return res.status(409).json({ error: 'DEPTH_ANAM_TEST_OTHER_PERSONA', message: `Depth test video is set to ${targetName}.`, target });
+    }
+
     const ANAM_API_KEY = process.env.ANAM_API_KEY;
 
     if (!ANAM_API_KEY) {
@@ -6593,6 +6603,7 @@ router.get('/api/calendar/today', async (req: Request, res: Response) => {
 
 // GET /api/mail/accounts — list connected mail accounts
 router.get('/api/mail/accounts', async (req: Request, res: Response) => {
+  res.set('Cache-Control', 'private, no-store');
   try {
     const suiteId = requireAuth(req, res); if (!suiteId) return;
     const accounts = await onboarding.listAccounts(suiteId);
@@ -7094,6 +7105,7 @@ async function detectMailProvider(suiteId: string, preferredAccount?: string): P
 
 // GET /api/mail/threads — list email threads (Google or PolarisM)
 router.get('/api/mail/threads', async (req: Request, res: Response) => {
+  res.set('Cache-Control', 'private, no-store');
   try {
     const suiteId = requireAuth(req, res); if (!suiteId) return;
     const officeId = (req as any).authenticatedOfficeId || getDefaultOfficeId();
@@ -7115,7 +7127,7 @@ router.get('/api/mail/threads', async (req: Request, res: Response) => {
       for (const t of gmailResult.threads.slice(0, maxResults)) {
         try {
           const fullThread = await gmailClient.getThread(accessToken, t.id);
-          threads.push(gmailClient.gmailThreadToMailThread(fullThread, suiteId, officeId));
+          threads.push(gmailClient.gmailThreadToMailThread(fullThread, suiteId, officeId, req.query.attachmentSummaries === '1'));
         } catch {
           // Skip failed threads
         }
@@ -7158,6 +7170,7 @@ router.get('/api/mail/threads', async (req: Request, res: Response) => {
 
 // GET /api/mail/threads/:threadId — get thread detail with messages
 router.get('/api/mail/threads/:threadId', async (req: Request, res: Response) => {
+  res.set('Cache-Control', 'private, no-store');
   try {
     const suiteId = requireAuth(req, res); if (!suiteId) return;
     const officeId = (req as any).authenticatedOfficeId || getDefaultOfficeId();
@@ -8964,6 +8977,8 @@ interface ProxyForwardOptions {
   body?: Record<string, unknown> | null;
   /** Required scope to mint a capability token. Omit for Green-tier reads. */
   scope?: string;
+  /** Add the authenticated gateway identity as body.scope for memory APIs. */
+  includeIdentityScope?: boolean;
   /** Logical name used in log lines (no PII). */
   logTag: string;
   /** ms — read routes 5s, write routes 10s. */
@@ -9032,6 +9047,17 @@ async function proxyForward(opts: ProxyForwardOptions): Promise<void> {
   if (method !== 'GET' && method !== 'DELETE') {
     const baseBody: Record<string, unknown> =
       opts.body && typeof opts.body === 'object' ? { ...opts.body } : {};
+    if (opts.includeIdentityScope) {
+      // Always overwrite caller-supplied scope with the authenticated gateway
+      // context. Memory routes compare this body envelope with the X-* headers.
+      baseBody.scope = {
+        tenant_id: tenantId,
+        suite_id: suiteId,
+        office_id: officeId,
+        actor_id: actorId,
+        user_id: actorId,
+      };
+    }
     if (capabilityToken) {
       baseBody.capability_token = capabilityToken;
     }
@@ -9115,6 +9141,19 @@ async function proxyForward(opts: ProxyForwardOptions): Promise<void> {
 }
 
 // ─── Office Memory ────────────────────────────────────────────────────────────
+
+router.post('/api/v1/service-memory/get-memory-brief', async (req: Request, res: Response) => {
+  await proxyForward({
+    orchestratorPath: '/v1/service-memory/get-memory-brief',
+    method: 'POST',
+    body: { force_refresh: req.body?.force_refresh === true },
+    includeIdentityScope: true,
+    logTag: 'ServiceMemoryBrief',
+    timeoutMs: 5_000,
+    req,
+    res,
+  });
+});
 
 router.post('/api/v1/office-memory/search-memory', async (req: Request, res: Response) => {
   await proxyForward({

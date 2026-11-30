@@ -1,0 +1,45 @@
+{
+  "description": "Generated graphite surface and neutral matte business artwork. No UI text, data, axes or controls baked into images.",
+  "assets": [
+    {
+      "id": "surface",
+      "original": "assets/finance-metrics/originals/surface-v1.png",
+      "width": 1672,
+      "height": 941,
+      "hasAlpha": false,
+      "generator": "Built-in image generation",
+      "output": "public/finance-metrics/surface-1280.webp",
+      "bytes": 2256
+    },
+    {
+      "id": "accounts",
+      "original": "assets/finance-metrics/originals/accounts-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": true,
+      "generator": "Built-in image generation",
+      "output": "public/finance-metrics/accounts-256.webp",
+      "bytes": 5594
+    },
+    {
+      "id": "records",
+      "original": "assets/finance-metrics/originals/records-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": true,
+      "generator": "Built-in image generation",
+      "output": "public/finance-metrics/records-256.webp",
+      "bytes": 6598
+    },
+    {
+      "id": "calendar",
+      "original": "assets/finance-metrics/originals/calendar-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": true,
+      "generator": "Built-in image generation",
+      "output": "public/finance-metrics/calendar-256.webp",
+      "bytes": 6372
+    }
+  ]
+}

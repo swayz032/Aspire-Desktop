@@ -284,8 +284,16 @@ router.get('/api/stripe/invoices/summary', async (_req: Request, res: Response) 
     const draftTotal = draft.data.reduce((s, i) => s + (i.amount_due || 0), 0);
 
     const now = Math.floor(Date.now() / 1000);
-    const overdueInvoices = open.data.filter(i => i.due_date && i.due_date < now);
-    const overdueTotal = overdueInvoices.reduce((s, i) => s + (i.amount_due || 0), 0);
+    const aging = [0, 0, 0];
+    let overdueCount = 0;
+    for (const invoice of open.data) {
+      if (!invoice.due_date || invoice.due_date >= now) continue;
+      overdueCount++;
+      const lateDays = Math.ceil((now - invoice.due_date) / 86400);
+      const bucket = lateDays <= 14 ? 0 : lateDays <= 30 ? 1 : 2;
+      aging[bucket] += invoice.amount_due || 0;
+    }
+    const overdueTotal = aging.reduce((sum, amount) => sum + amount, 0);
 
     const paidInvoicesWithDates = paid.data.filter(i => i.status_transitions?.paid_at && i.created);
     const avgPaymentDays = paidInvoicesWithDates.length > 0
@@ -297,7 +305,7 @@ router.get('/api/stripe/invoices/summary', async (_req: Request, res: Response) 
 
     res.json({
       outstanding: { count: open.data.length, total: openTotal / 100 },
-      overdue: { count: overdueInvoices.length, total: overdueTotal / 100 },
+      overdue: { count: overdueCount, total: overdueTotal / 100, aging: aging.map(amount => amount / 100) },
       paid_30d: { count: paid.data.length, total: paidTotal / 100 },
       draft: { count: draft.data.length, total: draftTotal / 100 },
       void: { count: voidInv.data.length },

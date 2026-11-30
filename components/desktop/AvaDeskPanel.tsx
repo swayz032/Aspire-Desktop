@@ -5,6 +5,7 @@ import { View, Text, StyleSheet, Pressable, TextInput, ScrollView, Platform, Ani
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Colors } from '@/constants/tokens';
+import { segmentedToggleStyles } from '@/components/ui/segmentedToggleStyles';
 import { ShimmeringText } from '@/components/ui/ShimmeringText';
 import { useVoice, type VoiceDiagnosticEvent } from '@/hooks/useVoice';
 import { useSupabase, useTenant } from '@/providers';
@@ -24,6 +25,21 @@ import type { UIMessage } from 'ai';
 
 type AvaMode = 'voice' | 'video';
 type VideoConnectionState = 'idle' | 'connecting' | 'connected';
+
+export type AvaDepthSession = {
+  voiceActive: boolean;
+  voiceStarting: boolean;
+  voiceSpeaking: boolean;
+  getVoiceLevel: () => number;
+  videoState: VideoConnectionState;
+  videoFrame: React.ReactNode;
+  videoCutout: boolean;
+  feedback: string;
+  onTalk: () => void;
+  onVideo: () => void;
+};
+
+type AvaDeskPanelProps = { renderDepth?: (session: AvaDepthSession) => React.ReactNode };
 
 const PROPERTY_ARTIFACT_TYPES = new Set([
   'LandlordPropertyPack',
@@ -187,14 +203,16 @@ function AvaOrbVideoInline({ size = 320 }: { size?: number }) {
 
 
 
-function AvaDeskPanelInner() {
+function AvaDeskPanelInner({ renderDepth }: AvaDeskPanelProps) {
   const [mode, setMode] = useState<AvaMode>('voice');
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [isConversing, setIsConversing] = useState(false);
   const [videoState, setVideoState] = useState<VideoConnectionState>('idle');
   const [connectionStatus, setConnectionStatus] = useState('');
   const [anamSessionToken, setAnamSessionToken] = useState<string | null>(null);
+  const [videoCutout, setVideoCutout] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [voiceStarting, setVoiceStarting] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [latestVoiceDiagnostic, setLatestVoiceDiagnostic] = useState<VoiceDiagnosticEvent | null>(null);
   const avaPresents = useAvaPresentsContext();
@@ -276,6 +294,7 @@ function AvaDeskPanelInner() {
   // greeting context (no secrets).
   const avaVideoFrameSrc = useMemo(() => {
     if (!anamSessionToken) return null;
+    if (videoCutout) return '/ava-depth-test.html';
     const tokenParam = encodeURIComponent(anamSessionToken);
     const profileParam = encodeURIComponent(JSON.stringify(avaProfileFallback || {}));
     // Wave 3: pass suite_id so the server can embed it in the iframe HTML for
@@ -283,7 +302,7 @@ function AvaDeskPanelInner() {
     // non-secret UUID — safe to include in the URL query string.
     const suiteParam = suiteId ? `&suite_id=${encodeURIComponent(suiteId)}` : '';
     return `/api/anam/iframe-page?token=${tokenParam}&profile=${profileParam}${suiteParam}`;
-  }, [anamSessionToken, avaProfileFallback, suiteId]);
+  }, [anamSessionToken, avaProfileFallback, suiteId, videoCutout]);
 
   // Kept temporarily for any legacy references; new path uses src= above.
   const avaVideoFrameDoc = useMemo(
@@ -480,7 +499,6 @@ function AvaDeskPanelInner() {
     } else {
       try {
         await avaVoice.startSession();
-        await avaVoice.sendText('Confirm voice is live in one short sentence and ask how you can help.', { silent: true });
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
         console.error('Failed to start Ava voice session:', msg);
@@ -580,6 +598,8 @@ function AvaDeskPanelInner() {
   // disconnect. Prevents the iframe from remounting when anamSessionToken is re-minted
   // mid-session (e.g. after a profile change or token refresh) — Bug 1 fix.
   const anamConnectionIdRef = useRef<string | null>(null);
+  const avaVideoFrameRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => () => { anamConnectionIdRef.current = null; }, []);
 
   // Centralised Ava disconnect — resets connectionId so the next connect
   // mints a fresh iframe key, while the current session's mid-session token
@@ -588,6 +608,7 @@ function AvaDeskPanelInner() {
     clearConnectionTimeouts();
     anamConnectionIdRef.current = null;
     setAnamSessionToken(null);
+    setVideoCutout(false);
     setVideoState('idle');
     if (status !== undefined) setConnectionStatus(status);
   }, [clearConnectionTimeouts]);
@@ -596,9 +617,10 @@ function AvaDeskPanelInner() {
     if (videoState !== 'idle') return;
     // Mint a stable connection ID for this session lifecycle.
     // Remains constant even if anamSessionToken is refreshed internally.
-    anamConnectionIdRef.current = typeof crypto !== 'undefined'
+    const connectionId = typeof crypto !== 'undefined'
       ? crypto.randomUUID()
       : `conn-${Date.now()}`;
+    anamConnectionIdRef.current = connectionId;
     trackInteraction('agent_connect', 'ava-desk-panel', { mode: 'video', agent: 'ava' });
     clearConnectionTimeouts();
     setVideoState('connecting');
@@ -617,6 +639,7 @@ function AvaDeskPanelInner() {
         headers,
         body: JSON.stringify({
           persona: 'ava',
+          ...(renderDepth ? { surface: 'depth' } : {}),
           profile: avaProfileFallback,
         }),
         signal: fetchAbort,
@@ -630,7 +653,9 @@ function AvaDeskPanelInner() {
         throw new Error(`Session ${resp.status}${detail ? ': ' + detail : ''}`);
       }
       const data = await resp.json();
+      if (anamConnectionIdRef.current !== connectionId) return;
       if (!data.sessionToken) throw new Error('No session token returned');
+      setVideoCutout(data.presentation === 'depth-test-cutout');
       setAnamSessionToken(data.sessionToken);
       setConnectionStatus('Starting Ava video...');
       const ironTokenTs = Date.now();
@@ -645,18 +670,19 @@ function AvaDeskPanelInner() {
         disconnectAva('Connect failed: video did not start within 40s');
       }, 40000));
     } catch (err) {
+      if (anamConnectionIdRef.current !== connectionId) return;
       const reason = err instanceof Error
         ? (err.name === 'TimeoutError' ? 'session mint timed out (15s)' : err.message)
         : 'unknown error';
       disconnectAva(`Connect failed: ${reason}`);
     }
-  }, [avaProfileFallback, clearConnectionTimeouts, disconnectAva, videoState, session?.access_token]);
+  }, [avaProfileFallback, clearConnectionTimeouts, disconnectAva, renderDepth, videoState, session?.access_token]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
 
     const handleMessage = (event: MessageEvent) => {
-      if (!event.data || event.data.source !== 'ava-anam-frame') return;
+      if (!avaVideoFrameRef.current || event.source !== avaVideoFrameRef.current.contentWindow || event.data?.source !== 'ava-anam-frame') return;
       if (event.data.type === 'iframe_alive') {
         // Diagnostic only — confirms iframe script started executing.
         // Logged so we can prove the script ran if a hang occurs after.
@@ -800,13 +826,73 @@ function AvaDeskPanelInner() {
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
   }, [chatInput, sendMessage, avaVoice, appendLocalMessage]);
 
+  const videoFrame = Platform.OS === 'web' && avaVideoFrameSrc ? (
+    <div style={{
+      position: 'absolute', inset: 0, zIndex: videoState === 'connected' ? 2 : 0,
+      overflow: 'hidden', borderRadius: videoCutout ? 0 : 12,
+    }}>
+      <iframe
+        ref={avaVideoFrameRef}
+        key={anamConnectionIdRef.current ?? anamSessionToken}
+        title="Ava video"
+        src={avaVideoFrameSrc}
+        onLoad={videoCutout ? () => {
+          avaVideoFrameRef.current?.contentWindow?.postMessage(
+            { source: 'aspire-depth', type: 'start', sessionToken: anamSessionToken },
+            window.location.origin,
+          );
+        } : undefined}
+        allow="microphone; camera; autoplay; display-capture; encrypted-media"
+        style={{
+          width: '100%', height: '100%', border: '0', display: 'block', backgroundColor: videoCutout ? 'transparent' : '#000',
+          opacity: videoState === 'connected' ? 1 : 0,
+          transition: 'opacity 0.5s ease-in',
+        }}
+      />
+    </div>
+  ) : null;
+
+  if (renderDepth) return <>{renderDepth({
+    voiceActive: avaVoice.isActive,
+    voiceStarting,
+    voiceSpeaking: avaVoice.status === 'speaking',
+    getVoiceLevel: avaVoice.getInputVolume ?? (() => 0),
+    videoState,
+    videoFrame,
+    videoCutout,
+    feedback: voiceError || connectionStatus || (voiceStarting ? 'Connecting to Ava…' : avaVoice.isActive ? voiceStatusLabel : ''),
+    onTalk: async () => {
+      if (voiceStarting || videoState !== 'idle') return;
+      if (avaVoice.isActive) {
+        avaVoice.endSession();
+        return;
+      }
+      setConnectionStatus('');
+      setVoiceStarting(true);
+      try {
+        await handleCompanyPillPress();
+      } finally {
+        setVoiceStarting(false);
+      }
+    },
+    onVideo: () => {
+      if (voiceStarting || avaVoice.isActive) return;
+      if (videoState !== 'idle') {
+        handleEndSession();
+        return;
+      }
+      setVoiceError(null);
+      void handleConnectToAva();
+    },
+  })}</>;
+
   return (
     <View style={styles.card} testID="ava-desk-panel">
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={styles.title} testID="ava-desk-title">Ava Desk</Text>
         </View>
-        <View style={styles.tabs}>
+        <View style={segmentedToggleStyles.track}>
           <TabButton label="Voice with Ava" icon="mic" active={mode === 'voice'} onPress={() => { trackInteraction('agent_mode_switch', 'ava-desk-panel', { mode: 'voice' }); setMode('voice'); }} testID="ava-voice-tab" />
           <TabButton label="Video with Ava" icon="videocam" active={mode === 'video'} onPress={() => { trackInteraction('agent_mode_switch', 'ava-desk-panel', { mode: 'video' }); setMode('video'); }} />
         </View>
@@ -887,24 +973,7 @@ function AvaDeskPanelInner() {
                 render transitions — Chrome treated that as src="" and
                 CSP-blocked it with "Framing '' violates frame-src" on every
                 page load of the home page (production 2026-05-18). */}
-            {anamSessionToken && Platform.OS === 'web' && avaVideoFrameSrc && (
-              <div style={{
-                position: 'absolute', inset: 0, zIndex: videoState === 'connected' ? 2 : 0,
-                overflow: 'hidden', borderRadius: 12,
-              } as any}>
-                <iframe
-                  key={anamConnectionIdRef.current ?? anamSessionToken}
-                  title="Ava video"
-                  src={avaVideoFrameSrc}
-                  allow="microphone; camera; autoplay; display-capture; encrypted-media"
-                  style={{
-                    width: '100%', height: '100%', border: '0', display: 'block', backgroundColor: '#000',
-                    opacity: videoState === 'connected' ? 1 : 0,
-                    transition: 'opacity 0.5s ease-in',
-                  }}
-                />
-              </div>
-            )}
+            {videoFrame}
             
             {/* FaceTime style local camera preview */}
             {videoState === 'connected' && mode === 'video' && (
@@ -1071,9 +1140,9 @@ function AvaDeskPanelInner() {
 
 function TabButton({ label, icon, active, onPress, testID }: { label: string; icon: keyof typeof Ionicons.glyphMap; active: boolean; onPress: () => void; testID?: string }) {
   return (
-    <Pressable onPress={onPress} style={[styles.tabBtn, active && styles.tabBtnActive]} testID={testID}>
+    <Pressable onPress={onPress} style={[segmentedToggleStyles.option, active && segmentedToggleStyles.selectedOption]} testID={testID}>
       <Ionicons name={icon} size={14} color={active ? Colors.accent.cyan : Colors.text.tertiary} />
-      <Text style={[styles.tabText, active && styles.tabTextActive]}>{label}</Text>
+      <Text style={[segmentedToggleStyles.label, active && segmentedToggleStyles.selectedLabel]}>{label}</Text>
     </Pressable>
   );
 }
@@ -1106,32 +1175,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.text.primary,
     letterSpacing: 0.2,
-  },
-  tabs: {
-    flexDirection: 'row',
-    gap: 4,
-    backgroundColor: Colors.background.tertiary,
-    borderRadius: 10,
-    padding: 3,
-  },
-  tabBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-  },
-  tabBtnActive: {
-    backgroundColor: '#242426',
-  },
-  tabText: {
-    fontSize: 11,
-    color: Colors.text.tertiary,
-    fontWeight: '600',
-  },
-  tabTextActive: {
-    color: Colors.text.primary,
   },
   surfaceContainer: {
     height: 360,
@@ -1617,10 +1660,10 @@ const styles = StyleSheet.create({
   } as any,
 });
 
-export function AvaDeskPanel() {
+export function AvaDeskPanel(props: AvaDeskPanelProps = {}) {
   return (
     <PageErrorBoundary pageName="ava-desk-panel">
-      <AvaDeskPanelInner />
+      <AvaDeskPanelInner {...props} />
     </PageErrorBoundary>
   );
 }

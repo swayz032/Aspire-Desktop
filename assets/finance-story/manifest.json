@@ -1,0 +1,341 @@
+{
+  "notes": "Original dimensions preserved. No upscaling, screenshot crops, photographic edits or artificial blur. Filename widths are derivative ceilings; manifest records actual dimensions. November 17 owner images replace the three stage heroes and eight matching stories. The existing tax scene is retained unless a replacement is supplied. The optional roadway concept is kept separately.",
+  "assets": [
+    {
+      "id": "my-money",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_24 PM-1.png",
+      "original": "assets/finance-story/originals/my-money.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/my-money-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 51694
+        },
+        {
+          "file": "/finance-story/my-money-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 151984
+        },
+        {
+          "file": "/finance-story/my-money-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 214470
+        }
+      ]
+    },
+    {
+      "id": "needs-attention",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_48 PM-3.png",
+      "original": "assets/finance-story/originals/needs-attention.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/needs-attention-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 66322
+        },
+        {
+          "file": "/finance-story/needs-attention-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 201776
+        },
+        {
+          "file": "/finance-story/needs-attention-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 303416
+        }
+      ]
+    },
+    {
+      "id": "my-future",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_36 PM-4.png",
+      "original": "assets/finance-story/originals/my-future.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/my-future-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 67250
+        },
+        {
+          "file": "/finance-story/my-future-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 207234
+        },
+        {
+          "file": "/finance-story/my-future-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 307700
+        }
+      ]
+    },
+    {
+      "id": "money-today",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_27 PM-4.png",
+      "original": "assets/finance-story/originals/money-today.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/money-today-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 49868
+        },
+        {
+          "file": "/finance-story/money-today-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 141774
+        },
+        {
+          "file": "/finance-story/money-today-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 204256
+        }
+      ]
+    },
+    {
+      "id": "week-ahead",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_26 PM-3.png",
+      "original": "assets/finance-story/originals/week-ahead.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/week-ahead-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 41650
+        },
+        {
+          "file": "/finance-story/week-ahead-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 108446
+        },
+        {
+          "file": "/finance-story/week-ahead-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 151814
+        }
+      ]
+    },
+    {
+      "id": "keeping",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_25 PM-2.png",
+      "original": "assets/finance-story/originals/keeping.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/keeping-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 52306
+        },
+        {
+          "file": "/finance-story/keeping-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 164536
+        },
+        {
+          "file": "/finance-story/keeping-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 246090
+        }
+      ]
+    },
+    {
+      "id": "get-paid",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_49 PM-4.png",
+      "original": "assets/finance-story/originals/get-paid.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/get-paid-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 67704
+        },
+        {
+          "file": "/finance-story/get-paid-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 210120
+        },
+        {
+          "file": "/finance-story/get-paid-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 319890
+        }
+      ]
+    },
+    {
+      "id": "pay-team",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_47 PM-2.png",
+      "original": "assets/finance-story/originals/pay-team.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/pay-team-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 58228
+        },
+        {
+          "file": "/finance-story/pay-team-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 172416
+        },
+        {
+          "file": "/finance-story/pay-team-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 255514
+        }
+      ]
+    },
+    {
+      "id": "books-ready",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_44 PM-1.png",
+      "original": "assets/finance-story/originals/books-ready.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/books-ready-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 49074
+        },
+        {
+          "file": "/finance-story/books-ready-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 130632
+        },
+        {
+          "file": "/finance-story/books-ready-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 187526
+        }
+      ]
+    },
+    {
+      "id": "taxes",
+      "sourceName": "Golden Hour Tax Planning Desk.png",
+      "original": "assets/finance-story/originals/taxes.png",
+      "width": 1448,
+      "height": 1086,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/taxes-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 61464
+        },
+        {
+          "file": "/finance-story/taxes-1280.webp",
+          "width": 1280,
+          "height": 960,
+          "bytes": 177654
+        },
+        {
+          "file": "/finance-story/taxes-1920.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 212964
+        }
+      ]
+    },
+    {
+      "id": "cushion",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_36 PM-3.png",
+      "original": "assets/finance-story/originals/cushion.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/cushion-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 48718
+        },
+        {
+          "file": "/finance-story/cushion-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 134038
+        },
+        {
+          "file": "/finance-story/cushion-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 189896
+        }
+      ]
+    },
+    {
+      "id": "next-move",
+      "sourceName": "ChatGPT Image Nov 17, 2026, 07_05_35 PM-2.png",
+      "original": "assets/finance-story/originals/next-move.png",
+      "width": 1672,
+      "height": 941,
+      "native4K": false,
+      "derivatives": [
+        {
+          "file": "/finance-story/next-move-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 77458
+        },
+        {
+          "file": "/finance-story/next-move-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 246766
+        },
+        {
+          "file": "/finance-story/next-move-1920.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 367564
+        }
+      ]
+    }
+  ]
+}

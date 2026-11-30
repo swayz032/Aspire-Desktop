@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import LandingNav from '@/components/landing/LandingNav';
 import HeroSection from '@/components/landing/HeroSection';
 import HowItWorks from '@/components/landing/HowItWorks';
@@ -17,16 +17,21 @@ function IndexContent() {
   const { useSupabase } = require('@/providers');
   const { session, isLoading } = useSupabase();
   const router = require('expo-router').useRouter();
+  const { workspacePreview } = useLocalSearchParams<{ workspacePreview?: string }>();
   const [showLanding, setShowLanding] = useState(false);
 
   useEffect(() => {
     if (isLoading) return;
     if (session) {
-      router.replace('/(tabs)');
+      if (workspacePreview === '1') {
+        router.replace({ pathname: '/(tabs)', params: { workspacePreview } });
+      } else {
+        router.replace('/(tabs)');
+      }
     } else {
       setShowLanding(true);
     }
-  }, [session, isLoading]);
+  }, [session, isLoading, workspacePreview]);
 
   // Only modify DOM styles when we're actually showing the landing page
   // NOT when redirecting to /(tabs) — that causes the homepage to stretch

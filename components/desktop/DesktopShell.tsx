@@ -10,9 +10,10 @@ interface DesktopShellProps {
   children: ReactNode;
   hideSidebar?: boolean;
   fullBleed?: boolean;
+  homeIsland?: boolean;
 }
 
-function DesktopShellInner({ children, hideSidebar = false, fullBleed = false }: DesktopShellProps) {
+function DesktopShellInner({ children, hideSidebar = false, fullBleed = false, homeIsland = false }: DesktopShellProps) {
   const { sidebarExpanded } = useSidebarState();
   const { width } = useWindowDimensions();
 
@@ -36,7 +37,7 @@ function DesktopShellInner({ children, hideSidebar = false, fullBleed = false }:
 
       {/* Right side: Header on top, content below */}
       <View style={styles.rightSection}>
-        <DesktopHeader />
+        <DesktopHeader homeIsland={homeIsland} />
         <View style={styles.content}>
           {fullBleed ? (
             children

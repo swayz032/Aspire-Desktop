@@ -27,6 +27,10 @@ export interface CalendarEvent {
   id: string;
   date: string;
   time: string;
+  startAt?: string;
+  endAt?: string;
+  description?: string;
+  calendar?: 'office' | 'bookings';
   title: string;
   type: 'meeting' | 'task' | 'reminder' | 'call' | 'deadline' | 'other';
   duration?: string;
@@ -37,7 +41,7 @@ export interface CalendarEvent {
 }
 
 /** Map a raw DB/API row to a CalendarEvent */
-function rowToCalendarEvent(row: Record<string, unknown>): CalendarEvent {
+export function rowToCalendarEvent(row: Record<string, unknown>): CalendarEvent {
   const startTime = (row.start_time as string) || (row.scheduled_at as string) || '';
   const startDate = startTime ? new Date(startTime) : new Date();
   const eventType = (row.event_type as string) || (row.type as string) || 'meeting';
@@ -45,6 +49,10 @@ function rowToCalendarEvent(row: Record<string, unknown>): CalendarEvent {
   return {
     id: (row.id as string) || (row.booking_id as string) || '',
     date: startTime ? startDate.toISOString().split('T')[0] : '',
+    startAt: startTime || undefined,
+    endAt: (row.end_time as string) || undefined,
+    description: (row.description as string) || undefined,
+    calendar: row._source === 'booking' ? 'bookings' : 'office',
     time: startTime
       ? startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
       : '',
@@ -60,33 +68,39 @@ function rowToCalendarEvent(row: Record<string, unknown>): CalendarEvent {
   };
 }
 
-export function useRealtimeCalendarEvents(): { events: CalendarEvent[]; loading: boolean } {
+export function useRealtimeCalendarEvents(enabled = true): { events: CalendarEvent[]; loading: boolean; upsertEvent: (event: CalendarEvent) => void } {
   const { session, suiteId } = useSupabase();
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const realtimeConnected = useRef(false);
   const retryCountRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const upsertEvent = useCallback((event: CalendarEvent) => {
+    setEvents(items => [...items.filter(item => item.id !== event.id), event]);
+  }, []);
 
-  const hydrateFromApi = useCallback(async () => {
+  const hydrateFromApi = useCallback(async (signal: AbortSignal) => {
     try {
       const rows = await getCalendarEvents();
+      if (signal.aborted) return;
       const mapped = (rows as Record<string, unknown>[]).map(rowToCalendarEvent);
       setEvents(mapped);
       setLoading(false);
     } catch (err) {
+      if (signal.aborted) return;
       devWarn(`${LOG_PREFIX} Poll error:`, err);
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (isLocalSyntheticAuthBypass()) return;
+    if (!enabled || isLocalSyntheticAuthBypass()) return;
     if (!session?.user?.id) return;
     if (!suiteId) return;
 
     const userId = session.user.id;
     let disposed = false;
+    const hydration = new AbortController();
     const channels: ReturnType<typeof supabase.channel>[] = [];
 
     devLog(`${LOG_PREFIX} Initializing for user ${userId.slice(0, 8)}...`);
@@ -215,19 +229,21 @@ export function useRealtimeCalendarEvents(): { events: CalendarEvent[]; loading:
     createSubscription();
 
     // ── 2. Polling fallback (secondary — catches missed events) ────────
-    hydrateFromApi();
-    const pollTimer = setInterval(hydrateFromApi, POLL_INTERVAL_MS);
+    const hydrate = () => { void hydrateFromApi(hydration.signal); };
+    hydrate();
+    const pollTimer = setInterval(hydrate, POLL_INTERVAL_MS);
 
     // ── Cleanup ────────────────────────────────────────────────────────
     return () => {
       devLog(`${LOG_PREFIX} Cleaning up subscriptions`);
       disposed = true;
+      hydration.abort();
       realtimeConnected.current = false;
       channels.forEach((ch) => supabase.removeChannel(ch));
       clearInterval(pollTimer);
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     };
-  }, [session?.user?.id, suiteId, hydrateFromApi]);
+  }, [enabled, session?.user?.id, suiteId, hydrateFromApi]);
 
-  return { events, loading };
+  return { events, loading, upsertEvent };
 }

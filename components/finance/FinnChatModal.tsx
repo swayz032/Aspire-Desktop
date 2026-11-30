@@ -2,8 +2,10 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, Pressable, TextInput, ScrollView, Platform, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/tokens';
-import { useVoice } from '@/hooks/useVoice';
-import { useSupabase, useTenant } from '@/providers';
+import { useOrchestratorChat } from '@/hooks/useOrchestratorChat';
+import { useSupabase } from '@/providers';
+import { buildActivityFromResponse } from '@/components/chat/buildActivity';
+import { withAgentScreenContext } from '@/lib/agentScreenContext';
 import {
   MessageBubble,
   ThinkingIndicator,
@@ -26,65 +28,25 @@ type ChatMsg = {
 type Props = {
   visible: boolean;
   onClose: () => void;
+  initialDraft?: string;
+  screenContext?: string;
 };
 
-function FinnChatModalInner({ visible, onClose }: Props) {
+function FinnChatModalInner({ visible, onClose, initialDraft, screenContext }: Props) {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [activeRuns, setActiveRuns] = useState<Record<string, { events: AgentActivityEvent[]; status: 'running' | 'completed' }>>({});
   const [input, setInput] = useState('');
   const scrollRef = useRef<ScrollView>(null);
   const slideAnim = useRef(new Animated.Value(0)).current;
-  const currentRunIdRef = useRef<string | null>(null);
   const { suiteId, session } = useSupabase();
-  const { tenant } = useTenant();
 
-  const finnVoice = useVoice({
+  // Preparing a story request never sends it. The owner's existing Send action remains required.
+  useEffect(() => { if (visible) setInput(initialDraft ?? ''); }, [visible, initialDraft]);
+
+  const { sendMessage, isLoading } = useOrchestratorChat({
     agent: 'finn',
-    suiteId: suiteId ?? undefined,
+    suiteId: suiteId ?? null,
     accessToken: session?.access_token,
-    userProfile: tenant ? {
-      ownerName: tenant.ownerName,
-      businessName: tenant.businessName,
-      industry: tenant.industry ?? undefined,
-      teamSize: tenant.teamSize ?? undefined,
-    } : undefined,
-    onResponse: (text) => {
-      const runId = currentRunIdRef.current || undefined;
-      setMessages(prev => [...prev, { id: `finn_${Date.now()}`, from: 'finn', text, runId }]);
-      if (runId) {
-        setActiveRuns(prev => ({ ...prev, [runId]: { ...(prev[runId] || { events: [] }), status: 'completed' } }));
-      }
-      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
-    },
-    onActivityEvent: (event) => {
-      const runId = currentRunIdRef.current;
-      if (!runId) return;
-      const message = event.message?.trim();
-      if (!message) return;
-      const mapped: AgentActivityEvent = {
-        id: `finn_evt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        type: (event.type as AgentActivityEvent['type']) || 'step',
-        label: message,
-        status:
-          event.type === 'done'
-            ? 'completed'
-            : event.type === 'error'
-            ? 'error'
-            : event.type === 'thinking'
-            ? 'active'
-            : 'completed',
-        timestamp: event.timestamp || Date.now(),
-        icon: event.icon as any,
-      };
-      setActiveRuns(prev => {
-        const run = prev[runId] || { events: [], status: 'running' as const };
-        return {
-          ...prev,
-          [runId]: { ...run, events: [...run.events, mapped] },
-        };
-      });
-    },
-    onError: (_err) => {},
   });
 
   useEffect(() => {
@@ -95,17 +57,21 @@ function FinnChatModalInner({ visible, onClose }: Props) {
     }).start();
   }, [visible, slideAnim]);
 
-  const handleSend = useCallback(() => {
+  const handleSend = useCallback(async () => {
     const trimmed = input.trim();
-    if (!trimmed) return;
+    if (!trimmed || isLoading) return;
     const runId = `run_${Date.now()}`;
-    currentRunIdRef.current = runId;
     setActiveRuns(prev => ({ ...prev, [runId]: { events: [], status: 'running' } }));
-    setMessages(prev => [...prev, { id: `user_${Date.now()}`, from: 'user', text: trimmed }]);
-    finnVoice.sendText(trimmed);
+    setMessages(prev => [...prev, { id: `user_${runId}`, from: 'user', text: trimmed }]);
     setInput('');
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
-  }, [input, finnVoice]);
+    const response = await sendMessage(withAgentScreenContext(trimmed, screenContext));
+    const events = response ? buildActivityFromResponse(response, 'finn') : [];
+    setActiveRuns(prev => ({ ...prev, [runId]: { events, status: 'completed' } }));
+    const reply = response?.response || response?.text || 'Finn could not respond. Try sending your message again.';
+    setMessages(prev => [...prev, { id: `finn_${runId}`, from: 'finn', text: reply, runId }]);
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+  }, [input, isLoading, screenContext, sendMessage]);
 
   const hasPendingRunWithoutActivity = Object.values(activeRuns).some(
     (run) => run.status === 'running' && run.events.length === 0,
@@ -202,7 +168,7 @@ function FinnChatModalInner({ visible, onClose }: Props) {
               );
             })
           )}
-          {finnVoice.status === 'thinking' && hasPendingRunWithoutActivity && (
+          {isLoading && hasPendingRunWithoutActivity && (
             <ThinkingIndicator agent="finn" text="Finn is thinking..." />
           )}
         </ScrollView>
@@ -223,6 +189,9 @@ function FinnChatModalInner({ visible, onClose }: Props) {
           />
           <Pressable
             style={[modalStyles.sendBtn, input.trim() ? modalStyles.sendBtnActive : undefined]}
+            accessibilityRole="button"
+            accessibilityLabel="Send to Finn"
+            disabled={isLoading || !input.trim()}
             onPress={handleSend}
           >
             <Ionicons name="send" size={14} color={input.trim() ? '#fff' : Colors.text.muted} />
@@ -352,7 +321,7 @@ const modalStyles = StyleSheet.create({
   },
 });
 
-export function FinnChatModal(props: any) {
+export function FinnChatModal(props: Props) {
   return (
     <PageErrorBoundary pageName="finn-chat-modal">
       <FinnChatModalInner {...props} />

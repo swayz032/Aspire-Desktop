@@ -56,7 +56,7 @@ jest.mock('@/hooks/useVoice', () => ({
       lastResponse: '',
       lastReceiptId: null,
       startSession: mockStartSession,
-      endSession: mockEndSession,
+      endSession: () => mockEndSession(),
       sendText: mockSendText,
       setMuted: mockSetMuted,
       replayLastAudio: mockReplayLastAudio,
@@ -264,22 +264,27 @@ describe('VoiceSession', () => {
   // -------------------------------------------------------------------------
 
   describe('mount/unmount lifecycle', () => {
-    it('calls startSession on mount', async () => {
-      render(<VoiceSession />);
+    it('starts the microphone on a user gesture', async () => {
+      const { getByLabelText } = render(<VoiceSession />);
+      expect(mockStartSession).not.toHaveBeenCalled();
+      fireEvent.press(getByLabelText('Start voice session'));
       await waitFor(() => {
         expect(mockStartSession).toHaveBeenCalledTimes(1);
       });
     });
 
-    it('calls endSession on unmount', () => {
-      const { unmount } = render(<VoiceSession />);
+    it('ends the session on unmount without cutting it off on rerender', () => {
+      const { rerender, unmount } = render(<VoiceSession />);
+      rerender(<VoiceSession />);
+      expect(mockEndSession).not.toHaveBeenCalled();
       unmount();
       expect(mockEndSession).toHaveBeenCalledTimes(1);
     });
 
     it('shows error toast when startSession fails', async () => {
       mockStartSession.mockRejectedValueOnce(new Error('Network failure'));
-      const { getByTestId } = render(<VoiceSession />);
+      const { getByTestId, getByLabelText } = render(<VoiceSession />);
+      fireEvent.press(getByLabelText('Start voice session'));
       await waitFor(() => {
         expect(getByTestId('toast-error').props.children).toContain('Network failure');
       });

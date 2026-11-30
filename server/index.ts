@@ -59,7 +59,8 @@ const app = express();
 // In production (Railway): PORT=5000, serves static build + APIs + WebSockets on one port.
 // In dev: PORT defaults to 5001 so Metro (port 5000) can proxy /api here without a loop.
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-const PORT = parseInt(process.env.PORT || (IS_PRODUCTION ? '5000' : '5001'), 10);
+const localDesktopPort = process.env.ASPIRE_LOCAL_DESKTOP_PORT;
+const PORT = parseInt(localDesktopPort || process.env.PORT || (IS_PRODUCTION ? '5000' : '5001'), 10);
 const ASPIRE_SYNTHETIC_ENV = (process.env.ASPIRE_SYNTHETIC_ENV || '').trim();
 const IS_LOCAL_SYNTHETIC_SMOKE = ASPIRE_SYNTHETIC_ENV === 'local-smoke';
 
@@ -492,6 +493,23 @@ const authLimiter = rateLimit({
 app.use(apiLimiter);
 app.use('/api/auth/', authLimiter);
 
+const localSupabaseCspSources = (() => {
+  const configuredUrls = [
+    process.env.EXPO_PUBLIC_SUPABASE_URL,
+    process.env.SUPABASE_URL,
+  ].filter((value): value is string => Boolean(value));
+  const usesLoopbackSupabase = configuredUrls.some((value) => {
+    try {
+      return ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(new URL(value).hostname);
+    } catch {
+      return false;
+    }
+  });
+  return usesLoopbackSupabase
+    ? ['http://127.0.0.1:54321', 'http://localhost:54321']
+    : [];
+})();
+
 // Security headers
 app.use(helmet({
   contentSecurityPolicy: {
@@ -524,6 +542,9 @@ app.use(helmet({
         // same-origin blob URLs only (no remote content can be loaded
         // because there's no `https:` widening).
         "blob:",
+        // Added only when this server is configured for the isolated local
+        // Supabase stack. Production CSP remains restricted to hosted HTTPS.
+        ...localSupabaseCspSources,
         "https://*.supabase.co",
         "wss://*.supabase.co",
         "https://*.elevenlabs.io",
@@ -544,6 +565,9 @@ app.use(helmet({
         "https://maps.googleapis.com",
         "https://aerialview.googleapis.com",
         "https://tile.googleapis.com",
+        // Maps JS 3D (Map3DElement) streams its photorealistic imagery from here; without it every
+        // <gmp-map-3d> (Magic Canvas jobs map, Estimate Studio Earth view) spins forever.
+        "https://keyhole-pa.googleapis.com",
         "https://api.deepgram.com",
         "wss://api.deepgram.com",
         "https://cdn.jsdelivr.net",
@@ -831,6 +855,28 @@ try {
   logger.info('Deepgram routes registered');
 } catch (e) {
   logger.warn('Deepgram routes not available, skipping');
+}
+
+// Test Tim (Magic Canvas V1.1 dev adapter) — never mounted in production or without TEST_TIM_ENABLED=true.
+try {
+  const testTim = require('./routes/testTim');
+  if (testTim.isTestTimEnabled()) {
+    app.use(testTim.createTestTimRouter());
+    logger.warn('Test Tim DEV routes registered (/api/dev/test-tim/*) — development only');
+  }
+} catch (e) {
+  logger.warn('Test Tim routes not available, skipping', { reason: e instanceof Error ? e.message.slice(0, 160) : 'unknown' });
+}
+
+// Magic Canvas local demo world (fictional fixture + map anchors) — local development only.
+try {
+  const magicCanvasDemo = require('./routes/magicCanvasDemo');
+  if (magicCanvasDemo.isMagicCanvasDemoEnabled()) {
+    app.use(magicCanvasDemo.createMagicCanvasDemoRouter());
+    logger.warn('Magic Canvas DEMO routes registered (/api/dev/magic-canvas/*) — development only');
+  }
+} catch (e) {
+  logger.warn('Magic Canvas demo routes not available, skipping', { reason: e instanceof Error ? e.message.slice(0, 160) : 'unknown' });
 }
 
 if (registerObjectStorageRoutes) {
@@ -1545,7 +1591,7 @@ async function start() {
     logger.warn('Server will continue with JWT-based suite context');
   }
 
-  const server = app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, localDesktopPort ? '127.0.0.1' : '0.0.0.0', () => {
     logger.info('Aspire Desktop server running', { port: PORT });
   });
 

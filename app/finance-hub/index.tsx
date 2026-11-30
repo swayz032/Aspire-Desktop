@@ -1,863 +1,234 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, Pressable, Platform, useWindowDimensions, ViewStyle } from 'react-native';
-import { PageErrorBoundary } from '@/components/PageErrorBoundary';
-import { trackInteraction } from '@/lib/interactionTelemetry';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { View } from "react-native";
+import { useRouter, useLocalSearchParams, type Href } from "expo-router";
+import { AuthorityQueueDrawer } from "@/components/AuthorityQueueDrawer";
+import { FinanceHubShell } from "@/components/finance/FinanceHubShell";
+import { PageErrorBoundary } from "@/components/PageErrorBoundary";
+import { FinnChatModal } from "@/components/finance/FinnChatModal";
+import { FinnDeskOverlay } from "@/components/finance/FinnDeskOverlay";
+import FinanceStoryExperience from "@/components/finance/storytelling/FinanceStoryExperience";
+import {
+  FINANCE_STAGES,
+  normalizeFinanceSnapshot,
+  buildFinnStoryContext,
+  type FinanceStageId,
+  type FinanceStoryId,
+  type FinanceSnapshot,
+} from "@/components/finance/storytelling/financeStoryData";
+import { useSupabase, useTenant } from "@/providers";
+import { useAuthFetch } from "@/lib/authenticatedFetch";
+import { isLocalSyntheticAuthBypass } from "@/lib/supabaseRuntime";
+import { useVoice } from "@/hooks/useVoice";
+import { trackInteraction } from "@/lib/interactionTelemetry";
 
-type WebStyle = ViewStyle & Record<string, unknown>;
-import { Ionicons } from '@expo/vector-icons';
-import { FinanceHubShell } from '@/components/finance/FinanceHubShell';
-import { useVoice } from '@/hooks/useVoice';
-import { useSupabase, useTenant } from '@/providers';
-import { isLocalSyntheticAuthBypass } from '@/lib/supabaseRuntime';
-import { useAuthFetch } from '@/lib/authenticatedFetch';
-import { FinnDeskOverlay } from '@/components/finance/FinnDeskOverlay';
-import { FinnChatModal } from '@/components/finance/FinnChatModal';
-import { StoryModeCarousel, STORY_MODES } from '@/components/finance/StoryModeCarousel';
-import type { StoryModeId } from '@/components/finance/StoryModeCarousel';
-import { GlowTrendCard } from '@/components/finance/GlowTrendCard';
-import { SegmentRingCard } from '@/components/finance/SegmentRingCard';
-import { QueueInstrumentCard } from '@/components/finance/QueueInstrumentCard';
-import { InsightOverlayCard } from '@/components/finance/InsightOverlayCard';
-import { FinanceRightRail } from '@/components/finance/FinanceRightRail';
-import { getStoryDashboardConfig } from '@/components/finance/storyModeConfigs';
-import { CARD_BG, CARD_BORDER } from '@/constants/cardPatterns';
-
-interface FlowItem {
-  description: string;
-  amount: number;
-  type: string;
-  dueDate?: string;
-}
-
-interface MismatchItem {
-  id: string;
-  type: 'settlement_timing' | 'payout_matching' | 'cash_vs_books' | 'missing_entry';
-  title: string;
-  description: string;
-  reasonCode: string;
-  severity: 'info' | 'warning' | 'critical';
-  amounts: { expected: number; actual: number; difference: number };
-  providers: string[];
-  nextStep: string;
-  relatedEventIds: string[];
-}
-
-interface ProposalItem {
-  title: string;
-  status: string;
-  amount?: number;
-}
-
-interface SnapshotData {
-  chapters: {
-    now: { cashAvailable: number; bankBalance: number; stripeAvailable: number; stripePending: number; lastUpdated: string | null };
-    next: { expectedInflows7d: number; expectedOutflows7d: number; netCashFlow7d: number; items: FlowItem[] };
-    month: { revenue: number; expenses: number; netIncome: number; period: string };
-    reconcile: { mismatches: MismatchItem[]; mismatchCount: number };
-    actions: { proposals: ProposalItem[]; proposalCount: number };
-  };
-  provenance: Record<string, string>;
-  staleness: Record<string, string>;
-  generatedAt: string | null;
-  connected: boolean;
-}
-
-interface ConnectionStatus {
-  connections: { id: string; provider: string; status: string; lastSyncAt: string | null; nextStep: string | null }[];
-  summary: { total: number; connected: number; needsAttention: number };
-}
-
-
-const tintPositionMap: Record<string, string> = {
-  'top-right': 'top right',
-  'bottom-left': 'bottom left',
-  'top-left': 'top left',
-  'bottom-right': 'bottom right',
-  'center': 'center',
-};
-
-let finnCssInjected = false;
-function injectFinnCss() {
-  if (finnCssInjected || Platform.OS !== 'web') return;
-  finnCssInjected = true;
-  const style = document.createElement('style');
-  style.textContent = `
-    video.finn-orb-video::-webkit-media-controls,
-    video.finn-orb-video::-webkit-media-controls-enclosure,
-    video.finn-orb-video::-webkit-media-controls-panel,
-    video.finn-orb-video::-webkit-media-controls-start-playback-button,
-    video.finn-orb-video::-webkit-media-controls-overlay-play-button {
-      display: none !important;
-      -webkit-appearance: none !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-    video.finn-orb-video::-moz-media-controls { display: none !important; }
-
-    @keyframes finnLedText {
-      0%   { color: #A78BFA; }
-      16%  { color: #60A5FA; }
-      33%  { color: #34D399; }
-      50%  { color: #818CF8; }
-      66%  { color: #F472B6; }
-      83%  { color: #C084FC; }
-      100% { color: #A78BFA; }
-    }
-    @keyframes finnLedBorder {
-      0%   { border-color: rgba(167,139,250,0.35); }
-      16%  { border-color: rgba(96,165,250,0.4); }
-      33%  { border-color: rgba(52,211,153,0.4); }
-      50%  { border-color: rgba(129,140,248,0.4); }
-      66%  { border-color: rgba(244,114,182,0.4); }
-      83%  { border-color: rgba(192,132,252,0.4); }
-      100% { border-color: rgba(167,139,250,0.35); }
-    }
-    @keyframes finnLedBg {
-      0%   { background: rgba(167,139,250,0.18); border-color: rgba(167,139,250,0.3); }
-      16%  { background: rgba(96,165,250,0.18); border-color: rgba(96,165,250,0.35); }
-      33%  { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.35); }
-      50%  { background: rgba(129,140,248,0.18); border-color: rgba(129,140,248,0.35); }
-      66%  { background: rgba(244,114,182,0.18); border-color: rgba(244,114,182,0.35); }
-      83%  { background: rgba(192,132,252,0.18); border-color: rgba(192,132,252,0.35); }
-      100% { background: rgba(167,139,250,0.18); border-color: rgba(167,139,250,0.3); }
-    }
-    @keyframes finnLedIcon {
-      0%   { color: #A78BFA; }
-      16%  { color: #60A5FA; }
-      33%  { color: #34D399; }
-      50%  { color: #818CF8; }
-      66%  { color: #F472B6; }
-      83%  { color: #C084FC; }
-      100% { color: #A78BFA; }
-    }
-    .hero-led-icon {
-      animation: finnLedIcon 3s ease-in-out infinite;
-      display: inline-flex;
-    }
-    .hero-led-icon svg [stroke]:not([stroke="none"]) {
-      stroke: currentColor !important;
-    }
-    .hero-led-icon svg [fill]:not([fill="none"]):not([fill=""]) {
-      fill: currentColor !important;
-    }
-    .finn-led-title {
-      animation: finnLedText 3s ease-in-out infinite;
-    }
-    .finn-led-subtitle {
-      animation: finnLedText 3s ease-in-out infinite;
-      animation-delay: -0.5s;
-    }
-    .finn-chat-icon {
-      animation: finnLedBorder 3s ease-in-out infinite;
-      animation-delay: -1s;
-      transition: transform 0.15s ease;
-    }
-    .finn-chat-icon:hover {
-      transform: scale(1.08);
-    }
-    .finn-chat-icon .icon-inner {
-      animation: finnLedIcon 3s ease-in-out infinite;
-      animation-delay: -1s;
-    }
-    .finn-session-btn {
-      background: rgba(139,92,246,0.25);
-      border: 1px solid rgba(167,139,250,0.3);
-      transition: transform 0.15s ease;
-    }
-    .finn-session-btn:hover {
-      transform: scale(1.04);
-      background: rgba(139,92,246,0.35);
-    }
-    .led-icon {
-      animation: finnLedIcon 3s ease-in-out infinite;
-      display: inline-flex;
-    }
-    .led-icon svg [stroke]:not([stroke="none"]) {
-      stroke: currentColor !important;
-    }
-    .led-icon svg [fill]:not([fill="none"]):not([fill=""]) {
-      fill: currentColor !important;
-    }
-    .led-icon-d1 { animation-delay: -0.4s; }
-    .led-icon-d2 { animation-delay: -0.8s; }
-    .led-icon-d3 { animation-delay: -1.2s; }
-    .led-icon-d4 { animation-delay: -1.6s; }
-    .led-icon-d5 { animation-delay: -2.0s; }
-    .led-icon-d6 { animation-delay: -2.4s; }
-    @keyframes finnPillGlow {
-      0%   { border-color: rgba(167,139,250,0.4); }
-      16%  { border-color: rgba(96,165,250,0.45); }
-      33%  { border-color: rgba(52,211,153,0.45); }
-      50%  { border-color: rgba(129,140,248,0.45); }
-      66%  { border-color: rgba(244,114,182,0.45); }
-      83%  { border-color: rgba(192,132,252,0.45); }
-      100% { border-color: rgba(167,139,250,0.4); }
-    }
-    .finn-pill {
-      animation: finnPillGlow 3s ease-in-out infinite;
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .finn-pill:hover {
-      transform: scale(1.03);
-      filter: brightness(1.1);
-    }
-  `;
-  document.head.appendChild(style);
-}
-
-function FinnOrbVideo() {
-  const videoRef = React.useRef<HTMLVideoElement>(null);
-  React.useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const vid = videoRef.current;
-    if (vid) {
-      vid.muted = true;
-      vid.loop = true;
-      vid.playsInline = true;
-      vid.play().catch(() => {});
-    }
-  }, []);
-
-  if (Platform.OS !== 'web') {
-    return (
-      <View style={{ width: 260, height: 260, borderRadius: 130, backgroundColor: '#111' }} />
-    );
-  }
-
-  return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
-      <video
-        ref={videoRef as React.RefObject<HTMLVideoElement>}
-        src="/finn-3d-object.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        controls={false}
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          display: 'block',
-        }}
-      />
-      {/* Subtle ambient glow */}
-      <div style={{
-        position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
-        pointerEvents: 'none',
-        background: 'radial-gradient(ellipse at 50% 50%, rgba(139,92,246,0.08) 0%, transparent 70%)',
-      }} />
-    </div>
-  );
-}
-
-interface GlassCardProps {
-  children: React.ReactNode;
-  style?: object;
-  onPress?: () => void;
-  hovered?: boolean;
-  tint?: { color: string; position?: string };
-  [key: string]: unknown;
-}
-function GlassCard({ children, style, onPress, hovered, tint: _tint, ...rest }: GlassCardProps) {
-  if (Platform.OS !== 'web') {
-    const Comp = onPress ? Pressable : View;
-    return <Comp style={[s.card, style]} onPress={onPress} {...rest}>{children}</Comp>;
-  }
-  const Comp = onPress ? Pressable : View;
-  return (
-    <Comp
-      style={[s.card, style, hovered && s.cardHover, Platform.OS === 'web' ? { background: CARD_BG, border: `1px solid ${CARD_BORDER}` } as WebStyle : undefined]}
-      onPress={onPress}
-      {...rest}
-    >
-      {children}
-    </Comp>
-  );
-}
-
-
-function EnterpriseIcon({ type, color, bgColor, size = 36 }: { type: string; color: string; bgColor: string; size?: number }) {
-  if (Platform.OS !== 'web') {
-    return (
-      <View style={[s.enterpriseIconWrap, { width: size, height: size, backgroundColor: bgColor }]}>
-        <Ionicons name="business" size={size * 0.44} color={color} />
-      </View>
-    );
-  }
-
-  const iconSize = size * 0.44;
-  const svgIcons: Record<string, React.ReactNode> = {
-    bank: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <path d="M3 21h18v-2H3v2zm0-4h2v-4H3v4zm4 0h2v-4H7v4zm4 0h2v-4h-2v4zm4 0h2v-4h-2v4zm4 0h2v-4h-2v4zM2 11l10-6 10 6H2z" fill={color} />
-      </svg>
-    ),
-    ledger: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <rect x="4" y="2" width="16" height="20" rx="2" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M8 7h8M8 11h6M8 15h4" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M4 6h2M4 10h2M4 14h2" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-    team: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <circle cx="9" cy="7" r="3" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke={color} strokeWidth="1.8" strokeLinecap="round" fill="none" />
-        <circle cx="17" cy="8" r="2.5" stroke={color} strokeWidth="1.5" fill="none" />
-        <path d="M19 19c0-2.2-1.3-4-3-4.8" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none" />
-      </svg>
-    ),
-    wallet: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <rect x="2" y="5" width="20" height="15" rx="3" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M2 10h20" stroke={color} strokeWidth="1.5" />
-        <circle cx="17" cy="15" r="1.5" fill={color} />
-      </svg>
-    ),
-    chart: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="12" width="4" height="8" rx="1" fill={color} opacity="0.6" />
-        <rect x="10" y="6" width="4" height="14" rx="1" fill={color} />
-        <rect x="17" y="9" width="4" height="11" rx="1" fill={color} opacity="0.8" />
-      </svg>
-    ),
-    shield: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L4 6v5c0 5.55 3.4 10.74 8 12 4.6-1.26 8-6.45 8-12V6l-8-4z" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M9 12l2 2 4-4" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    receipt: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2L4 2z" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M8 8h8M8 12h6M8 16h4" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-    invoice: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <rect x="4" y="3" width="16" height="18" rx="2" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M8 8h8M8 12h5" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="16" cy="16" r="2" stroke={color} strokeWidth="1.5" fill="none" />
-        <path d="M16 14v4M14 16h4" stroke={color} strokeWidth="1" strokeLinecap="round" />
-      </svg>
-    ),
-    subscription: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="6" width="18" height="12" rx="2" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M3 10h18" stroke={color} strokeWidth="1.5" />
-        <path d="M7 14h4" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-    transfer: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <path d="M4 9h13l-3-3M20 15H7l3 3" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    pulse: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <path d="M3 12h4l3-8 4 16 3-8h4" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    flow: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    pie: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="9" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M12 3v9h9" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    ),
-    trend: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <path d="M3 17l6-6 4 4 8-8" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M17 7h4v4" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    activity: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="4" width="18" height="16" rx="2" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M7 9h10M7 13h7M7 17h4" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-    book: (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <path d="M4 19.5A2.5 2.5 0 016.5 17H20" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M8 7h8M8 11h5" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-    'git-compare': (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <circle cx="6" cy="6" r="3" stroke={color} strokeWidth="1.8" fill="none" />
-        <circle cx="18" cy="18" r="3" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M6 9v6c0 2 1 3 3 3h3M18 15V9c0-2-1-3-3-3h-3" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    ),
-    'git-branch': (
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="4" r="2.5" stroke={color} strokeWidth="1.8" fill="none" />
-        <circle cx="6" cy="20" r="2.5" stroke={color} strokeWidth="1.8" fill="none" />
-        <circle cx="18" cy="20" r="2.5" stroke={color} strokeWidth="1.8" fill="none" />
-        <path d="M12 6.5v4.5c0 3-3 4.5-6 6.5M12 11c0 3 3 4.5 6 6.5" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    ),
-  };
-
-  return (
-    <div style={{
-      width: size, height: size, borderRadius: size * 0.28,
-      backgroundColor: bgColor,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      position: 'relative',
-    }}>
-      <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-        borderRadius: size * 0.28,
-        background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%)',
-        pointerEvents: 'none',
-      }} />
-      {svgIcons[type] || <Ionicons name="business" size={iconSize} color={color} />}
-    </div>
-  );
-}
-
-function SectionLabel({ icon, label, color = '#555', ledDelay }: { icon: string; label: string; color?: string; ledDelay?: number }) {
-  return (
-    <View style={s.sectionLabel}>
-      {Platform.OS === 'web' ? (
-        <span className={`led-icon ${ledDelay != null ? `led-icon-d${ledDelay}` : ''}`}>
-          <EnterpriseIcon type={icon} color="currentColor" bgColor="transparent" size={16} />
-        </span>
-      ) : (
-        <EnterpriseIcon type={icon} color={color} bgColor="transparent" size={16} />
-      )}
-      <Text style={[s.sectionLabelText, { color }]}>{label}</Text>
-      <View style={s.sectionLabelLine} />
-    </View>
-  );
-}
-
-
-// FinanceHubErrorBoundary replaced by PageErrorBoundary with incident reporting.
-
-const BREAKPOINT_DESKTOP = 1024;
-const BREAKPOINT_LAPTOP = 760;
+import { useFinanceWorkspaceSources } from "@/components/finance/storytelling/useFinanceWorkspaceSources";
+import { isProactiveLabHost, useProactiveReview } from "@/components/proactive/ProactiveProvider";
+import { financeVoiceContext } from "@/components/proactive/ReviewPresentation";
+import { FINANCE_STORIES } from "@/components/finance/storytelling/financeStoryData";
 
 function FinanceHubContent() {
+  const { sources } = useFinanceWorkspaceSources();
+  const router = useRouter();
+  const {workspacePreview:previewParam, reviewStory, askFinn}=useLocalSearchParams<{workspacePreview?:string; reviewStory?:string; askFinn?:string}>();
+  const workspacePreview=previewParam==="1";
   const { authenticatedFetch } = useAuthFetch();
-  React.useEffect(() => { if (Platform.OS === 'web') injectFinnCss(); }, []);
-  const { width: windowWidth } = useWindowDimensions();
-  const isDesktop = windowWidth >= BREAKPOINT_DESKTOP;
-  const isLaptop = windowWidth >= BREAKPOINT_LAPTOP && windowWidth < BREAKPOINT_DESKTOP;
-  const isTablet = windowWidth >= 768 && windowWidth < BREAKPOINT_LAPTOP;
-  const isMobile = windowWidth < 768;
-  const [, setHoveredButton] = useState<string | null>(null);
-  const [snapshot, setSnapshot] = useState<SnapshotData | null>(null);
-  const [connections, setConnections] = useState<ConnectionStatus | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [showFinnOverlay, setShowFinnOverlay] = useState(false);
-  const [finnOverlayTab, setFinnOverlayTab] = useState<'voice' | 'video'>('voice');
-  const [showFinnChat, setShowFinnChat] = useState(false);
-  const [activeStoryMode, setActiveStoryMode] = useState<StoryModeId>('cash-truth');
-  const [dashTransition, setDashTransition] = useState<'idle' | 'fading' | 'entering'>('idle');
-
-  const activeModeCfg = STORY_MODES.find(m => m.id === activeStoryMode) ?? STORY_MODES[0];
-
-  const dashConfig = useMemo(
-    () => getStoryDashboardConfig(activeStoryMode, activeModeCfg.accent, snapshot, connections?.summary),
-    [activeStoryMode, activeModeCfg.accent, snapshot, connections]
-  );
-
-  const trendData = useMemo(() => [
-    { value: 42 }, { value: 45 }, { value: 40 }, { value: 48 },
-    { value: 52 }, { value: 49 }, { value: 55 }, { value: 58 },
-    { value: 54 }, { value: 60 }, { value: 63 }, { value: 67 },
-  ], []);
-
-  const sparkData = useMemo(() => [
-    { value: 30 }, { value: 35 }, { value: 28 }, { value: 42 },
-    { value: 38 }, { value: 45 }, { value: 50 }, { value: 48 },
-  ], []);
-
-  const transitionTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const handleModeSwitch = useCallback((mode: StoryModeId) => {
-    if (mode === activeStoryMode) return;
-    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
-    setDashTransition('fading');
-    transitionTimerRef.current = setTimeout(() => {
-      setActiveStoryMode(mode);
-      setDashTransition('entering');
-      transitionTimerRef.current = setTimeout(() => setDashTransition('idle'), 600);
-    }, 150);
-  }, [activeStoryMode]);
-  React.useEffect(() => {
-    return () => { if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current); };
-  }, []);
-
-  // Finn voice — ElevenLabs TTS output, STT degrades gracefully if unavailable
   const { suiteId, session } = useSupabase();
   const { tenant } = useTenant();
+  const proactive = useProactiveReview();
+  const { registerFinnVoice, setFinanceVideo } = proactive;
+  const [stage, setStage] = useState<FinanceStageId>("money");
+  const [story, setStory] = useState<FinanceStoryId | null>(null);
+  const [snapshot, setSnapshot] = useState<FinanceSnapshot | null>(null);
+  const [loading, setLoading] = useState(true),
+    [error, setError] = useState<string | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [showChat, setShowChat] = useState(false),
+    [chatDraft, setChatDraft] = useState("");
+  const [showVideo, setShowVideo] = useState(false);
+  const [briefingVoice, setBriefingVoice] = useState(false);
+  const activeRequest = useRef<AbortController | null>(null);
+  const readyBriefing = proactive.state?.task.status === 'ready' ? proactive.state.task.briefing : null;
+  const screenContext = useMemo(
+    () => [
+      buildFinnStoryContext(stage, story, snapshot),
+      workspacePreview ? "Finance Hub is displaying fictional sample figures. They do not authorize any work." : "",
+      readyBriefing && (workspacePreview || proactive.showingBriefing || briefingVoice) ? financeVoiceContext(readyBriefing) : "",
+    ].filter(Boolean).join(" "),
+    [stage, story, snapshot, workspacePreview, readyBriefing, proactive.showingBriefing, briefingVoice],
+  );
   const finnVoice = useVoice({
-    agent: 'finn',
+    agent: "finn",
+    screenContext,
     suiteId: suiteId ?? undefined,
     accessToken: session?.access_token,
-    userProfile: tenant ? {
-      ownerName: tenant.ownerName,
-      businessName: tenant.businessName,
-      industry: tenant.industry ?? undefined,
-      teamSize: tenant.teamSize ?? undefined,
-    } : undefined,
-    onResponse: (_text) => {},
-    onError: (_err) => {},
+    userProfile: tenant
+      ? {
+          ownerName: tenant.ownerName,
+          businessName: tenant.businessName,
+          industry: tenant.industry ?? undefined,
+          teamSize: tenant.teamSize ?? undefined,
+        }
+      : undefined,
+    onError: () =>
+      setVoiceError("Finn voice could not connect. Retry voice or use chat."),
   });
-  const handleFinnVoiceToggle = useCallback(async () => {
-    if (finnVoice.isActive) {
-      finnVoice.endSession();
-    } else {
-      try { await finnVoice.startSession(); } catch {}
-    }
-  }, [finnVoice]);
-
   const fetchData = useCallback(async () => {
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    setLoading(true);
+    setError(null);
+    setSnapshot(null);
     if (isLocalSyntheticAuthBypass()) {
       setLoading(false);
+      setError(
+        "Local preview: financial sources are unavailable. No demo balances are shown.",
+      );
       return;
     }
-
     try {
-      const [snapRes, connRes] = await Promise.all([
-        authenticatedFetch('/api/finance/snapshot').then(r => r.json()).catch(() => null),
-        authenticatedFetch('/api/connections/status').then(r => r.json()).catch(() => null),
-      ]);
-      if (snapRes) setSnapshot(snapRes);
-      if (connRes) setConnections(connRes);
+      const response = await authenticatedFetch("/api/finance/snapshot", {
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error("source_unavailable");
+      const data = normalizeFinanceSnapshot(await response.json());
+      if (!data) throw new Error("invalid_snapshot");
+      if (controller.signal.aborted) return;
+      setSnapshot(data);
+      if (!data.connected || !data.generatedAt)
+        setError(
+          "Connect and sync your financial sources to see verified figures.",
+        );
     } catch {
-      // Best-effort finance data fetch
+      if (!controller.signal.aborted)
+        setError(
+          "Financial sources could not be loaded. Review connections or retry.",
+        );
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  }, []);
-
-  useEffect(() => { fetchData(); }, [fetchData]);
-
-  const webHover = (key: string) => Platform.OS === 'web' ? {
-    onMouseEnter: () => setHoveredButton(key),
-    onMouseLeave: () => setHoveredButton(null),
-  } : {};
-
+  }, [authenticatedFetch]);
   useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const styleId = 'finance-hub-animations';
-    if (!document.getElementById(styleId)) {
-      const styleEl = document.createElement('style');
-      styleEl.id = styleId;
-      styleEl.textContent = `
-        @keyframes sparkGrowIn {
-          0% { transform: scaleY(0); opacity: 0; }
-          60% { transform: scaleY(1.1); opacity: 0.9; }
-          100% { transform: scaleY(1); opacity: 0.85; }
-        }
-        @keyframes sparkPulse {
-          0%, 100% { opacity: 0.7; transform: scaleY(0.95); }
-          50% { opacity: 1; transform: scaleY(1.05); }
-        }
-        @keyframes fadeSlideUp {
-          0% { opacity: 0; transform: translateY(20px); }
-          100% { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes barBounce {
-          0%, 100% { transform: scaleY(1); }
-          50% { transform: scaleY(1.06); }
-        }
-        @keyframes pieBreathe {
-          0%, 100% { transform: scale(1) rotate(0deg); }
-          25% { transform: scale(1.015) rotate(0.5deg); }
-          50% { transform: scale(1.03) rotate(0deg); }
-          75% { transform: scale(1.015) rotate(-0.5deg); }
-        }
-        .kpi-spark-bar {
-          transform-origin: center bottom;
-          animation: sparkPulse 2.5s ease-in-out infinite;
-        }
-        .bar-chart-container .recharts-layer.recharts-bar rect {
-          transform-origin: center bottom;
-          animation: barBounce 2.5s ease-in-out infinite;
-        }
-        .bar-chart-container .recharts-layer.recharts-bar:first-of-type rect:nth-of-type(1) { animation-delay: 0s; }
-        .bar-chart-container .recharts-layer.recharts-bar:first-of-type rect:nth-of-type(2) { animation-delay: 0.15s; }
-        .bar-chart-container .recharts-layer.recharts-bar:first-of-type rect:nth-of-type(3) { animation-delay: 0.3s; }
-        .bar-chart-container .recharts-layer.recharts-bar:first-of-type rect:nth-of-type(4) { animation-delay: 0.45s; }
-        .bar-chart-container .recharts-layer.recharts-bar:first-of-type rect:nth-of-type(5) { animation-delay: 0.6s; }
-        .bar-chart-container .recharts-layer.recharts-bar:first-of-type rect:nth-of-type(6) { animation-delay: 0.75s; }
-        .bar-chart-container .recharts-layer.recharts-bar:first-of-type rect:nth-of-type(7) { animation-delay: 0.9s; }
-        .bar-chart-container .recharts-layer.recharts-bar:last-of-type rect:nth-of-type(1) { animation-delay: 0.1s; }
-        .bar-chart-container .recharts-layer.recharts-bar:last-of-type rect:nth-of-type(2) { animation-delay: 0.25s; }
-        .bar-chart-container .recharts-layer.recharts-bar:last-of-type rect:nth-of-type(3) { animation-delay: 0.4s; }
-        .bar-chart-container .recharts-layer.recharts-bar:last-of-type rect:nth-of-type(4) { animation-delay: 0.55s; }
-        .bar-chart-container .recharts-layer.recharts-bar:last-of-type rect:nth-of-type(5) { animation-delay: 0.7s; }
-        .bar-chart-container .recharts-layer.recharts-bar:last-of-type rect:nth-of-type(6) { animation-delay: 0.85s; }
-        .bar-chart-container .recharts-layer.recharts-bar:last-of-type rect:nth-of-type(7) { animation-delay: 1.0s; }
-        .pie-chart-animated {
-          animation: pieBreathe 3.5s ease-in-out infinite;
-          transform-origin: center;
-        }
-        .pie-chart-animated .recharts-layer.recharts-pie-sector path {
-          transition: transform 0.3s ease, filter 0.3s ease;
-        }
-        .pie-chart-animated .recharts-layer.recharts-pie-sector path:hover {
-          filter: brightness(1.25);
-          transform: scale(1.04);
-        }
-        @keyframes finnChatSlideIn {
-          0% { opacity: 0; transform: translateY(12px); }
-          100% { opacity: 1; transform: translateY(0); }
-        }
-        .finn-chat-drawer {
-          animation: finnChatSlideIn 0.25s ease-out both;
-        }
-        @keyframes dashFadeOut {
-          0% { opacity: 1; filter: blur(0); }
-          100% { opacity: 0; filter: blur(6px); }
-        }
-        @keyframes dashSlideUp {
-          0% { opacity: 0; transform: translateY(16px); }
-          100% { opacity: 1; transform: translateY(0); }
-        }
-        .dash-card-fading {
-          animation: dashFadeOut 150ms ease-in both;
-        }
-        .dash-card-entering-0 { animation: dashSlideUp 300ms ease-out both; }
-        .dash-card-entering-1 { animation: dashSlideUp 300ms ease-out 80ms both; }
-        .dash-card-entering-2 { animation: dashSlideUp 300ms ease-out 160ms both; }
-        .dash-card-entering-3 { animation: dashSlideUp 300ms ease-out 240ms both; }
-      `;
-      document.head.appendChild(styleEl);
+    void fetchData();
+    return () => activeRequest.current?.abort();
+  }, [fetchData]);
+  useEffect(() => {
+    const selectedStory = FINANCE_STORIES.find(item => item.id === reviewStory);
+    if (workspacePreview && selectedStory) {
+      setStage(selectedStory.stage);
+      setStory(selectedStory.id);
     }
-    return () => {
-      const el = document.getElementById(styleId);
-      if (el) el.remove();
-    };
-  }, []);
-
-
-  const dashCardClass = (index: number) => {
-    if (dashTransition === 'fading') return 'dash-card-fading';
-    if (dashTransition === 'entering') return `dash-card-entering-${index}`;
-    return '';
+  }, [reviewStory, workspacePreview]);
+  useEffect(() => {
+    if (askFinn === "1") {
+      setChatDraft("What should I watch for in cash this week?");
+      setShowChat(true);
+    }
+  }, [askFinn]);
+  const voice = async (forBriefing = false) => {
+    setVoiceError(null);
+    trackInteraction("mic_toggle", "finn-voice-pill", {
+      agent: "finn",
+      active: !finnVoice.isActive,
+    });
+    if (finnVoice.isActive) {
+      finnVoice.endSession();
+      setBriefingVoice(false);
+      return;
+    }
+    setBriefingVoice(forBriefing);
+    try {
+      await finnVoice.startSession();
+    } catch {
+      setVoiceError("Finn voice could not connect. Retry voice or use chat.");
+    }
   };
-
-  const rightRailNode = (
-    <FinanceRightRail
-      ownerName={tenant?.ownerName ? tenant.ownerName.split(' ').pop() ? `Mr. ${tenant.ownerName.split(' ').pop()}` : tenant.ownerName : 'Mr. Scott'}
-      connectedCount={connections?.summary?.connected ?? 0}
-      mismatchCount={snapshot?.chapters?.reconcile?.mismatchCount ?? 0}
-      cashRunwayDays={(() => {
-        const cash = snapshot?.chapters?.now?.cashAvailable ?? 0;
-        const outflows7d = snapshot?.chapters?.next?.expectedOutflows7d ?? 0;
-        const dailyBurn = outflows7d > 0 ? outflows7d / 7 : 0;
-        return dailyBurn > 0 ? Math.round((cash / 100) / (dailyBurn / 100)) : 90;
-      })()}
-      activeMode={activeStoryMode}
-      accentColor={activeModeCfg.accent}
-      imageUrl={activeModeCfg.photo}
-      onAskFinn={() => setShowFinnChat(true)}
-    />
-  );
-
-  const finnPanelNode = (
-    <View style={[s.finnCardOuter]}>
-      <View style={s.finn3dContainer}>
-        <FinnOrbVideo />
-      </View>
-      <View style={s.finnFloatingPanel}>
-        <View style={s.finnPanelInner}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(139,92,246,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="analytics" size={16} color="#A78BFA" />
-            </View>
-            <View>
-              <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>Finn</Text>
-              <Text style={{ color: '#888', fontSize: 11 }}>Financial Intelligence</Text>
-            </View>
-          </View>
-          <Pressable
-            style={[s.finnPanelBtn, finnVoice.isActive && { borderColor: 'rgba(139,92,246,0.5)', backgroundColor: 'rgba(139,92,246,0.15)' }]}
-            onPress={() => { trackInteraction('mic_toggle', 'finn-voice-pill', { agent: 'finn', active: !finnVoice.isActive }); handleFinnVoiceToggle(); }}
-            {...webHover('finn-voice')}
-          >
-            <Ionicons name={finnVoice.isActive ? 'mic' : 'mic-outline'} size={16} color={finnVoice.isActive ? '#C4B5FD' : '#A78BFA'} />
-            <Text style={s.finnPanelBtnText}>{finnVoice.isActive ? 'Talking...' : 'Voice with Finn'}</Text>
-          </Pressable>
-          <Pressable
-            style={s.finnPanelBtn}
-            onPress={() => { trackInteraction('agent_connect', 'finn-video-pill', { agent: 'finn', mode: 'video' }); setFinnOverlayTab('video'); setShowFinnOverlay(true); }}
-            {...webHover('finn-video')}
-          >
-            <Ionicons name="videocam-outline" size={16} color="#A78BFA" />
-            <Text style={s.finnPanelBtnText}>Video with Finn</Text>
-          </Pressable>
-          <Pressable
-            style={s.finnPanelBtn}
-            onPress={() => { trackInteraction('agent_connect', 'finn-chat-pill', { agent: 'finn', mode: 'chat' }); setShowFinnChat(true); }}
-            {...webHover('finn-chat')}
-          >
-            <Ionicons name="chatbubble-ellipses-outline" size={16} color="#A78BFA" />
-            <Text style={s.finnPanelBtnText}>Chat with Finn</Text>
-          </Pressable>
-        </View>
-      </View>
-    </View>
-  );
-
-  const topRowHeight = isDesktop ? 560 : isLaptop ? 512 : 480;
-  const dashHeight = isDesktop ? 320 : isLaptop ? 300 : 280;
-
-  const dashboardNode = (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 12,
-      position: 'relative',
-      height: dashHeight,
-      flexShrink: 0,
-    }}>
-      <div className={dashCardClass(0)} style={{ position: 'relative', zIndex: 1 }}>
-        <GlowTrendCard
-          title={dashConfig.hero.title}
-          value={dashConfig.hero.value}
-          delta={dashConfig.hero.delta}
-          deltaDirection={dashConfig.hero.deltaDirection}
-          data={trendData}
-          accentColor={activeModeCfg.accent}
-          mode={activeStoryMode}
-          loading={loading}
-        />
-      </div>
-      <div style={{
-        display: 'flex',
-        gap: 12,
-        flexWrap: isMobile ? 'wrap' : 'nowrap' as const,
-        position: 'relative',
-        zIndex: 1,
-        alignItems: 'stretch',
-        flex: 1,
-      }}>
-        <div className={dashCardClass(1)} style={{ flex: 1, minWidth: isMobile ? '100%' : 0, display: 'flex' }}>
-          <SegmentRingCard
-            title={dashConfig.ring.title}
-            centerValue={dashConfig.ring.centerValue}
-            centerLabel={dashConfig.ring.centerLabel}
-            segments={dashConfig.ring.segments}
-            accentColor={activeModeCfg.accent}
-            mode={activeStoryMode}
-            loading={loading}
-          />
-        </div>
-        <div className={dashCardClass(2)} style={{ flex: 1, minWidth: isMobile ? '100%' : 0, display: 'flex' }}>
-          <QueueInstrumentCard
-            title={dashConfig.queue.title}
-            items={dashConfig.queue.items}
-            accentColor={activeModeCfg.accent}
-            mode={activeStoryMode}
-            loading={loading}
-          />
-        </div>
-        <div className={dashCardClass(3)} style={{ flex: 1, minWidth: isMobile ? '100%' : 0, display: 'flex' }}>
-          <InsightOverlayCard
-            quote={dashConfig.insight.quote}
-            sparkData={sparkData}
-            accentColor={activeModeCfg.accent}
-            mode={activeStoryMode}
-            loading={loading}
-          />
-        </div>
-      </div>
-    </div>
-  );
-
+  const chat = (prompt?: string) => {
+    setChatDraft(prompt ?? "");
+    setShowChat(true);
+    trackInteraction("agent_connect", "finn-chat-pill", {
+      agent: "finn",
+      mode: "chat",
+    });
+  };
+  const latestVoice = useRef(voice);
+  latestVoice.current = voice;
+  const voiceControls = useRef(finnVoice);
+  voiceControls.current = finnVoice;
+  useEffect(() => registerFinnVoice({
+    toggle: forBriefing => void latestVoice.current(forBriefing),
+    end: () => { voiceControls.current.endSession(); setBriefingVoice(false); },
+    mute: muted => voiceControls.current.setMuted(muted),
+    getMicLevel: finnVoice.getInputVolume,
+    active: finnVoice.isActive, status: finnVoice.status, error: voiceError,
+  }), [registerFinnVoice, finnVoice.isActive, finnVoice.status, finnVoice.getInputVolume, voiceError]);
+  useEffect(() => {
+    setFinanceVideo(showVideo);
+    return () => setFinanceVideo(false);
+  }, [setFinanceVideo, showVideo]);
   return (
     <>
-    <FinanceHubShell>
-      <View testID="smoke-finance-hub-root">
-      {Platform.OS === 'web' ? (
-        isMobile ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 24 }}>
-            <div style={{ height: 440 }}>
-              <StoryModeCarousel
-                activeMode={activeStoryMode}
-                onSelectMode={(mode) => handleModeSwitch(mode.id)}
-                cardHeight={420}
-              />
-            </div>
-            {finnPanelNode}
-            {dashboardNode}
-            {rightRailNode}
-          </div>
-        ) : (
-          <div style={{ display: 'flex', gap: 16, marginBottom: 24 }}>
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ display: 'flex', gap: 16, height: topRowHeight, alignItems: 'stretch' }}>
-                <div style={{ flex: 3, minWidth: 0, overflow: 'hidden', borderRadius: 12, height: '100%' }}>
-                  <StoryModeCarousel
-                    activeMode={activeStoryMode}
-                    onSelectMode={(mode) => handleModeSwitch(mode.id)}
-                    cardHeight={topRowHeight - 24}
-                  />
-                </div>
-                <div style={{ flex: 2, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%' }}>
-                  {finnPanelNode}
-                </div>
-              </div>
-              {dashboardNode}
-            </div>
-            {(isDesktop || isLaptop) && (
-              <div style={{ flex: `0 0 ${isDesktop ? 260 : 220}px`, minWidth: 0 }}>
-                {rightRailNode}
-              </div>
-            )}
-          </div>
-        )
-      ) : (
-        <View style={{ marginBottom: 24, gap: 16 }}>
-          <StoryModeCarousel
-            activeMode={activeStoryMode}
-            onSelectMode={(mode) => handleModeSwitch(mode.id)}
-          />
-          <GlowTrendCard
-            title={dashConfig.hero.title}
-            value={dashConfig.hero.value}
-            delta={dashConfig.hero.delta}
-            deltaDirection={dashConfig.hero.deltaDirection}
-            data={trendData}
-            accentColor={activeModeCfg.accent}
-            mode={activeStoryMode}
+      <FinanceHubShell>
+        <View testID="smoke-finance-hub-root">
+          <FinanceStoryExperience
+            workspacePreview={workspacePreview}
+            onPreviewReady={proactive.onFinanceReady}
+            callTest={isProactiveLabHost() && session ? { onClick: proactive.testIncomingCall } : undefined}
+            proactiveStatus={proactive.state?.task.status === 'analyzing'
+              ? <span className="finance-review-progress" role="status">Finn is reviewing your finances</span>
+              : undefined}
+            onWorkspacePreviewChange={preview=>router.replace((preview?"/finance-hub?workspacePreview=1":"/finance-hub") as Href)}
+            activityScope={suiteId??"unauthenticated"}
+            sources={sources}
+            stage={stage}
+            story={story}
+            snapshot={snapshot}
+            loading={loading}
+            error={error}
+            voiceError={voiceError}
+            voiceActive={finnVoice.isActive}
+            onStageChange={setStage}
+            onStoryChange={setStory}
+            onVoice={() => void voice()}
+            onVideo={() => {
+              setShowVideo(true);
+              trackInteraction("agent_connect", "finn-video-pill", {
+                agent: "finn",
+                mode: "video",
+              });
+            }}
+            onChat={chat}
+            onRetry={() => void fetchData()}
+            onNavigate={(route) => router.push(route as Href)}
           />
         </View>
-      )}
-      {/* For tablet, if we don't show rail on side, show it at bottom */}
-      {Platform.OS === 'web' && isTablet && (
-        <div style={{ marginTop: 24 }}>
-          {rightRailNode}
-        </div>
-      )}
-      </View>
-    </FinanceHubShell>
-    <FinnChatModal visible={showFinnChat} onClose={() => setShowFinnChat(false)} />
-    {showFinnOverlay && (
-      <FinnDeskOverlay
-        visible={showFinnOverlay}
-        onClose={() => setShowFinnOverlay(false)}
-        initialTab={finnOverlayTab}
+      </FinanceHubShell>
+      <AuthorityQueueDrawer
+        title="Finance Authority Queue"
+        accentColor={FINANCE_STAGES.find((chapter) => chapter.id === stage)?.color}
       />
-    )}
+      <FinnChatModal
+        visible={showChat}
+        onClose={() => setShowChat(false)}
+        initialDraft={chatDraft}
+        screenContext={screenContext}
+      />
+      {showVideo && (
+        <FinnDeskOverlay
+          visible={showVideo}
+          onClose={() => setShowVideo(false)}
+          initialTab="video"
+        />
+      )}
     </>
   );
 }
-
 export default function FinanceHubIndex() {
   return (
     <PageErrorBoundary pageName="finance-hub">
@@ -865,457 +236,3 @@ export default function FinanceHubIndex() {
     </PageErrorBoundary>
   );
 }
-
-const s = StyleSheet.create({
-  heroBanner: {
-    height: 155,
-    overflow: 'hidden',
-    borderRadius: 16,
-    marginBottom: 20,
-  },
-  heroBannerOverlay: {
-    flex: 1,
-    paddingHorizontal: 24,
-    justifyContent: 'center',
-  },
-  heroBannerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  heroBannerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  heroBannerIconWrap: {
-    width: 46,
-    height: 46,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Platform.select({ web: { boxShadow: '0 0 20px rgba(59,130,246,0.4)' } }),
-  } as WebStyle,
-  heroBannerTitle: {
-    color: '#fff',
-    fontSize: 28,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  heroBannerSubtitle: {
-    color: 'rgba(255,255,255,0.6)',
-    fontSize: 13,
-    marginTop: 2,
-  },
-
-  sectionLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 12,
-    marginTop: 4,
-  },
-  sectionLabelText: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-  },
-  sectionLabelLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    marginLeft: 8,
-  },
-
-  row: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 16,
-  },
-  rowStacked: {
-    flexDirection: 'column',
-  },
-
-  card: {
-    backgroundColor: '#1C1C1E',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    padding: 20,
-    overflow: 'hidden' as const,
-  } as WebStyle,
-  cardHover: {
-    borderColor: 'rgba(255,255,255,0.10)',
-  },
-
-  enterpriseIconWrap: {
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  balanceCard: {
-    flex: 1,
-    padding: 24,
-  },
-  balanceHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  balanceLabel: {
-    color: '#bbb',
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  liveBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(16,185,129,0.2)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.3)',
-  },
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#10B981',
-  },
-  liveText: {
-    color: '#10B981',
-    fontSize: 10,
-    fontWeight: '600',
-  },
-  balanceValue: {
-    color: '#fff',
-    fontSize: 38,
-    fontWeight: '700',
-    letterSpacing: -1,
-    marginBottom: 4,
-  },
-  balanceChangeRow: {
-    marginBottom: 16,
-  },
-  balanceChangeUp: {
-    color: '#10B981',
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  balanceMetaRow: {
-    flexDirection: 'row',
-    gap: 16,
-  },
-  balanceMeta: {},
-  balanceMetaLabel: {
-    color: '#999',
-    fontSize: 11,
-    fontWeight: '500',
-  },
-  balanceMetaValue: {
-    color: '#f0f0f0',
-    fontSize: 15,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-
-  finnCard: {
-    flex: 1,
-    padding: 20,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  finnCardOuter: {
-    flex: 1,
-    height: '100%',
-    flexDirection: 'column',
-    backgroundColor: '#000',
-    borderRadius: 16,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(139,92,246,0.15)',
-  } as WebStyle,
-  finnCardOuterStacked: {
-    flexDirection: 'column',
-    minHeight: undefined,
-  },
-  finnFloatingPanel: {
-    width: '100%',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 18,
-    paddingVertical: 18,
-    zIndex: 2,
-  } as WebStyle,
-  finnPanelInner: {
-    backgroundColor: CARD_BG,
-    borderWidth: 1,
-    borderColor: CARD_BORDER,
-    borderRadius: 14,
-    padding: 18,
-  },
-  finnPanelBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    marginBottom: 8,
-    ...Platform.select({ web: { cursor: 'pointer', transition: 'all 0.2s ease' } }),
-  } as WebStyle,
-  finnPanelBtnText: {
-    color: '#ddd',
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  finn3dContainer: {
-    height: 280,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  } as WebStyle,
-  finnCardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    zIndex: 2,
-  },
-  finnTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-  },
-  finnSubtitle: {
-    color: '#A78BFA',
-    fontSize: 12,
-    fontWeight: '500',
-    marginTop: 2,
-    letterSpacing: 0.3,
-  },
-  finnActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  finnChatBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: 'rgba(139,92,246,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(139,92,246,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  finnChatBtnHover: {
-    backgroundColor: 'rgba(139,92,246,0.22)',
-    borderColor: 'rgba(139,92,246,0.4)',
-  },
-  finnSessionBtn: {
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  finnSessionBtnHover: {
-    opacity: 0.9,
-  },
-  finnSessionBtnInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 12,
-    backgroundColor: 'rgba(139,92,246,0.25)',
-    borderWidth: 1,
-    borderColor: 'rgba(139,92,246,0.35)',
-  },
-  finnSessionBtnText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
-    letterSpacing: 0.3,
-  },
-  finnVideoContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 10,
-  },
-  providerName: {
-    color: '#f0f0f0',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  providerConnected: {
-    color: '#999',
-    fontSize: 11,
-    marginTop: 1,
-  },
-  providerAmount: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  flowSmall: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-
-  kpiRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 16,
-  },
-  kpiRowWrap: {
-    flexWrap: 'wrap',
-  },
-  kpiPressable: {
-    flex: 1,
-  },
-  kpiPressableCompact: {
-    flexBasis: '45%' as unknown as number,
-    flex: undefined,
-    flexGrow: 1,
-    marginBottom: 10,
-  },
-  kpiCard: {
-    flex: 1,
-    padding: 18,
-  },
-  kpiTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  kpiChangeBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 20,
-  },
-  kpiChangeText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  kpiLabel: {
-    color: '#aaa',
-    fontSize: 12,
-    fontWeight: '500',
-    marginBottom: 4,
-  },
-  kpiValue: {
-    fontSize: 22,
-    fontWeight: '700',
-  },
-
-  chartCard: {
-    padding: 22,
-    marginBottom: 12,
-  },
-  chartHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  cardTitle: {
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  cardSubtitle: {
-    color: '#888',
-    fontSize: 12,
-    marginTop: 2,
-  },
-  chartLegend: {
-    flexDirection: 'row',
-    gap: 14,
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  legendDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 2,
-  },
-  legendText: {
-    color: '#aaa',
-    fontSize: 11,
-    fontWeight: '500',
-  },
-  trendBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(16,185,129,0.2)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.3)',
-  },
-
-  expenseLegend: {
-    gap: 6,
-    marginTop: 8,
-  },
-  expenseLegendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  expenseLegendDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  expenseLegendName: {
-    color: '#bbb',
-    fontSize: 12,
-    flex: 1,
-  },
-  expenseLegendVal: {
-    color: '#ddd',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  viewAllText: {
-    color: '#3B82F6',
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  proposalCount: {
-    backgroundColor: '#3B82F6',
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  proposalCountText: {
-    color: '#fff',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-
-});

@@ -315,6 +315,8 @@ router.post(
         currency,
         entityRefs,
         rawHash,
+        metadata: normalizedType === 'invoice_sent' ? { dueDate: dataObject.due_date } :
+          normalizedType === 'payout_created' ? { arrivalDate: dataObject.arrival_date } : undefined,
       });
 
       if (eventId === null) {

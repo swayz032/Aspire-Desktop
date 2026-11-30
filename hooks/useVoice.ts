@@ -18,6 +18,7 @@
 export type { VoiceStatus, VoiceDiagnosticEvent } from '@/hooks/useAgentVoice';
 
 import { useAgentVoice } from '@/hooks/useAgentVoice';
+import { useEffect, useRef } from 'react';
 import type { VoiceStatus } from '@/hooks/useAgentVoice';
 
 /**
@@ -49,6 +50,7 @@ type ElevenLabsHookFn = (options: {
   endSession: () => Promise<void>;
   isMuted: boolean;
   setMuted: (muted: boolean) => void;
+  getInputVolume: () => number;
   transcript: string;
   lastResponse: string;
   sendTextMessage: (text: string) => void;
@@ -88,6 +90,7 @@ interface UseVoiceReturn {
   endSession: () => void;
   sendText: (text: string, options?: { silent?: boolean }) => Promise<void>;
   setMuted: (muted: boolean) => void;
+  getInputVolume?: () => number;
   replayLastAudio: () => Promise<boolean>;
 }
 
@@ -137,6 +140,15 @@ function useElevenLabsAgentAdapter(options: Parameters<typeof useAgentVoice>[0])
   });
 
   const isActive = result.status !== 'idle' && result.status !== 'error';
+  const lastScreenContext = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!result.isSessionActive) { lastScreenContext.current = null; return; }
+    if (options.screenContext && lastScreenContext.current !== options.screenContext) {
+      result.sendContextualUpdate(options.screenContext);
+      lastScreenContext.current = options.screenContext;
+    }
+  }, [result.isSessionActive, options.screenContext, result.sendContextualUpdate]);
 
   return {
     status: result.status,
@@ -146,9 +158,10 @@ function useElevenLabsAgentAdapter(options: Parameters<typeof useAgentVoice>[0])
     lastResponse: result.lastResponse,
     lastReceiptId: null,
     startSession: result.startSession,
-    endSession: () => { result.endSession(); },
+    endSession: result.endSession,
     sendText: async (text: string) => { result.sendTextMessage(text); },
     setMuted: result.setMuted,
+    getInputVolume: result.getInputVolume,
     replayLastAudio: async () => false,
   };
 }

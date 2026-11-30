@@ -24,26 +24,31 @@ type NavPill = {
 const navPills: NavPill[] = [
   { id: 'home', label: 'Home', route: '/(tabs)' as Href, isExternal: true },
   { id: 'overview', label: 'Overview', route: '/service-hub' as Href },
-  { id: 'service-lab', label: 'Service Lab', route: '/service-hub/service-lab' as Href },
-  { id: 'research-lab', label: 'Research Lab', route: '/service-hub/research-lab' as Href },
   {
     id: 'estimate-studio',
     label: 'Estimate Studio',
     route: '/service-hub/estimate-studio' as Href,
+  },
+  {
+    id: 'jobs',
+    label: 'Jobs',
+    route: '/service-hub/jobs' as Href,
     subItems: [
-      { id: 'es-visuals',       label: 'Visuals',         icon: 'image-outline',           route: '/service-hub/estimate-studio/visuals' as Href },
-      { id: 'es-plans-photos',  label: 'Plans & Photos',  icon: 'document-attach-outline', route: '/service-hub/estimate-studio/plans-photos' as Href },
-      { id: 'es-scope',         label: 'Scope',           icon: 'list-outline',            route: '/service-hub/estimate-studio/scope' as Href },
-      { id: 'es-materials',     label: 'Materials',       icon: 'cube-outline',            route: '/service-hub/estimate-studio/materials' as Href },
-      { id: 'es-takeoff',       label: 'Takeoff',         icon: 'grid-outline',            route: '/service-hub/estimate-studio/takeoff' as Href },
-      { id: 'es-estimate',      label: 'Estimate',        icon: 'calculator-outline',      route: '/service-hub/estimate-studio/estimate' as Href },
+      { id: 'jobs-board',  label: 'Jobs',       icon: 'briefcase-outline', route: '/service-hub/jobs' as Href },
+      { id: 'scheduling',  label: 'Scheduling', icon: 'calendar-outline',  route: '/service-hub/scheduling' as Href },
     ],
   },
-  { id: 'marketing', label: 'Marketing', route: '/service-hub/marketing' as Href },
-  { id: 'jobs', label: 'Jobs', route: '/service-hub/jobs' as Href },
-  { id: 'scheduling', label: 'Scheduling', route: '/service-hub/scheduling' as Href },
+  {
+    id: 'growth',
+    label: 'Growth',
+    route: '/service-hub/service-lab' as Href,
+    subItems: [
+      { id: 'service-lab',  label: 'Service Lab',  icon: 'flask-outline',     route: '/service-hub/service-lab' as Href },
+      { id: 'research-lab', label: 'Research Lab', icon: 'search-outline',    route: '/service-hub/research-lab' as Href },
+      { id: 'marketing',    label: 'Marketing',    icon: 'megaphone-outline', route: '/service-hub/marketing' as Href },
+    ],
+  },
   { id: 'contracts', label: 'Contracts', route: '/service-hub/contracts' as Href },
-  { id: 'documents', label: 'Documents', route: '/service-hub/documents' as Href },
   { id: 'memory', label: 'Memory', route: '/service-hub/memory' as Href },
 ];
 
@@ -72,9 +77,12 @@ function ServiceHubTopNavInner({ isTablet }: ServiceHubTopNavProps) {
     if (pill.isExternal) return false;
     const routeStr = String(pill.route);
     if (routeStr === '/service-hub') {
-      return pathname === '/service-hub' || pathname === '/service-hub/';
+      // Overview portals (e.g. "How is my business running?") open from Overview and keep it active.
+      return pathname === '/service-hub' || pathname === '/service-hub/' || pathname.startsWith('/service-hub/business');
     }
     if (pill.id === 'estimate-studio') return pathname.startsWith('/service-hub/estimate-studio');
+    // Grouped pills (Jobs, Growth) are active when any of their pages is open.
+    if (pill.subItems) return pill.subItems.some((sub) => pathname.startsWith(String(sub.route)));
     return pathname.startsWith(routeStr);
   };
 
@@ -107,6 +115,7 @@ function ServiceHubTopNavInner({ isTablet }: ServiceHubTopNavProps) {
   return (
     <div style={{
       width: '100%',
+      boxSizing: 'border-box' as const,
       height: 52,
       display: 'flex',
       alignItems: 'center',
@@ -150,7 +159,7 @@ function ServiceHubTopNavInner({ isTablet }: ServiceHubTopNavProps) {
                   cursor: 'pointer',
                   fontSize: 13,
                   fontWeight: active ? 600 : 400,
-                  color: active ? '#0A0A0F' : 'rgba(255,255,255,0.5)',
+                  color: active ? '#0A0A0F' : '#ffffff',
                   background: active
                     ? 'linear-gradient(135deg, #ffffff 0%, #e8e8e8 100%)'
                     : 'transparent',
@@ -161,13 +170,13 @@ function ServiceHubTopNavInner({ isTablet }: ServiceHubTopNavProps) {
                 }}
                 onMouseEnter={(e) => {
                   if (!active) {
-                    (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.8)';
+                    (e.currentTarget as HTMLElement).style.color = '#ffffff';
                     (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.06)';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!active) {
-                    (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.5)';
+                    (e.currentTarget as HTMLElement).style.color = '#ffffff';
                     (e.currentTarget as HTMLElement).style.background = 'transparent';
                   }
                 }}
@@ -187,11 +196,11 @@ function ServiceHubTopNavInner({ isTablet }: ServiceHubTopNavProps) {
                   left: '50%',
                   transform: 'translateX(-50%)',
                   minWidth: 200,
-                  background: 'linear-gradient(180deg, #161620 0%, #111118 100%)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  borderRadius: 12,
+                  background: 'linear-gradient(145deg, #101113, #0b0c0e)',
+                  border: '1px solid rgba(255,255,255,0.15)',
+                  borderRadius: 16,
                   padding: '6px',
-                  boxShadow: '0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04)',
+                  boxShadow: '0 16px 40px rgba(0,0,0,0.6)',
                   zIndex: 200,
                   backdropFilter: 'blur(20px)',
                   WebkitBackdropFilter: 'blur(20px)',
@@ -212,22 +221,22 @@ function ServiceHubTopNavInner({ isTablet }: ServiceHubTopNavProps) {
                           border: 'none',
                           outline: 'none',
                           cursor: 'pointer',
-                          background: subActive ? 'rgba(251,191,36,0.12)' : 'transparent',
+                          background: subActive ? 'rgba(204,85,0,0.16)' : 'transparent',
                           transition: 'all 0.15s ease',
                           textAlign: 'left' as const,
                         }}
                         onMouseEnter={(e) => {
-                          if (!subActive) (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)';
+                          if (!subActive) (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.07)';
                         }}
                         onMouseLeave={(e) => {
                           if (!subActive) (e.currentTarget as HTMLElement).style.background = 'transparent';
                         }}
                       >
-                        <Ionicons name={sub.icon} size={15} color={subActive ? '#fbbf24' : 'rgba(255,255,255,0.4)'} />
+                        <Ionicons name={sub.icon} size={15} color={subActive ? '#cc5500' : '#d1d1d6'} />
                         <span style={{
                           fontSize: 13,
                           fontWeight: subActive ? 600 : 400,
-                          color: subActive ? '#fbbf24' : 'rgba(255,255,255,0.7)',
+                          color: subActive ? '#cc5500' : '#ffffff',
                           letterSpacing: '-0.1px',
                         }}>{sub.label}</span>
                         {subActive && (
@@ -236,8 +245,8 @@ function ServiceHubTopNavInner({ isTablet }: ServiceHubTopNavProps) {
                             width: 4,
                             height: 4,
                             borderRadius: 2,
-                            background: '#fbbf24',
-                            boxShadow: '0 0 6px rgba(251,191,36,0.5)',
+                            background: '#cc5500',
+                            boxShadow: '0 0 6px rgba(204,85,0,0.5)',
                           }} />
                         )}
                       </button>

@@ -51,6 +51,7 @@ This contract pack is grounded in the uploaded Aspire artifacts and session deci
 - `04_AGENT_ADAPTER_CONTRACTS.md`
 - `05_PIPELINES_AND_APIS.md`
 - `06_IMPLEMENTATION_PLAN_AND_ACCEPTANCE.md`
+- `07_CONSTRUCTION_FINANCE_INBOX_TEAM.md` — construction-first Finance Hub/Finn and new Inbox/Eli cross-team ownership, routing and acceptance (November 2026)
 - `examples/` JSON payload examples
 
 ## Assumptions

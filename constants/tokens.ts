@@ -39,6 +39,7 @@ export const Colors = {
     blueLight: 'rgba(59, 130, 246, 0.2)',
     blueMedium: 'rgba(59, 130, 246, 0.3)',
     blueDark: '#2563EB',
+    blueSurface: '#16243C',
     amber: '#f59e0b',
     amberLight: 'rgba(245, 158, 11, 0.15)',
     amberMedium: 'rgba(245, 158, 11, 0.25)',

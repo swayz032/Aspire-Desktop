@@ -134,7 +134,7 @@ function IntegrationsContent() {
 
   return (
     <View style={styles.container}>
-      <PageHeader title="Integrations" showBackButton />
+      <PageHeader title="Connect Hub" showBackButton />
       
       <ScrollView style={[styles.scrollView, { paddingTop: headerHeight }]} contentContainerStyle={styles.scrollContent}>
         {loading ? (

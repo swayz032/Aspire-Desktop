@@ -1403,7 +1403,7 @@ function TeamWorkspaceContent() {
                 <Ionicons name="people" size={24} color="#fff" />
               </LinearGradient>
               <View style={{ marginLeft: 16 }}>
-                <Text style={styles.headerTitle}>Team Workspace</Text>
+                <Text style={styles.headerTitle}>Team Hub</Text>
                 <Text style={styles.headerSubtitle}>
                   {members.length} members · {suites.length} suite{suites.length > 1 ? 's' : ''}
                 </Text>

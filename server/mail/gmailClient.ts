@@ -195,10 +195,20 @@ function extractAttachments(payload: any): Array<{ id: string; name: string; mim
 
 import type { MailThread, MailMessage, MailAttachment, MailDetail } from '../../types/mail';
 
+function mailAttachments(payload: any): MailAttachment[] {
+  return extractAttachments(payload || {}).map(attachment => ({
+    id: attachment.id,
+    name: attachment.name,
+    type: attachment.mimeType,
+    size: formatSize(attachment.size),
+  }));
+}
+
 export function gmailThreadToMailThread(
   gmailThread: any,
   suiteId: string,
   officeId: string,
+  includeAttachmentSummaries = false,
 ): MailThread {
   const messages = gmailThread.messages || [];
   const firstMsg = messages[0];
@@ -216,9 +226,9 @@ export function gmailThreadToMailThread(
   const senderEmail = fromMatch ? fromMatch[2] : from;
 
   const recipients = to.split(',').map(r => r.trim()).filter(Boolean);
-  const hasAttachments = messages.some((m: any) =>
-    extractAttachments(m.payload || {}).length > 0,
-  );
+  const attachmentSummaries = includeAttachmentSummaries ? messages.flatMap((message: any) => mailAttachments(message.payload)) : undefined;
+  const hasAttachments = attachmentSummaries ? attachmentSummaries.length > 0
+    : messages.some((message: any) => extractAttachments(message.payload || {}).length > 0);
   const unread = messages.some((m: any) =>
     (m.labelIds || []).includes('UNREAD'),
   );
@@ -232,7 +242,8 @@ export function gmailThreadToMailThread(
     id: gmailThread.id,
     type: 'mail',
     subject,
-    preview: gmailThread.snippet || '',
+    preview: (lastMsg?.snippet?.trim() || gmailThread.snippet?.trim() || firstMsg?.snippet?.trim()
+      || extractTextBody(lastMsg?.payload || {}).text.trim()).slice(0, 280),
     senderName,
     senderEmail,
     recipients,
@@ -246,6 +257,7 @@ export function gmailThreadToMailThread(
     unread,
     messageCount: messages.length,
     hasAttachments,
+    ...(attachmentSummaries && { attachmentSummaries }),
     labelIds: allLabelIds,
     createdAt: ts,
     updatedAt: ts,
@@ -262,7 +274,6 @@ export function gmailMessageToMailMessage(gmailMsg: any): MailMessage {
   const senderEmail = fromMatch ? fromMatch[2] : from;
 
   const { text, html } = extractTextBody(gmailMsg.payload || {});
-  const attachments = extractAttachments(gmailMsg.payload || {});
 
   return {
     id: gmailMsg.id,
@@ -270,12 +281,7 @@ export function gmailMessageToMailMessage(gmailMsg: any): MailMessage {
     senderEmail,
     content: html || text || '',
     timestamp: date ? new Date(date).toISOString() : new Date().toISOString(),
-    attachments: attachments.map(a => ({
-      id: a.id,
-      name: a.name,
-      type: a.mimeType,
-      size: formatSize(a.size),
-    })),
+    attachments: mailAttachments(gmailMsg.payload),
   };
 }
 

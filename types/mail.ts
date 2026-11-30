@@ -33,6 +33,7 @@ export interface MailThread extends BaseEntity {
   unread: boolean;
   messageCount: number;
   hasAttachments: boolean;
+  attachmentSummaries?: MailAttachment[];
   labelIds?: string[];
 }
 

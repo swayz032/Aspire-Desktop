@@ -27,6 +27,7 @@ interface CalendarEvent {
 interface CalendarWidgetProps {
   suiteId: string;
   officeId: string;
+  compact?: boolean;
 }
 
 const WEEK_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -62,7 +63,7 @@ function getDaysInMonth(year: number, month: number): Date[] {
   return days;
 }
 
-function CalendarWidgetInner({ suiteId: propSuiteId }: CalendarWidgetProps) {
+function CalendarWidgetInner({ suiteId: propSuiteId, compact = false }: CalendarWidgetProps) {
   const router = useRouter();
   const { suiteId: authSuiteId } = useSupabase();
   const suiteId = propSuiteId || authSuiteId || '';
@@ -105,21 +106,25 @@ function CalendarWidgetInner({ suiteId: propSuiteId }: CalendarWidgetProps) {
   return (
     <Card variant="elevated" padding="none" style={s.root}>
       {/* Month nav — Aspire blue arrows */}
-      <View style={s.navRow}>
+      <View style={[s.navRow, compact && s.compactNavRow]}>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Previous month"
           style={({ pressed }) => [s.navBtn, pressed && s.navBtnPressed]}
           onPress={() => setCurrentMonth(d => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
         >
-          <Ionicons name="chevron-back" size={18} color="#3B82F6" />
+          <Ionicons name="chevron-back" size={18} color={Colors.accent.cyan} />
         </Pressable>
         <Text style={s.monthLabel}>
           {MONTH_NAMES[currentMonth.getMonth()]} {currentMonth.getFullYear()}
         </Text>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Next month"
           style={({ pressed }) => [s.navBtn, pressed && s.navBtnPressed]}
           onPress={() => setCurrentMonth(d => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
         >
-          <Ionicons name="chevron-forward" size={18} color="#3B82F6" />
+          <Ionicons name="chevron-forward" size={18} color={Colors.accent.cyan} />
         </Pressable>
       </View>
 
@@ -145,6 +150,7 @@ function CalendarWidgetInner({ suiteId: propSuiteId }: CalendarWidgetProps) {
             >
               <View style={[
                 s.dayInner,
+                compact && s.compactDayInner,
                 isToday && s.dayToday,
                 isSelected && !isToday && s.daySelected,
               ]}>
@@ -158,7 +164,7 @@ function CalendarWidgetInner({ suiteId: propSuiteId }: CalendarWidgetProps) {
                 </Text>
               </View>
               {dayEvents.length > 0 && (
-                <View style={s.dotRow}>
+                <View style={[s.dotRow, compact && s.compactDotRow]}>
                   {dayEvents.slice(0, 3).map(e => (
                     <View key={e.id} style={[s.eventDot, { backgroundColor: colorFromId(e.id) }]} />
                   ))}
@@ -170,17 +176,18 @@ function CalendarWidgetInner({ suiteId: propSuiteId }: CalendarWidgetProps) {
       </View>
 
       {/* Spacer pushes button to bottom */}
-      <View style={s.spacer} />
+      <View style={[s.spacer, compact && s.compactSpacer]} />
 
       {/* Open Calendar button */}
       <Pressable
+        accessibilityRole="button"
         style={({ pressed }) => [s.openButton, pressed && { opacity: 0.8 }]}
         onPress={() => { playClickSound(); router.push('/calendar' as any); }}
       >
         <View style={s.openButtonInner}>
           <Text style={s.openButtonText}>Open Calendar</Text>
           <View style={s.openButtonIcon}>
-            <Ionicons name="arrow-forward" size={14} color="rgba(255,255,255,0.7)" />
+            <Ionicons name="arrow-forward" size={14} color={Colors.accent.cyan} />
           </View>
         </View>
       </Pressable>
@@ -208,6 +215,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 8,
+  },
+  compactNavRow: {
+    paddingTop: 8,
   },
   navBtn: {
     width: 32,
@@ -265,8 +275,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  compactDayInner: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+  },
   dayToday: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: Colors.accent.cyan,
   },
   daySelected: {
     borderWidth: 1.5,
@@ -286,7 +301,7 @@ const s = StyleSheet.create({
     fontWeight: '700',
   } as any,
   dayNumSelected: {
-    color: '#3B82F6',
+    color: Colors.accent.cyan,
     fontWeight: '700',
   } as any,
   dotRow: {
@@ -294,6 +309,11 @@ const s = StyleSheet.create({
     gap: 2,
     marginTop: 2,
     height: 5,
+  },
+  compactDotRow: {
+    position: 'absolute',
+    bottom: 0,
+    marginTop: 0,
   },
   eventDot: {
     width: 4,
@@ -306,14 +326,17 @@ const s = StyleSheet.create({
     flex: 1,
     minHeight: 12,
   },
+  compactSpacer: {
+    minHeight: 4,
+  },
   openButton: {
     marginHorizontal: 12,
     marginBottom: 12,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    backgroundColor: Colors.accent.blueSurface,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.2)',
+    borderColor: Colors.accent.blueSurface,
     ...(Platform.OS === 'web' ? { cursor: 'pointer' } as any : {}),
   },
   openButtonInner: {
@@ -327,14 +350,14 @@ const s = StyleSheet.create({
   openButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: Colors.text.primary,
     letterSpacing: 0.2,
   } as any,
   openButtonIcon: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+    backgroundColor: Colors.accent.cyanLight,
     alignItems: 'center',
     justifyContent: 'center',
   },

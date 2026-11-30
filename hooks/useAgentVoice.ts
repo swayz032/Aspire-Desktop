@@ -25,6 +25,7 @@ import { type AgentName, streamSpeak, getVoiceId, getVoiceConfig } from '../lib/
 import { TtsWebSocket } from '../lib/tts-websocket';
 import { useDeepgramSTT } from './useDeepgramSTT';
 import { useElevenLabsSTT } from './useElevenLabsSTT';
+import { withAgentScreenContext } from '@/lib/agentScreenContext';
 
 export type VoiceStatus = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error';
 export type VoiceFailureStage = 'mic' | 'stt' | 'orchestrator' | 'tts' | 'autoplay';
@@ -56,6 +57,7 @@ interface AgentActivityEvent {
 }
 
 interface UseAgentVoiceOptions {
+  screenContext?: string;
   agent: AgentName;
   /** Suite ID for tenant isolation (Law #6). Required. */
   suiteId?: string;
@@ -133,6 +135,8 @@ function parseVoiceErrorPayload(raw: unknown): VoiceErrorPayload {
  * The loop: Listen â†' Transcribe â†' Think â†' Speak â†' Listen again.
  */
 export function useAgentVoice(options: UseAgentVoiceOptions): UseAgentVoiceReturn {
+  const screenContextRef = useRef(options.screenContext);
+  screenContextRef.current = options.screenContext;
   const { agent, suiteId, accessToken, onTranscript, onResponse, onStatusChange, onError, onDiagnostic } = options;
 
   const [status, setStatus] = useState<VoiceStatus>('idle');
@@ -539,7 +543,7 @@ export function useAgentVoice(options: UseAgentVoiceOptions): UseAgentVoiceRetur
           headers,
           body: JSON.stringify({
             agent,
-            text,
+            text: withAgentScreenContext(text, screenContextRef.current),
             voiceId: getVoiceId(agent),
             channel: 'voice',
             ...(options.userProfile ? { userProfile: options.userProfile } : {}),

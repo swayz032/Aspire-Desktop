@@ -123,8 +123,8 @@ Heavy content lives in four Anam KB docs organized across three folders. The pro
 
 **Canonical IDs:**
 - Folder IDs: see `Aspire-desktop/server/kb/ava/v6/folder-ids.json` (canonical source)
-- `Knowledge_Ava` tool ID: `af247cb8-d1ce-4721-9ebe-d0ec397ba9eb`
-- Anam Ava persona ID: `58f82b89-8ae7-43cc-930d-be8def14dff3`
+- `Knowledge_Ava` tool ID: `daf87c46-8a47-4ee0-a03a-c8b799174e8f` (rotated 2026-05-21 with persona)
+- Anam Ava persona ID: `c0de05b7-45f9-4475-8f90-ba597d6a0314` (rotated 2026-05-21 — old `58f82b89-…` retired because it carried a legacy `voiceSpeed: 1` field Anam's new engine could not handle; PUT validates voiceSpeed as `number` so the field cannot be unset on a stored persona, only avoided at CREATE time)
 
 **Content ownership (what lives where):**
 - `Ava_Voice_Rules_v6.txt` — Tone, banned phrases, vocabulary substitution list, pacing, browse mode full protocol, response shapes (FETCH/PROBLEM/BROWSE/CONFIRMATION/SILENCE mode definitions), How to Sound examples

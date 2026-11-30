@@ -9,6 +9,9 @@ import crypto from 'crypto';
 import { logger } from './logger';
 import { withBreakerAction } from './circuitBreaker';
 
+import {isFinanceWorkItem} from '../lib/financeWorkItems';
+import { FINANCE_ACTIVITY_PATTERN } from '../lib/financeActivityTypes';
+
 const router = Router();
 
 const getQueryParam = (param: unknown, defaultVal: string): string =>
@@ -58,6 +61,65 @@ const emptyChapters = () => ({
   month: { revenue: 0, expenses: 0, netIncome: 0, period: 'current_month' },
   reconcile: { mismatches: [], mismatchCount: 0 },
   actions: { proposals: [], proposalCount: 0 },
+});
+
+// Read-only operations history. Scope comes exclusively from authenticated middleware.
+router.get('/api/finance/activity', async (req: Request, res: Response) => {
+  const suiteId = (req as any).authenticatedSuiteId;
+  if (!suiteId) return res.status(401).json({ error: 'AUTH_REQUIRED' });
+  // These UUIDs are the receipt store's uuid5(NAMESPACE_URL, 'aspire:actor:' + slug).
+  const finnActors = ['finn', 'finn-finance-manager', 'skillpack:finn-finance-manager',
+    '99117c4b-428d-5d9e-8db0-9154d2db0fbd', '6aa07b59-6529-5059-8806-bc630c1c88e8', 'a94d23da-f09d-5c22-aa59-40208322b8b6'];
+  const finnActorList = sql.join(finnActors.map(actor=>sql`${actor}`),sql`, `);
+  const [history, decisions, tasks] = await Promise.allSettled([
+    db.execute(sql`
+      SELECT receipt_id AS id,
+        COALESCE(NULLIF(action->>'action_type',''),NULLIF(action->>'tool_used',''),receipt_type) AS type,
+        COALESCE(NULLIF(action->>'title',''),NULLIF(action->>'action_type',''),NULLIF(action->>'tool_used',''),receipt_type) AS title,
+        COALESCE(result->>'summary',result#>>'{redacted_outputs,summary}',result#>>'{redacted_outputs,message}',result->>'error_message','') AS description,
+        status, created_at AS "createdAt", correlation_id AS "correlationId",
+        COALESCE(action->>'resource_id',result#>>'{redacted_outputs,invoice_id}',result#>>'{redacted_outputs,document_id}',result#>>'{redacted_outputs,resource_id}',result#>>'{redacted_inputs,invoice_id}') AS "resourceId",
+        concat_ws(' / ',COALESCE(action->>'customer_name',result#>>'{redacted_inputs,customer_name}',result#>>'{redacted_outputs,customer_name}'),COALESCE(action->>'invoice_number',result#>>'{redacted_inputs,invoice_number}',result#>>'{redacted_outputs,invoice_number}'),COALESCE(action->>'document_title',result#>>'{redacted_inputs,document_title}')) AS subject,
+        COALESCE(action->>'agent',CASE WHEN actor_id::text IN (${finnActorList}) THEN 'finn' END) AS agent,
+        action->'collaborators' AS collaborators,
+        COALESCE(result->>'artifact_url',result#>>'{redacted_outputs,artifact_url}',result#>>'{redacted_outputs,hosted_invoice_url}',result#>>'{redacted_outputs,report_url}') AS "artifactUrl"
+      FROM receipts WHERE suite_id = ${suiteId}
+       AND (concat_ws(' ',receipt_type,action->>'action_type',action->>'tool_used') ~* ${FINANCE_ACTIVITY_PATTERN}
+         OR action->>'agent' = 'finn' OR actor_id::text IN (${finnActorList}))
+       AND COALESCE(action->>'action_type',receipt_type) NOT IN ('finance.snapshot.read','finance.exceptions.read','ingest_webhook','sync_pull','compute_snapshot','cash_received','payment_received','payment_succeeded','invoice_paid','bank_tx_posted','bank_balance_updated','balance_pending_to_available')
+       AND receipt_type !~* 'policy|capability|token|auth|routing|router|intent'
+      ORDER BY created_at DESC LIMIT 200
+    `),
+    db.execute(sql`
+      SELECT approval_id AS id, tool || '.' || operation AS type,
+        COALESCE(draft_summary,tool || ' ' || operation) AS title,
+        draft_summary AS description, status, created_at AS "createdAt", assigned_agent AS agent,
+        run_id AS "correlationId", resource_id AS "resourceId",
+        concat_ws(' / ',payload_redacted->>'customer_name',payload_redacted->>'invoice_number',payload_redacted->>'document_title') AS subject
+      FROM approval_requests WHERE tenant_id = ${suiteId} AND status = 'pending'
+       AND (tool || '.' || operation ~* ${FINANCE_ACTIVITY_PATTERN} OR assigned_agent = 'finn')
+      ORDER BY created_at DESC LIMIT 100
+    `),
+    db.execute(sql`
+      SELECT task_id::text AS id, task_type AS type,
+        COALESCE(payload->>'title',payload->>'description',task_type) AS title,
+        COALESCE(last_error,payload->>'summary',payload->>'description','') AS description,
+        status::text AS status, COALESCE(completed_at,updated_at,created_at) AS "createdAt",
+        assigned_to_agent AS agent, correlation_id AS "correlationId",
+        COALESCE(payload->>'resource_id',payload->>'invoice_id',payload->>'document_id') AS "resourceId",
+        concat_ws(' / ',payload->>'customer_name',payload->>'invoice_number',payload->>'document_title') AS subject,
+        payload->>'artifact_url' AS "artifactUrl",
+        jsonb_build_array(NULLIF(payload->>'from_agent',''),NULLIF(payload->>'requested_by','')) || COALESCE(payload->'collaborators','[]'::jsonb) AS collaborators
+      FROM public.a2a_tasks WHERE suite_id = ${suiteId}
+       AND (task_type ~* ${FINANCE_ACTIVITY_PATTERN} OR assigned_to_agent IN ('finn','finn-finance-manager') OR payload->>'from_agent'='finn' OR payload->>'requested_by'='finn')
+      ORDER BY COALESCE(completed_at,updated_at,created_at) DESC LIMIT 100
+    `),
+  ]);
+  const rows = (result: PromiseSettledResult<any>) => result.status === 'fulfilled' ? (result.value?.rows || result.value || []) : [];
+  const businessRows=(result:PromiseSettledResult<any>,source:"receipt"|"approval"|"task")=>rows(result).filter((row:any)=>isFinanceWorkItem({...row,source,type:row.type||"",title:row.title||""}));
+  res.json({receipts:businessRows(history,"receipt"),approvals:businessRows(decisions,"approval"),tasks:businessRows(tasks,"task"),
+    receiptsAvailable:history.status==='fulfilled',approvalsAvailable:decisions.status==='fulfilled',tasksAvailable:tasks.status==='fulfilled',
+    truncated:rows(history).length===200||rows(decisions).length===100||rows(tasks).length===100});
 });
 
 router.get('/api/finance/snapshot', async (req: Request, res: Response) => {
