@@ -17,6 +17,9 @@ const API = 'https://api.elevenlabs.io';
 const STATE_PATH = join(HERE, 'provider-state.json');
 const EMBEDDING_MODEL = 'e5_mistral_7b_instruct'; // CLI 1.14.2 OpenAPI rejects qwen3_embedding_4b; e5 is valid in both spec and skill docs
 const DRY_RUN = process.argv.includes('--dry-run');
+// --replace-changed: upload a changed RAG doc as a NEW document and attach only it. The old one is recorded as
+// superseded and detached from the agent, never deleted (delete it in the dashboard if you want it gone).
+const REPLACE_CHANGED = process.argv.includes('--replace-changed');
 // No origin allowlist: the ElevenLabs dashboard rejects 'localhost' and raw IPs ("Hostname must consist of
 // a domain and an optional port") and then refuses to publish ANY dashboard edit. Privacy comes from
 // enable_auth: sessions need a short-lived signed URL that only the loopback-only local broker can mint.
@@ -94,7 +97,8 @@ async function ensureKnowledgeBase(state) {
     const hash = sha256(text);
     const known = state.knowledgeBase[file];
     if (known?.sha256 === hash) { console.log(`KB ${file}: unchanged (${known.id})`); continue; }
-    if (known && known.sha256 !== hash) throw new Error(`${file} changed since upload; delete ${known.id} deliberately before re-uploading.`);
+    if (known && known.sha256 !== hash && !REPLACE_CHANGED) throw new Error(`${file} changed since upload; rerun with --replace-changed (old doc is detached, not deleted).`);
+    if (known && !DRY_RUN) { state.supersededKnowledgeBase = [...(state.supersededKnowledgeBase ?? []), { ...known, file, supersededAt: new Date().toISOString() }]; }
     if (DRY_RUN) { console.log(`KB ${file}: would upload (${text.length} chars)`); continue; }
     const doc = await api('POST', '/v1/convai/knowledge-base/text', { text, name: `Test Tim (dev) ${file.replace(/\.md$/, '')}` });
     state.knowledgeBase[file] = { id: doc.id, name: doc.name, sha256: hash };

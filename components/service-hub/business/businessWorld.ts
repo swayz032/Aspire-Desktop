@@ -43,12 +43,20 @@ export type BusinessWorld = {
   equipment: EquipmentRef[];
   evidence: EvidenceRef[];
   delayScenario: DelayScenarioRef;
+  /** Fictional planning estimates for what-if previews (null when the route omits them). */
+  workforcePlanning: WorkforcePlanning | null;
   suppliers: SupplierRef[];
 };
 
+export type WorkforcePlanning = {
+  basis: string; asOf: string; hoursPerDay: number; workingDays: string[];
+  addedWorkerProductivity: { sameTrade: number; note: string };
+  projects: Record<string, { remainingLaborHours: number; requiredSkills: string[]; leadAvailable: boolean }>;
+};
 export type SupplierRef = { id: string; name: string; anchor: ProjectAnchor };
 
 export type BudgetRef = {
+  id?: string; contingencyReserveCents?: number; reserveIncludedInEac?: boolean;
   projectId: string; currency: string; contractCents: number; actualCostCents: number; remainingOpenCommitmentCents: number;
   uncommittedEtcCents: number; eacCents: number; projectedProfitCents: number; profitFloorCents: number; marginBasisPoints: number;
   definition: string; asOf: string;
@@ -61,7 +69,7 @@ export type EquipmentRef = { id: string; name: string; projectId: string; crewId
 export type EvidenceRef = { id: string; type: string; subjectId: string; claim: string; asOf: string };
 export type DelayScenarioRef = {
   projectId: string; orderId: string; scheduleId: string; crewId: string; affectedWorkers: number; affectedHoursPerWorker: number;
-  potentialIdleCostCents: number; alternativeQuoteId: string; alternativePremiumCents: number; netPotentialAvoidedCostCents: number;
+  loadedRateCents?: number; potentialIdleCostCents: number; alternativeQuoteId: string; alternativePremiumCents: number; netPotentialAvoidedCostCents: number;
   baselineProfitCents: number; delayProfitCents: number; replacementProfitCents: number; assumptions: string[]; recommendation: string;
 };
 

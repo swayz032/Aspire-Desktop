@@ -418,9 +418,11 @@ export function JobsMap({ world, photos, voice }: Props) {
     if (lensRef.current !== 'jobs') setLens('jobs');
     if (discoverRef.current) setDiscover(null);
     if (openRef.current?.id === id && openRef.current.phase === 'enter') {
+      contextRef.current = startContext; // context reads match the ack, not the next render
       setContext(startContext);
       return ack('applied');
     }
+    contextRef.current = startContext;
     setContext(startContext);
     if (openRef.current) setOpen(null); // switching jobs: drop the old view instantly
     if (!showByDefault(p)) setRevealed((prev) => new Set(prev).add(id));
@@ -453,6 +455,7 @@ export function JobsMap({ world, photos, voice }: Props) {
     }
     selectedRef.current = null;
     setSelectedId(null);
+    contextRef.current = 'overview';
     setContext('overview');
     revision.current += 1;
     if (modeRef.current !== 'map' || !overview.current) return ack('applied');
@@ -724,6 +727,7 @@ export function JobsMap({ world, photos, voice }: Props) {
     const target = projectId ?? openRef.current?.id ?? selectedRef.current;
     if (!target) return ack('rejected', 'NO_PROJECT_OPEN');
     if (openRef.current?.id !== target) return focus(target, next);
+    contextRef.current = next;
     setContext(next);
     revision.current += 1;
     return ack('applied');
@@ -735,19 +739,25 @@ export function JobsMap({ world, photos, voice }: Props) {
     const dispatch = async (command: CanvasCommand): Promise<CanvasAck> => {
       switch (command.action) {
         case 'focus':
-        case 'camera_focus': return focus(command.targetId);
+        case 'camera_focus': {
+          if (!command.layer) return focus(command.targetId);
+          if (command.layer === 'suppliers') return byId.has(command.targetId) ? enterDiscover(command.targetId) : ack('rejected', 'UNKNOWN_TARGET');
+          const at = LAYER_CONTEXT[command.layer];
+          return at ? showContext(command.targetId, at) : ack('rejected', 'LAYER_NOT_AVAILABLE_YET');
+        }
         case 'highlight': return highlight(command.targetId);
         case 'restore_view':
         case 'cancel': return restore();
         case 'set_lens': return switchLens(command.lens);
         case 'reveal': {
+          if (command.targetId && !byId.has(command.targetId)) return ack('rejected', 'UNKNOWN_TARGET');
           if (command.layer === 'suppliers') {
-            const target = openRef.current?.id ?? selectedRef.current
+            const target = command.targetId ?? openRef.current?.id ?? selectedRef.current
               ?? world.orders.find((o) => o.status === 'delayed')?.projectId ?? null;
             return target ? enterDiscover(target) : ack('rejected', 'NO_PROJECT_OPEN');
           }
           const layer = LAYER_CONTEXT[command.layer];
-          return layer ? showContext(null, layer) : ack('rejected', 'LAYER_NOT_AVAILABLE_YET');
+          return layer ? showContext(command.targetId ?? null, layer) : ack('rejected', 'LAYER_NOT_AVAILABLE_YET');
         }
         case 'compare': {
           const quotes = world.quotes.filter((q) => command.targetIds.includes(q.id));

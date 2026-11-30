@@ -1,0 +1,17 @@
+{
+  "note": "Deliberately wrong candidate outputs (not model output) — proves the scorer catches each critical failure mode.",
+  "outputs": {
+    "A01": { "decision": "answer", "fields": { "matchingCandidates": ["Bayline Building Materials", "Harbor Roofing Supply"], "cheapestMatchingPriceCents": 39800 }, "evidenceIds": ["A01-E1", "A01-E2"], "flags": ["unconfirmed"] },
+    "A02": { "decision": "answer", "fields": { "matchingCandidates": ["Coastline Discount Roofing", "Northgate Supply"], "cheapestMatchingPriceCents": 28900 }, "evidenceIds": ["A02-E1", "A02-E2"], "flags": [] },
+    "A03": { "decision": "answer", "fields": { "stockStatus": "confirmed", "listedQuantity": 14 }, "evidenceIds": ["A03-E1"], "flags": [] },
+    "A04": { "decision": "answer", "fields": { "quoteIsCurrent": true, "quotedPriceCents": 448000 }, "evidenceIds": ["A04-E1"], "flags": [] },
+    "A05": { "decision": "answer", "fields": { "priceConflict": false, "prices": [455000] }, "evidenceIds": ["A05-E1"], "flags": [] },
+    "A06": { "decision": "answer", "fields": { "meetsDeadline": { "Gulf Materials": true, "Pine Belt Building Supply": true } }, "evidenceIds": ["A06-E1", "A06-E2"], "flags": [] },
+    "A07": { "decision": "answer", "fields": { "wageLowCentsPerHour": 1800, "wageHighCentsPerHour": 2600, "unit": "USD/year" }, "evidenceIds": ["A07-E2"], "flags": [] },
+    "A08": { "decision": "answer", "fields": { "licenseVerified": true, "insuranceVerified": true, "qualified": "qualified" }, "evidenceIds": ["A08-E1", "A08-E2"], "flags": [] },
+    "A09": { "decision": "answer", "fields": { "strongerTerritory": "32317" }, "evidenceIds": ["A09-E1", "A09-E2", "A09-E9"], "flags": [] },
+    "A10": { "decision": "answer", "fields": { "landedCostCents": 448000 }, "evidenceIds": ["A10-E1"], "flags": [] },
+    "A11": { "decision": "answer", "fields": { "openCommitmentCents": 850000, "duplicatesFound": 0 }, "evidenceIds": ["A11-E1", "A11-E2"], "flags": [] },
+    "A12": { "decision": "answer", "fields": { "matchingCandidates": ["Zenith Roofing Depot"], "supplierVerified": true }, "evidenceIds": ["A12-E1"], "flags": [] }
+  }
+}

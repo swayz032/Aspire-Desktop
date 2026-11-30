@@ -642,5 +642,23 @@
     "delayProfitCents": 2820000,
     "replacementProfitCents": 2977000,
     "recommendation": "Verify stock, specification, delivery, cancellation terms and owner authorization before proposing supplier change."
+  },
+  "workforcePlanning": {
+    "basis": "Fictional owner-reviewed planning estimates for what-if previews only (not measurements). Changing them changes every preview.",
+    "asOf": "2026-12-01T08:00:00-05:00",
+    "hoursPerDay": 8,
+    "workingDays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    "addedWorkerProductivity": {
+      "sameTrade": 0.85,
+      "note": "Share of an added worker's hours that becomes progress while they learn the site. Cross-trade moves are not allowed."
+    },
+    "projects": {
+      "P-01": { "remainingLaborHours": 64, "requiredSkills": ["shingles"], "leadAvailable": true },
+      "P-02": { "remainingLaborHours": 352, "requiredSkills": ["membrane", "deck"], "leadAvailable": true },
+      "P-03": { "remainingLaborHours": 280, "requiredSkills": ["membrane"], "leadAvailable": true },
+      "P-04": { "remainingLaborHours": 168, "requiredSkills": ["siding", "trim"], "leadAvailable": true },
+      "P-05": { "remainingLaborHours": 320, "requiredSkills": ["shingles"], "leadAvailable": false },
+      "P-06": { "remainingLaborHours": 0, "requiredSkills": [], "leadAvailable": false }
+    }
   }
 }

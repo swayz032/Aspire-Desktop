@@ -13,8 +13,8 @@ export type CanvasLayer =
 export type CanvasLens = 'jobs' | 'schedule' | 'workforce';
 
 export type CanvasCommand =
-  | { action: 'focus' | 'camera_focus' | 'isolate' | 'highlight'; targetId: string }
-  | { action: 'reveal'; layer: CanvasLayer }
+  | { action: 'focus' | 'camera_focus' | 'isolate' | 'highlight'; targetId: string; layer?: CanvasLayer }
+  | { action: 'reveal'; layer: CanvasLayer; targetId?: string }
   | { action: 'set_lens'; lens: CanvasLens }
   | { action: 'compare'; targetIds: string[] }
   | { action: 'present_evidence'; evidenceIds: string[] }
@@ -51,11 +51,22 @@ const asId = (value: unknown): string | null =>
 /** Map an agent's flat tool parameters onto one CanvasScript command, or null when invalid. */
 export function toCanvasCommand(params: Record<string, unknown>): CanvasCommand | null {
   const action = params.action;
+  // An optional layer/target lets one command open a project AT a detail ("Premier Warehouse's budget").
+  // Present-but-invalid values fail closed; absent ones are simply omitted.
+  const hasLayer = params.layer !== undefined && params.layer !== null && params.layer !== '';
+  const hasTarget = params.target_id !== undefined && params.target_id !== null && params.target_id !== '';
   if ((TARGETED as readonly unknown[]).includes(action)) {
     const targetId = asId(params.target_id);
-    return targetId ? { action: action as (typeof TARGETED)[number], targetId } : null;
+    if (!targetId || (hasLayer && !LAYERS.includes(params.layer as CanvasLayer))) return null;
+    const base = { action: action as (typeof TARGETED)[number], targetId };
+    return hasLayer ? { ...base, layer: params.layer as CanvasLayer } : base;
   }
-  if (action === 'reveal') return LAYERS.includes(params.layer as CanvasLayer) ? { action, layer: params.layer as CanvasLayer } : null;
+  if (action === 'reveal') {
+    if (!LAYERS.includes(params.layer as CanvasLayer)) return null;
+    const targetId = hasTarget ? asId(params.target_id) : null;
+    if (hasTarget && !targetId) return null;
+    return targetId ? { action, layer: params.layer as CanvasLayer, targetId } : { action, layer: params.layer as CanvasLayer };
+  }
   if (action === 'set_lens') return LENSES.includes(params.lens as CanvasLens) ? { action, lens: params.lens as CanvasLens } : null;
   if (action === 'compare' || action === 'present_evidence') {
     const raw = typeof params.target_ids === 'string' ? params.target_ids.split(',') : [];

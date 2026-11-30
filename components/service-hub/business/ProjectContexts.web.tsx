@@ -9,6 +9,7 @@ import type { BusinessProject, BusinessWorld } from './businessWorld';
 import type { Insight } from './projectInsight';
 import { ShinyButton } from '@/components/ui/ShinyButton.web';
 import { compareSupplierOptions } from './supplierOptions';
+import { crewTransferInputsFromWorld, evaluateBudget, previewCrewTransfer, type ScenarioResult } from '@/lib/serviceLab';
 
 export type ProjectContext = 'overview' | 'crew' | 'schedule' | 'materials' | 'money' | 'files';
 export const PROJECT_CONTEXTS: { value: ProjectContext; label: string }[] = [
@@ -87,8 +88,46 @@ function CrewPanel({ project, world }: PanelProps) {
           </ul>
         </>
       )}
+      <CrewWhatIf project={project} world={world} />
       <p className="mpc-note">Crew assignments only — no live location tracking.</p>
     </>
+  );
+}
+
+const days = (v: number | null) => (v === null ? '—' : `${v} working day${v === 1 ? '' : 's'}`);
+const metric = (r: ScenarioResult, name: string) => r.outcomes.find((o) => o.metric === name)?.value ?? null;
+
+/**
+ * Read-only workforce what-if (Service Lab engine): borrowing 1–2 workers from another qualified crew.
+ * Shows both jobs' tradeoffs; nothing is rescheduled. Hidden when planning estimates are unavailable.
+ */
+function CrewWhatIf({ project, world }: PanelProps) {
+  if (!world.workforcePlanning || project.lifecycle !== 'active') return null;
+  const crewOf = (projectId: string) => world.crews.find((c) => c.id === world.schedule.find((s) => s.projectId === projectId && s.crewId)?.crewId);
+  const results = world.projects
+    .filter((p) => p.id !== project.id && p.lifecycle === 'active')
+    .flatMap((src) => [1, 2].map((workers) => {
+      const inputs = crewTransferInputsFromWorld(world, { fromProjectId: src.id, toProjectId: project.id, workers });
+      return inputs ? { src, workers, r: previewCrewTransfer(inputs) } : null;
+    }))
+    .filter((x): x is NonNullable<typeof x> => x !== null);
+  if (results.length === 0) return null;
+  const feasible = results.filter((x) => x.r.paths[0].feasible);
+  const unqualified = [...new Set(results
+    .filter((x) => x.r.paths[0].blockers.some((b) => /not qualified/.test(b)))
+    .map((x) => crewShort(crewOf(x.src.id)?.name ?? x.src.name)))];
+  return (
+    <div className="mpc-scenario">
+      <p className="mpc-k">What if you borrow workers? · preview</p>
+      {feasible.length === 0 && <p className="mpc-p">No other active crew lists the skills this job needs.</p>}
+      {feasible.map(({ src, workers, r }) => (
+        <p key={`${src.id}-${workers}`} className="mpc-p">
+          <b>{workers} from {src.name}</b>: here about {days(metric(r, `days_saved_${project.id}`))} sooner · {src.name} about {days(metric(r, `days_added_${src.id}`))} later · ramp-up {usd(metric(r, `ramp_up_cost_${project.id}`) ?? 0)}
+        </p>
+      ))}
+      {unqualified.length > 0 && <p className="mpc-note">{unqualified.join(' and ')} {unqualified.length === 1 ? 'is not' : 'are not'} qualified for this work.</p>}
+      <p className="mpc-note">Preview only — nothing is rescheduled. Based on planning estimates: work left, and an 85% pace for borrowed workers while they learn the site.</p>
+    </div>
   );
 }
 
@@ -158,23 +197,39 @@ function MaterialsPanel({ project, world, onCompareSuppliers }: PanelProps & { o
 function MoneyPanel({ project, world }: PanelProps) {
   const b = world.budgets.find((x) => x.projectId === project.id);
   if (!b) return <Empty>No budget on file for this job.</Empty>;
-  const margin = (b.marginBasisPoints / 100).toFixed(1);
-  const headroom = b.projectedProfitCents - b.profitFloorCents;
+  // Recomputed by the Service Lab engine from the budget's components — never read from a stored total.
+  const v = evaluateBudget(b);
+  if (v.eacCents === null || v.projectedProfitCents === null) {
+    return <Empty>This job's budget is missing {v.missingInputs.map((m) => m.field).join(', ')} — no forecast shown.</Empty>;
+  }
+  const margin = v.marginBasisPoints === null ? null : (v.marginBasisPoints / 100).toFixed(1);
+  const headroom = v.floorHeadroomCents;
+  const floor = v.floorCents;
+  const c = compareSupplierOptions(world, project.id);
+  const keep = c?.options.find((o) => o.kind === 'current') ?? null;
+  const best = c?.options.find((o) => o.id === c.bestId && o.kind === 'alternative') ?? null;
   const d = world.delayScenario.projectId === project.id ? world.delayScenario : null;
+  const vsFloor = (profit: number) => (floor === null ? '' : profit - floor >= 0 ? ` — ${usd(profit - floor)} above your floor` : ` — ${usd(floor - profit)} below your floor`);
   return (
     <>
       <dl className="mpc-money">
         <dt>Contract</dt><dd>{usd(b.contractCents)}</dd>
-        <dt>Cost forecast</dt><dd>{usd(b.eacCents)}</dd>
-        <dt>Projected profit</dt><dd className="mpc-strong">{usd(b.projectedProfitCents)} <small>{margin}%</small></dd>
-        <dt>Profit floor</dt><dd>{usd(b.profitFloorCents)} <small data-tone={headroom >= 0 ? 'good' : 'risk'}>{headroom >= 0 ? `${usd(headroom)} above` : `${usd(-headroom)} below`}</small></dd>
+        <dt>Cost forecast</dt><dd>{usd(v.eacCents)}</dd>
+        <dt>Projected profit</dt><dd className="mpc-strong">{usd(v.projectedProfitCents)} {margin !== null && <small>{margin}%</small>}</dd>
+        {floor !== null && headroom !== null && (
+          <><dt>Profit floor</dt><dd>{usd(floor)} <small data-tone={headroom >= 0 ? 'good' : 'risk'}>{headroom >= 0 ? `${usd(headroom)} above` : `${usd(-headroom)} below`}</small></dd></>
+        )}
       </dl>
-      {d && (
+      {c && keep && d && (
         <div className="mpc-scenario">
           <p className="mpc-k">If the delay stands</p>
-          <p className="mpc-p">{d.affectedWorkers} people idle {d.affectedHoursPerWorker} hrs: <b>−{usd(d.potentialIdleCostCents)}</b> → profit {usd(d.delayProfitCents)}</p>
-          <p className="mpc-k">If you switch supplier</p>
-          <p className="mpc-p">+{usd(d.alternativePremiumCents)} for the alternative → profit {usd(d.replacementProfitCents)}, about {usd(d.netPotentialAvoidedCostCents)} better</p>
+          <p className="mpc-p">{d.affectedWorkers} people idle {d.affectedHoursPerWorker} hrs: <b>−{usd(keep.idleCostCents)}</b> → profit {usd(keep.profitCents)}{vsFloor(keep.profitCents)}</p>
+          {best && (
+            <>
+              <p className="mpc-k">If you switch supplier</p>
+              <p className="mpc-p">+{usd(best.priceDeltaCents)} for {best.supplierName} → profit {usd(best.profitCents)}, about {usd(best.profitCents - keep.profitCents)} better</p>
+            </>
+          )}
           <p className="mpc-note">Estimate. Holds only if the order can be cancelled free and the alternative is in stock and to spec.</p>
         </div>
       )}

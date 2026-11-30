@@ -8,6 +8,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "name": "Crew A · Roofing",
       "headcount": 4,
       "loadedHourlyRatePerWorkerCents": 4500,
+      "loadedHourlyRatePerWorkerUsd": "$45",
       "skills": [
         "shingles"
       ]
@@ -17,6 +18,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "name": "Crew B · Commercial",
       "headcount": 4,
       "loadedHourlyRatePerWorkerCents": 5000,
+      "loadedHourlyRatePerWorkerUsd": "$50",
       "skills": [
         "membrane",
         "deck"
@@ -27,6 +29,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "name": "Crew C · Warehouse",
       "headcount": 5,
       "loadedHourlyRatePerWorkerCents": 4500,
+      "loadedHourlyRatePerWorkerUsd": "$45",
       "skills": [
         "membrane"
       ]
@@ -36,6 +39,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "name": "Crew D · Exteriors",
       "headcount": 3,
       "loadedHourlyRatePerWorkerCents": 4200,
+      "loadedHourlyRatePerWorkerUsd": "$42",
       "skills": [
         "siding",
         "trim"

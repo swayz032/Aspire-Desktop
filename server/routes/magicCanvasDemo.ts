@@ -37,19 +37,20 @@ type FixtureProject = {
   anchor: { address: string; offlineSchematicXY: [number, number] };
 };
 type FixtureSchedule = { id: string; projectId: string; crewId: string | null; task: string; start: string; end: string; status: string; dependsOn: string[] };
-type FixtureCrew = { id: string; name: string; headcount: number; skills: string[] };
-type FixtureBudget = { projectId: string; currency: string; contractCents: number; actualCostCents: number; remainingOpenCommitmentCents: number; uncommittedEtcCents: number; eacCents: number; projectedProfitCents: number; profitFloorCents: number; marginBasisPoints: number; definition: string; asOf: string };
+type FixtureCrew = { id: string; name: string; headcount: number; skills: string[]; loadedHourlyRatePerWorkerCents: number };
+type FixtureBudget = { id: string; projectId: string; contingencyReserveCents: number; reserveIncludedInEac: boolean; currency: string; contractCents: number; actualCostCents: number; remainingOpenCommitmentCents: number; uncommittedEtcCents: number; eacCents: number; projectedProfitCents: number; profitFloorCents: number; marginBasisPoints: number; definition: string; asOf: string };
 type FixtureQuote = { id: string; supplierId: string; projectId: string; material: string; priceCents: number; estimatedDelivery: string; availability: string; specMatch: string; evidenceId: string };
 type FixtureSupplier = { id: string; name: string; address: string; offlineSchematicXY: [number, number] };
 type FixtureEquipment = { id: string; name: string; projectId: string; crewId: string; state: string };
 type FixtureEvidence = { id: string; type: string; subjectId: string; claim: string; asOf: string };
-type FixtureDelay = { projectId: string; orderId: string; scheduleId: string; crewId: string; affectedWorkers: number; affectedHoursPerWorker: number; potentialIdleCostCents: number; alternativeQuoteId: string; alternativePremiumCents: number; netPotentialAvoidedCostCents: number; baselineProfitCents: number; delayProfitCents: number; replacementProfitCents: number; assumptions: string[]; recommendation: string };
+type FixtureDelay = { projectId: string; orderId: string; scheduleId: string; crewId: string; affectedWorkers: number; affectedHoursPerWorker: number; loadedRateCents: number; potentialIdleCostCents: number; alternativeQuoteId: string; alternativePremiumCents: number; netPotentialAvoidedCostCents: number; baselineProfitCents: number; delayProfitCents: number; replacementProfitCents: number; assumptions: string[]; recommendation: string };
+type WorkforcePlanning = { basis: string; asOf: string; hoursPerDay: number; workingDays: string[]; addedWorkerProductivity: { sameTrade: number; note: string }; projects: Record<string, { remainingLaborHours: number; requiredSkills: string[]; leadAvailable: boolean }> };
 type FixtureOrder = { id: string; projectId: string; supplierId: string; material: string; committedPriceCents: number; plannedDelivery: string; reportedDelivery: string; status: string };
 type Fixture = {
   mode: string; tenantId: string; companyName: string; timezone: string; clock: string; revision: number;
   projects: FixtureProject[]; schedule: FixtureSchedule[]; crews: FixtureCrew[]; orders: FixtureOrder[];
   budgets: FixtureBudget[]; quotes: FixtureQuote[]; suppliers: FixtureSupplier[]; equipment: FixtureEquipment[];
-  evidence: FixtureEvidence[]; delayScenario: FixtureDelay;
+  evidence: FixtureEvidence[]; delayScenario: FixtureDelay; workforcePlanning?: WorkforcePlanning;
 };
 
 export type AnchorResolution =
@@ -210,22 +211,23 @@ export function createMagicCanvasDemoRouter(deps: ResolveDeps = { validate: vali
       projects,
       // Read-only context for the project view's single plain-language insight (no costs/rates here).
       schedule: world.schedule.map(({ id, projectId, crewId, task, start, end, status, dependsOn }) => ({ id, projectId, crewId, task, start, end, status, dependsOn })),
-      crews: world.crews.map(({ id, name, headcount, skills }) => ({ id, name, headcount, skills })),
+      crews: world.crews.map(({ id, name, headcount, skills, loadedHourlyRatePerWorkerCents }) => ({ id, name, headcount, skills, loadedHourlyRatePerWorkerCents })),
       orders: world.orders.map(({ id, projectId, supplierId, material, committedPriceCents, plannedDelivery, reportedDelivery, status }) =>
         ({ id, projectId, supplierId, material, committedPriceCents, plannedDelivery, reportedDelivery, status })),
       suppliers,
       // Project tabs (Money / Materials / Crew / Files). Supplier names only — their real-store
       // anchor addresses never leave the server.
-      budgets: world.budgets.map(({ projectId, currency, contractCents, actualCostCents, remainingOpenCommitmentCents, uncommittedEtcCents, eacCents, projectedProfitCents, profitFloorCents, marginBasisPoints, definition, asOf }) =>
-        ({ projectId, currency, contractCents, actualCostCents, remainingOpenCommitmentCents, uncommittedEtcCents, eacCents, projectedProfitCents, profitFloorCents, marginBasisPoints, definition, asOf })),
+      budgets: world.budgets.map(({ id, projectId, currency, contractCents, actualCostCents, remainingOpenCommitmentCents, uncommittedEtcCents, eacCents, projectedProfitCents, profitFloorCents, marginBasisPoints, contingencyReserveCents, reserveIncludedInEac, definition, asOf }) =>
+        ({ id, projectId, currency, contractCents, actualCostCents, remainingOpenCommitmentCents, uncommittedEtcCents, eacCents, projectedProfitCents, profitFloorCents, marginBasisPoints, contingencyReserveCents, reserveIncludedInEac, definition, asOf })),
       quotes: world.quotes.map(({ id, supplierId, projectId, material, priceCents, estimatedDelivery, availability, specMatch, evidenceId }) => ({
         id, projectId, supplierId, material, priceCents, estimatedDelivery, availability, specMatch, evidenceId,
         supplierName: world.suppliers.find((v) => v.id === supplierId)?.name ?? 'Unknown supplier',
       })),
       equipment: world.equipment.map(({ id, name, projectId, crewId, state }) => ({ id, name, projectId, crewId, state })),
       evidence: world.evidence.map(({ id, type, subjectId, claim, asOf }) => ({ id, type, subjectId, claim, asOf })),
-      delayScenario: (({ projectId, orderId, scheduleId, crewId, affectedWorkers, affectedHoursPerWorker, potentialIdleCostCents, alternativeQuoteId, alternativePremiumCents, netPotentialAvoidedCostCents, baselineProfitCents, delayProfitCents, replacementProfitCents, assumptions, recommendation }) =>
-        ({ projectId, orderId, scheduleId, crewId, affectedWorkers, affectedHoursPerWorker, potentialIdleCostCents, alternativeQuoteId, alternativePremiumCents, netPotentialAvoidedCostCents, baselineProfitCents, delayProfitCents, replacementProfitCents, assumptions, recommendation }))(world.delayScenario),
+      delayScenario: (({ projectId, orderId, scheduleId, crewId, affectedWorkers, affectedHoursPerWorker, loadedRateCents, potentialIdleCostCents, alternativeQuoteId, alternativePremiumCents, netPotentialAvoidedCostCents, baselineProfitCents, delayProfitCents, replacementProfitCents, assumptions, recommendation }) =>
+        ({ projectId, orderId, scheduleId, crewId, affectedWorkers, affectedHoursPerWorker, loadedRateCents, potentialIdleCostCents, alternativeQuoteId, alternativePremiumCents, netPotentialAvoidedCostCents, baselineProfitCents, delayProfitCents, replacementProfitCents, assumptions, recommendation }))(world.delayScenario),
+      workforcePlanning: world.workforcePlanning ?? null,
     });
   });
 

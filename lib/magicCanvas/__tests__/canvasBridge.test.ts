@@ -15,6 +15,13 @@ describe('canvasBridge', () => {
   it('maps valid agent parameters onto CanvasScript commands', () => {
     expect(toCanvasCommand({ action: 'focus', target_id: 'P-03' })).toEqual({ action: 'focus', targetId: 'P-03' });
     expect(toCanvasCommand({ action: 'reveal', layer: 'materials' })).toEqual({ action: 'reveal', layer: 'materials' });
+    // One move: open a project at a detail, whichever verb the agent picks.
+    expect(toCanvasCommand({ action: 'focus', target_id: 'P-03', layer: 'budget' })).toEqual({ action: 'focus', targetId: 'P-03', layer: 'budget' });
+    expect(toCanvasCommand({ action: 'reveal', layer: 'budget', target_id: 'P-03' })).toEqual({ action: 'reveal', layer: 'budget', targetId: 'P-03' });
+    expect(toCanvasCommand({ action: 'focus', target_id: 'P-03', layer: '' })).toEqual({ action: 'focus', targetId: 'P-03' });
+    // Present-but-invalid extras fail closed.
+    expect(toCanvasCommand({ action: 'focus', target_id: 'P-03', layer: 'bank_accounts' })).toBeNull();
+    expect(toCanvasCommand({ action: 'reveal', layer: 'budget', target_id: 'other tenant' })).toBeNull();
     expect(toCanvasCommand({ action: 'set_lens', lens: 'schedule' })).toEqual({ action: 'set_lens', lens: 'schedule' });
     expect(toCanvasCommand({ action: 'compare', target_ids: 'Q-01, Q-02' })).toEqual({ action: 'compare', targetIds: ['Q-01', 'Q-02'] });
     expect(toCanvasCommand({ action: 'present_evidence', target_ids: 'E-03' })).toEqual({ action: 'present_evidence', evidenceIds: ['E-03'] });
