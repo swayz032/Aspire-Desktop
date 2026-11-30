@@ -60,3 +60,12 @@ public/vendor/
 .metro.log
 .metro.err
 .claude/worktrees/
+
+# Generated verification artifacts and local scratch (never committed)
+/output/
+/.scratch/
+/.playwright-cli/
+/.snapshot-*/
+/vs-*.json
+/vdo-*.json
+/supabase/.temp/

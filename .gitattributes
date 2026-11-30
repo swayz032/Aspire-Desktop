@@ -1,0 +1,19 @@
+# Binary assets are never line-ending converted (core.autocrlf=true on Windows would otherwise
+# rewrite PDFs that contain no NUL bytes, corrupting their xref offsets).
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.webm  binary
+*.mp4   binary
+*.mp3   binary
+*.wav   binary
+*.data  binary
+*.onnx  binary
+*.wasm  binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
