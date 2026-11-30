@@ -8,6 +8,7 @@ import { magicStageStyles } from './magicStageStyles';
 import { jobsMapStyles } from './jobsMapStyles';
 import { projectFocusStyles } from './projectFocusStyles';
 import { canvasControlsStyles } from './canvasControlsStyles';
+import { discoveryStyles } from './discoveryStyles';
 import { JobsMap } from './JobsMap.web';
 import { useBusinessWorld, useProjectPhotos } from './businessWorld';
 
@@ -25,7 +26,7 @@ export function BusinessCanvas() {
 
   return (
     <div className="svo svo-canvas">
-      <style>{serviceOverviewStyles}{magicStageStyles}{jobsMapStyles}{projectFocusStyles}{canvasControlsStyles}</style>
+      <style>{serviceOverviewStyles}{magicStageStyles}{jobsMapStyles}{projectFocusStyles}{canvasControlsStyles}{discoveryStyles}</style>
       <main className="svo-main">
         <MagicStage title="How is my business running?" voiceState={voice.state} getOutputVolume={voice.getOutputVolume}>
           {world.status === 'ready' && <JobsMap world={world.world} photos={photos} voice={{ state: voice.state, stop: voice.stop }} />}

@@ -7,6 +7,8 @@
 import React from 'react';
 import type { BusinessProject, BusinessWorld } from './businessWorld';
 import type { Insight } from './projectInsight';
+import { ShinyButton } from '@/components/ui/ShinyButton.web';
+import { compareSupplierOptions } from './supplierOptions';
 
 export type ProjectContext = 'overview' | 'crew' | 'schedule' | 'materials' | 'money' | 'files';
 export const PROJECT_CONTEXTS: { value: ProjectContext; label: string }[] = [
@@ -114,7 +116,7 @@ function SchedulePanel({ project, world }: PanelProps) {
   );
 }
 
-function MaterialsPanel({ project, world }: PanelProps) {
+function MaterialsPanel({ project, world, onCompareSuppliers }: PanelProps & { onCompareSuppliers?: (projectId: string) => void }) {
   const tz = world.timezone;
   const orders = world.orders.filter((o) => o.projectId === project.id);
   const quotes = world.quotes.filter((q) => q.projectId === project.id);
@@ -143,6 +145,11 @@ function MaterialsPanel({ project, world }: PanelProps) {
           </ul>
           <p className="mpc-note">Stock, spec and price still need confirming. Nothing has been ordered.</p>
         </>
+      )}
+      {onCompareSuppliers && compareSupplierOptions(world, project.id) && (
+        <div className="mpc-cta">
+          <ShinyButton size="sm" sweep={false} label="Compare suppliers on the map" onClick={() => onCompareSuppliers(project.id)} />
+        </div>
       )}
     </>
   );
@@ -205,11 +212,11 @@ function FilesPanel({ project, world }: PanelProps) {
   );
 }
 
-export function ContextPanel({ context, project, world, insight }: { context: ProjectContext; project: BusinessProject; world: BusinessWorld; insight: Insight }) {
+export function ContextPanel({ context, project, world, insight, onCompareSuppliers }: { context: ProjectContext; project: BusinessProject; world: BusinessWorld; insight: Insight; onCompareSuppliers?: (projectId: string) => void }) {
   switch (context) {
     case 'crew': return <CrewPanel project={project} world={world} />;
     case 'schedule': return <SchedulePanel project={project} world={world} />;
-    case 'materials': return <MaterialsPanel project={project} world={world} />;
+    case 'materials': return <MaterialsPanel project={project} world={world} onCompareSuppliers={onCompareSuppliers} />;
     case 'money': return <MoneyPanel project={project} world={world} />;
     case 'files': return <FilesPanel project={project} world={world} />;
     default: return <OverviewPanel project={project} insight={insight} tz={world.timezone} />;

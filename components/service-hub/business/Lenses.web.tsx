@@ -70,7 +70,7 @@ function EventCard({ e, tz, showDate, onOpen }: { e: DayEvent; tz: string; showD
   const date = showDate ? <span className="mcw-date">{shortDay(new Date(e.at).toISOString(), tz)}</span> : null;
   if (e.kind === 'shift') {
     return (
-      <button type="button" className="mcw-card" data-kind="shift" data-status={e.status} onClick={() => onOpen(e.project.id)}
+      <button type="button" className="mcw-card" data-kind="shift" data-status={e.status} data-morph-id={e.project.id} onClick={() => onOpen(e.project.id)}
         aria-label={`${e.project.name}: ${e.task}, ${SHIFT_WORDS[e.status] ?? e.status}${e.crew ? `, ${e.crew}` : ''}${e.reason ? `. ${e.reason}` : ''}`}>
         {date}
         <span className="mcw-job">{e.project.name}</span>
@@ -183,7 +183,7 @@ export function WorkforceLens({ world, projects, photos, onOpen }: LensProps) {
                 </span>
               </span>
               {job && status ? (
-                <span className="mcl-job">
+                <span className="mcl-job" data-morph-id={job.id}>
                   <span className="mcl-thumb">{photos[job.heroAssetId] ? <img src={photos[job.heroAssetId]} alt="" /> : null}</span>
                   <span className="mcl-job-body">
                     <span className="mcl-job-name">{job.name}</span>
@@ -198,7 +198,7 @@ export function WorkforceLens({ world, projects, photos, onOpen }: LensProps) {
         {unstaffed.map((p, i) => (
           <motion.button key={p.id} type="button" className="mcl-crew mcl-needs" onClick={() => onOpen(p.id)} {...row(world.crews.length + i + 1)}>
             <span className="mcl-crew-top"><span className="mcl-crew-name">No crew assigned<small>{p.name}</small></span></span>
-            <span className="mcl-job">
+            <span className="mcl-job" data-morph-id={p.id}>
               <span className="mcl-thumb">{photos[p.heroAssetId] ? <img src={photos[p.heroAssetId]} alt="" /> : null}</span>
               <span className="mcl-job-body"><span className="mcl-job-name">{p.currentTask}</span><span className="mcl-job-status">Starts {shortDay(p.nextMilestoneDate, tz)}</span></span>
             </span>

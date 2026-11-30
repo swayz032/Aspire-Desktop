@@ -38,6 +38,8 @@ type Props = {
   phase: FocusPhase;
   onEntered: () => void;
   onExited: () => void;
+  /** Materials → "Compare suppliers on the map" (Spatial Discovery). */
+  onCompareSuppliers?: (projectId: string) => void;
 };
 
 const EASE = [0.23, 1, 0.32, 1] as const;
@@ -111,7 +113,7 @@ function ProgressRing({ value, delay, reduce }: { value: number; delay: number; 
   );
 }
 
-export function ProjectFocus({ project, world, context, photo, insight, origin, phase, onEntered, onExited }: Props) {
+export function ProjectFocus({ project, world, context, photo, insight, origin, phase, onEntered, onExited, onCompareSuppliers }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useStageSize(host);
   const { aspect, natural } = usePhotoGeometry(photo);
@@ -205,7 +207,7 @@ export function ProjectFocus({ project, world, context, photo, insight, origin, 
                   exit={{ opacity: 0, y: reduce ? 0 : -4 }}
                   transition={{ duration: reduce ? 0.1 : 0.2, ease: EASE }}
                 >
-                  <ContextPanel context={context} project={project} world={world} insight={insight} />
+                  <ContextPanel context={context} project={project} world={world} insight={insight} onCompareSuppliers={onCompareSuppliers} />
                 </motion.div>
               </AnimatePresence>
             </motion.div>

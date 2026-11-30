@@ -40,11 +40,11 @@ type FixtureSchedule = { id: string; projectId: string; crewId: string | null; t
 type FixtureCrew = { id: string; name: string; headcount: number; skills: string[] };
 type FixtureBudget = { projectId: string; currency: string; contractCents: number; actualCostCents: number; remainingOpenCommitmentCents: number; uncommittedEtcCents: number; eacCents: number; projectedProfitCents: number; profitFloorCents: number; marginBasisPoints: number; definition: string; asOf: string };
 type FixtureQuote = { id: string; supplierId: string; projectId: string; material: string; priceCents: number; estimatedDelivery: string; availability: string; specMatch: string; evidenceId: string };
-type FixtureSupplier = { id: string; name: string };
+type FixtureSupplier = { id: string; name: string; address: string; offlineSchematicXY: [number, number] };
 type FixtureEquipment = { id: string; name: string; projectId: string; crewId: string; state: string };
 type FixtureEvidence = { id: string; type: string; subjectId: string; claim: string; asOf: string };
 type FixtureDelay = { projectId: string; orderId: string; scheduleId: string; crewId: string; affectedWorkers: number; affectedHoursPerWorker: number; potentialIdleCostCents: number; alternativeQuoteId: string; alternativePremiumCents: number; netPotentialAvoidedCostCents: number; baselineProfitCents: number; delayProfitCents: number; replacementProfitCents: number; assumptions: string[]; recommendation: string };
-type FixtureOrder = { id: string; projectId: string; material: string; plannedDelivery: string; reportedDelivery: string; status: string };
+type FixtureOrder = { id: string; projectId: string; supplierId: string; material: string; committedPriceCents: number; plannedDelivery: string; reportedDelivery: string; status: string };
 type Fixture = {
   mode: string; tenantId: string; companyName: string; timezone: string; clock: string; revision: number;
   projects: FixtureProject[]; schedule: FixtureSchedule[]; crews: FixtureCrew[]; orders: FixtureOrder[];
@@ -179,7 +179,25 @@ export function createMagicCanvasDemoRouter(deps: ResolveDeps = { validate: vali
       };
     }));
 
-    const unresolved = projects.filter((p) => p.anchor.geocodeState !== 'resolved').map((p) => p.id);
+    // Supplier anchors (Spatial Discovery): same validation-first rule; names stay fictional and the
+    // real-store address / store name never leave the server — coordinates only.
+    const suppliers = await Promise.all(world.suppliers.map(async (v) => {
+      if (!anchors.has(v.id)) {
+        const pending = resolveAnchor(v.address, deps).catch((): AnchorResolution => ({ geocodeState: 'unresolved', reason: 'lookup_failed' }));
+        anchors.set(v.id, pending);
+        pending.then((r) => { if (r.geocodeState === 'unresolved') anchors.delete(v.id); });
+      }
+      const anchor = await anchors.get(v.id)!;
+      return {
+        id: v.id,
+        name: v.name,
+        anchor: anchor.geocodeState === 'resolved'
+          ? { geocodeState: 'resolved' as const, lat: anchor.lat, lng: anchor.lng, schematicXY: v.offlineSchematicXY }
+          : { geocodeState: 'unresolved' as const, reason: anchor.reason, schematicXY: v.offlineSchematicXY },
+      };
+    }));
+
+    const unresolved = [...projects, ...suppliers].filter((p) => p.anchor.geocodeState !== 'resolved').map((p) => p.id);
     if (unresolved.length) logger.warn('[MagicCanvasDemo] unresolved anchors', { unresolved });
     res.setHeader('Cache-Control', 'no-store');
     return res.json({
@@ -193,13 +211,15 @@ export function createMagicCanvasDemoRouter(deps: ResolveDeps = { validate: vali
       // Read-only context for the project view's single plain-language insight (no costs/rates here).
       schedule: world.schedule.map(({ id, projectId, crewId, task, start, end, status, dependsOn }) => ({ id, projectId, crewId, task, start, end, status, dependsOn })),
       crews: world.crews.map(({ id, name, headcount, skills }) => ({ id, name, headcount, skills })),
-      orders: world.orders.map(({ id, projectId, material, plannedDelivery, reportedDelivery, status }) => ({ id, projectId, material, plannedDelivery, reportedDelivery, status })),
+      orders: world.orders.map(({ id, projectId, supplierId, material, committedPriceCents, plannedDelivery, reportedDelivery, status }) =>
+        ({ id, projectId, supplierId, material, committedPriceCents, plannedDelivery, reportedDelivery, status })),
+      suppliers,
       // Project tabs (Money / Materials / Crew / Files). Supplier names only — their real-store
       // anchor addresses never leave the server.
       budgets: world.budgets.map(({ projectId, currency, contractCents, actualCostCents, remainingOpenCommitmentCents, uncommittedEtcCents, eacCents, projectedProfitCents, profitFloorCents, marginBasisPoints, definition, asOf }) =>
         ({ projectId, currency, contractCents, actualCostCents, remainingOpenCommitmentCents, uncommittedEtcCents, eacCents, projectedProfitCents, profitFloorCents, marginBasisPoints, definition, asOf })),
       quotes: world.quotes.map(({ id, supplierId, projectId, material, priceCents, estimatedDelivery, availability, specMatch, evidenceId }) => ({
-        id, projectId, material, priceCents, estimatedDelivery, availability, specMatch, evidenceId,
+        id, projectId, supplierId, material, priceCents, estimatedDelivery, availability, specMatch, evidenceId,
         supplierName: world.suppliers.find((v) => v.id === supplierId)?.name ?? 'Unknown supplier',
       })),
       equipment: world.equipment.map(({ id, name, projectId, crewId, state }) => ({ id, name, projectId, crewId, state })),

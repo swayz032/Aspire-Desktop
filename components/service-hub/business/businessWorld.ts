@@ -43,7 +43,10 @@ export type BusinessWorld = {
   equipment: EquipmentRef[];
   evidence: EvidenceRef[];
   delayScenario: DelayScenarioRef;
+  suppliers: SupplierRef[];
 };
+
+export type SupplierRef = { id: string; name: string; anchor: ProjectAnchor };
 
 export type BudgetRef = {
   projectId: string; currency: string; contractCents: number; actualCostCents: number; remainingOpenCommitmentCents: number;
@@ -51,7 +54,7 @@ export type BudgetRef = {
   definition: string; asOf: string;
 };
 export type QuoteRef = {
-  id: string; projectId: string; material: string; priceCents: number; estimatedDelivery: string; availability: string;
+  id: string; projectId: string; supplierId: string; material: string; priceCents: number; estimatedDelivery: string; availability: string;
   specMatch: string; evidenceId: string; supplierName: string;
 };
 export type EquipmentRef = { id: string; name: string; projectId: string; crewId: string; state: string };

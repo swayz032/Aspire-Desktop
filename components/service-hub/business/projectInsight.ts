@@ -6,7 +6,7 @@
 
 export type ScheduleEntry = { id: string; projectId: string; crewId: string | null; task: string; start: string; end: string; status: string; dependsOn: string[] };
 export type CrewRef = { id: string; name: string; headcount: number };
-export type OrderRef = { id: string; projectId: string; material: string; plannedDelivery: string; reportedDelivery: string; status: string };
+export type OrderRef = { id: string; projectId: string; material: string; plannedDelivery: string; reportedDelivery: string; status: string; supplierId?: string; committedPriceCents?: number };
 export type InsightProject = {
   id: string; lifecycle: 'active' | 'upcoming' | 'completed'; health: 'on_track' | 'attention' | 'watch' | 'unknown';
   nextMilestone: string; nextMilestoneDate: string; crewId?: string | null;

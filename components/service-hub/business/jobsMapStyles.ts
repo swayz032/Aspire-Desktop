@@ -27,7 +27,7 @@ export const jobsMapStyles = `
 .mcb[data-tone="upcoming"] { --mcb-tone: 100,210,255; }
 .mcb[data-tone="done"] { --mcb-tone: 152,152,157; }
 
-.mcb-glass {
+.mcb-glass, .mcc-glass {
   display: block; width: 252px; border-radius: 18px;
   /* Smoky dark grey glass, burnt-orange hairline rim + soft top sheen (accent, not fill). */
   background: linear-gradient(180deg, rgba(58,58,62,0.38) 0%, rgba(18,18,20,0.58) 100%);
@@ -118,6 +118,39 @@ export const jobsMapStyles = `
 .mcm-list button[aria-pressed="true"] { background: rgba(204,85,0,0.22); }
 
 .mcm-empty { position: absolute; inset: 0; display: grid; place-items: center; color: #8e8e93; font-size: 13px; }
+
+/* ── Clusters ─────────────────────────────────────────────────── */
+/* Hidden/clustered state lives on the card INSIDE the marker (Google's 3D marker layer mis-renders when the
+   marker element itself is hidden). */
+.mcb[data-hidden="true"] { display: none; }
+.mcb[data-clustered="true"] { visibility: hidden; pointer-events: none; }
+/* A cluster is shown on its most urgent member's own marker: that card swaps to the cluster face. */
+.mcb > .mcc-glass { display: none; width: auto; min-width: 200px; }
+.mcb[data-cluster-lead="true"] > .mcb-glass { display: none; }
+.mcb[data-cluster-lead="true"] > .mcc-glass { display: block; }
+.mcb[data-cluster-lead="true"]:hover .mcc-glass { box-shadow: inset 0 0 0 1px rgba(232,120,54,0.85), inset 0 1px 0 rgba(255,255,255,0.18), 0 18px 40px -14px rgba(0,0,0,0.95); }
+.mcm-host gmp-marker-interactive:focus-visible > .mcb .mcc-glass {
+  box-shadow: inset 0 0 0 2px #e87836, inset 0 1px 0 rgba(255,255,255,0.18), 0 18px 40px -14px rgba(0,0,0,0.95);
+}
+.mcc-card { display: flex; align-items: center; gap: 12px; padding: 9px 14px 9px 9px; }
+.mcc-stack { display: flex; }
+.mcc-photo { width: 40px; height: 40px; border-radius: 11px; overflow: hidden; background: #1c1c1e; box-shadow: 0 0 0 2px #111113, 0 0 0 2.5px rgba(204,85,0,0.6); }
+.mcc-photo + .mcc-photo { margin-left: -14px; }
+.mcc-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mcc-glass .mcb-name { font-size: 15px; }
+
+/* ── Lens morph proxies ───────────────────────────────────────── */
+.mmo { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.mmo-proxy {
+  position: absolute; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; overflow: hidden; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(58,58,62,0.5) 0%, rgba(18,18,20,0.82) 100%);
+  box-shadow: inset 0 0 0 1px rgba(204,85,0,0.6), inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 30px -14px rgba(0,0,0,0.9);
+  color: #f5f5f7; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.mmo-photo { flex: none; width: 34px; height: 34px; border-radius: 9px; overflow: hidden; background: #1c1c1e; }
+.mmo-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mmo-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mmo-name i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--tone, 142,142,147)); }
 
 @media (prefers-reduced-motion: reduce) {
   .mcb, .mcb-glass, .mcb-more, .mcm-host { transition: none; }

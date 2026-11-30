@@ -82,3 +82,15 @@ export async function dispatchCanvasCommand(params: Record<string, unknown>): Pr
   if (!command) return { status: 'error', code: 'INVALID_COMMAND' };
   try { return await bridge.dispatch(command); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
 }
+
+/**
+ * Dev-only test hook (Test Tim builds only: EXPO_PUBLIC_TEST_TIM=true, never in production builds).
+ * Exposes EXACTLY the functions Test Tim's get_canvas_context / canvas_control client tools call, so
+ * scripted guidance and browser checks exercise the real voice path without a paid session.
+ */
+if (typeof window !== 'undefined' && process.env.EXPO_PUBLIC_TEST_TIM === 'true') {
+  (window as unknown as { __magicCanvasDev?: unknown }).__magicCanvasDev = {
+    context: readCanvasContext,
+    control: dispatchCanvasCommand,
+  };
+}
