@@ -38,24 +38,36 @@ test('cost: ordinary input = total − read − write (no double count); invalid
 test('cost: Decisions has no output charge; unknown rates refuse', () => {
   const d = chargePico({ inputTokens: 2000, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 999 }, rateFor('gpt-6-luna', 'decisions', 'standard'));
   assert.equal(d.parts.output, 0);
-  assert.equal(rateFor('gpt-5.4', 'responses', 'standard'), null);
+  assert.equal(rateFor('gpt-6.2-sol', 'responses', 'flex'), null, 'unlisted model/tier is unknown');
   assert.throws(() => chargePico({ inputTokens: 1, outputTokens: 1 }, null), /UNKNOWN_RATE/);
-  assert.throws(() => worstCasePico({ inputTokens: 1, maxOutputTokens: 1 }, RATES['gpt-5.4'].responses.flex), /UNKNOWN_RATE/);
+  assert.throws(() => worstCasePico({ inputTokens: 1, maxOutputTokens: 1 }, rateFor('gpt-6.2-sol', 'responses', 'flex')), /UNKNOWN_RATE/);
+  // Decisions publishes no 12h write rate → a 12h write is refused, not guessed.
+  assert.throws(() => chargePico({ inputTokens: 2000, cacheWriteTokens: 1500 }, rateFor('gpt-6-luna', 'decisions', 'standard'), '12h'), /UNKNOWN_RATE/);
+});
+
+test('rates: verified 2026-11-30 table — Luna and GPT-5.4 exact; legacy writes cost ordinary input', () => {
+  assert.deepEqual(RATES['gpt-6-luna'].responses.flex, { input: 50_000, cacheRead: 5_000, cacheWrite30m: 62_500, cacheWrite12h: 125_000, output: 250_000 });
+  assert.deepEqual(RATES['gpt-5.4'].responses.flex, { input: 1_250_000, cacheRead: 130_000, cacheWrite30m: 1_250_000, cacheWrite12h: null, output: 7_500_000 });
+  // 2,000 input (1,024 cached) + 500 output on GPT-5.4 Flex = 976×1.25 + 1,024×0.13 + 500×7.50 per M.
+  const c = chargePico({ inputTokens: 2000, cacheReadTokens: 1024, cacheWriteTokens: 0, outputTokens: 500 }, RATES['gpt-5.4'].responses.flex);
+  assert.equal(c.totalPico, 976 * 1_250_000 + 1024 * 130_000 + 500 * 7_500_000);
 });
 
 test('budget: live is OFF by default; fallback, unapproved tier and unknown rate all stop', () => {
   assert.throws(() => createBudgetGuard().reserve({ runId: 'r', model: 'gpt-6-luna', endpoint: 'responses', tier: 'flex', inputTokens: 10, maxOutputTokens: 10 }), (e) => e.code === 'LIVE_DISABLED');
-  const g = createBudgetGuard({ live: { enabled: true, approvedTiers: { 'gpt-6-luna': ['flex'], 'gpt-5.4': ['standard'] } }, store: memoryStore() });
+  const g = createBudgetGuard({ live: { enabled: true, approvedTiers: { 'gpt-6-luna': ['flex'], 'gpt-6.2-sol': ['flex'] } }, store: memoryStore() });
   const base = { runId: 'r', endpoint: 'responses', inputTokens: 10, maxOutputTokens: 10 };
   assert.throws(() => g.reserve({ ...base, model: 'gpt-6-luna', tier: 'flex', standardFallback: true }), (e) => e.code === 'FALLBACK_DISABLED');
   assert.throws(() => g.reserve({ ...base, model: 'gpt-6-luna', tier: 'standard' }), (e) => e.code === 'TIER_NOT_APPROVED');
-  assert.throws(() => g.reserve({ ...base, model: 'gpt-5.4', tier: 'standard' }), (e) => e.code === 'UNKNOWN_RATE');
+  assert.throws(() => g.reserve({ ...base, model: 'gpt-5.4', tier: 'flex' }), (e) => e.code === 'TIER_NOT_APPROVED');
+  assert.throws(() => g.reserve({ ...base, model: 'gpt-6.2-sol', tier: 'flex' }), (e) => e.code === 'UNKNOWN_RATE');
+  assert.throws(() => g.reserve({ ...base, model: 'gpt-6-luna', tier: 'flex', inputTokens: 272_001 }), (e) => e.code === 'LONG_CONTEXT_UNPRICED');
 });
 
 test('budget: worst case is reserved first; per-run, daily, request, concurrency and retry caps hold', () => {
   const g = liveGuard();
-  const big = { runId: 'r1', model: 'gpt-6-luna', endpoint: 'responses', tier: 'standard', inputTokens: 1_000_000, maxOutputTokens: 400_000 };
-  // worst = 1M × 0.125 + 0.4M × 0.50 = $0.325 > $0.25 per-run cap
+  const big = { runId: 'r1', model: 'gpt-6-luna', endpoint: 'responses', tier: 'standard', inputTokens: 200_000, maxOutputTokens: 600_000 };
+  // worst = 0.2M × 0.125 + 0.6M × 0.50 = $0.325 > $0.25 per-run cap (short context, ≤ 272K input)
   assert.throws(() => g.reserve(big), (e) => e.code === 'RUN_CAP');
   const r = g.reserve({ ...big, inputTokens: 1000, maxOutputTokens: 1000 });
   assert.throws(() => g.reserve({ ...big, inputTokens: 10, maxOutputTokens: 10 }), (e) => e.code === 'CONCURRENCY_CAP');
@@ -150,13 +162,23 @@ test('prompt: real Adam prefix, ≥1,024 tokens unpadded, no scenario data; key 
   assert.match(key, /^dev:gpt-6-luna:[0-9a-f]{16}:fixture$/);
 });
 
-test('request builders: Flex tier, explicit cache, GPT-5.4 needs a resolved ID; nothing is sent', () => {
+test('request builders match the 2026-11-30 docs: Luna explicit breakpoint in a developer input_text; GPT-5.4 legacy only', () => {
   const r = buildLunaResponsesRequest({ prefix: 'p', suffix: 's', tier: 'flex', cacheKey: 'k' });
+  assert.equal(r.schemaVerified, true);
   assert.equal(r.body.service_tier, 'flex');
-  assert.equal(r.body.prompt_cache_options.mode, 'explicit');
-  assert.equal(r.schemaVerified, false);
+  assert.deepEqual(r.body.prompt_cache_options, { mode: 'explicit', ttl: '30m' });
+  assert.deepEqual(r.body.input[0], { role: 'developer', content: [{ type: 'input_text', text: 'p', prompt_cache_breakpoint: { mode: 'explicit' } }] });
+  assert.deepEqual(r.body.input[1], { role: 'user', content: [{ type: 'input_text', text: 's' }] });
+  assert.ok(!('instructions' in r.body), 'top-level instructions cannot hold a breakpoint');
+  assert.deepEqual(r.body.tool_choice, { type: 'function', name: 'report_findings' });
+  assert.equal(buildLunaResponsesRequest({ prefix: 'p', suffix: 's', tier: 'standard', cacheKey: 'k' }).body.service_tier, 'default');
   assert.throws(() => buildGpt54Request({ model: null, prefix: 'p', suffix: 's', cacheKey: 'k' }), /unresolved/);
-  assert.ok(!('prompt_cache_options' in buildGpt54Request({ model: 'gpt-5.4', prefix: 'p', suffix: 's', cacheKey: 'k' }).body));
+  const b = buildGpt54Request({ model: 'gpt-5.4', prefix: 'p', suffix: 's', cacheKey: 'k' }).body;
+  assert.ok(!('prompt_cache_options' in b));
+  assert.ok(!('prompt_cache_breakpoint' in b.input[0].content[0]));
+  assert.equal(b.prompt_cache_key, 'k');
+  assert.equal(b.prompt_cache_retention, 'in_memory');
+  assert.equal(b.service_tier, 'flex');
 });
 
 test('harness: offline run — baseline passes gates, flawed replay caught, zero network', async () => {

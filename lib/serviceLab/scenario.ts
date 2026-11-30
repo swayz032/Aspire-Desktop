@@ -9,7 +9,7 @@ export type ScenarioMode = 'fixture' | 'hypothetical';
 /** complete = every required input present; conditional = computed under stated assumptions or as a
  *  bound; blocked = a required input is missing or the change is infeasible — no number is invented. */
 export type ScenarioStatus = 'complete' | 'conditional' | 'blocked';
-export type OutcomeUnit = 'usd_cents' | 'hours' | 'days' | 'basis_points' | 'workers';
+export type OutcomeUnit = 'usd_cents' | 'hours' | 'days' | 'basis_points' | 'workers' | 'count';
 export type OutcomeBasis = 'computed' | 'upper_bound' | 'lower_bound' | 'missing';
 
 export type Outcome = {

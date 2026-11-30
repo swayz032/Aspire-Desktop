@@ -9,7 +9,10 @@ import type { BusinessProject, BusinessWorld } from './businessWorld';
 import type { Insight } from './projectInsight';
 import { ShinyButton } from '@/components/ui/ShinyButton.web';
 import { compareSupplierOptions } from './supplierOptions';
-import { crewTransferInputsFromWorld, evaluateBudget, previewCrewTransfer, type ScenarioResult } from '@/lib/serviceLab';
+import {
+  crewTransferInputsFromWorld, evaluateBudget, previewCrewTransfer, previewScheduleChange, scheduleInputsFromWorld,
+  type ScenarioResult, type ScheduleChange, type SchedulePreview,
+} from '@/lib/serviceLab';
 
 export type ProjectContext = 'overview' | 'crew' | 'schedule' | 'materials' | 'money' | 'files';
 export const PROJECT_CONTEXTS: { value: ProjectContext; label: string }[] = [
@@ -151,7 +154,58 @@ function SchedulePanel({ project, world }: PanelProps) {
         })}
       </ol>
       <p className="mpc-note">Next milestone: {project.nextMilestone} · {day(project.nextMilestoneDate, tz)}</p>
+      <ScheduleWhatIf project={project} world={world} />
     </>
+  );
+}
+
+const spare = (n: number | null) => (n === null ? '' : n > 0 ? `${n} working day${n === 1 ? '' : 's'} to spare` : n === 0 ? 'no days to spare' : `${-n} working day${n === -1 ? '' : 's'} late`);
+
+/**
+ * Read-only schedule what-if (Service Lab engine, MC-46): what can't start as planned, and what a
+ * one-day slip would push — across connected work and crews, on the working calendar. Nothing moves.
+ */
+function ScheduleWhatIf({ project, world }: PanelProps) {
+  const plan = world.workforcePlanning;
+  const tasks = world.schedule.filter((s) => s.projectId === project.id).sort((a, b) => a.start.localeCompare(b.start));
+  if (!plan || tasks.length === 0) return null;
+  const tz = world.timezone;
+  const run = (change: ScheduleChange) => previewScheduleChange(scheduleInputsFromWorld(world, change));
+  const nameOf = (projectId: string) => world.projects.find((p) => p.id === projectId)?.name ?? projectId;
+  const milestone = (p: SchedulePreview) => p.milestones.filter((m) => m.projectId === project.id).map((m) => (
+    <p key={m.projectId} className="mpc-p">{m.name} ({day(m.date, tz)}): {m.atRisk ? <b>{spare(m.slackAfter)}</b> : spare(m.slackAfter)}</p>
+  ));
+  const knockOn = (p: SchedulePreview, skip: string) => [
+    ...p.moves.filter((m) => m.taskId !== skip).map((m) => (
+      <p key={m.taskId} className="mpc-p">Then {m.task.toLowerCase()} ({nameOf(m.projectId)}) moves to <b>{day(m.start, tz)}</b></p>
+    )),
+    ...p.conflicts.filter((c) => !c.existing).map((c) => <p key={`${c.kind}-${c.taskIds.join()}`} className="mpc-p">{c.message}</p>),
+  ];
+  const stuck = tasks.map((t) => ({ t, p: run({ kind: 'wait_for_dependencies', taskId: t.id }) }))
+    .filter(({ p }) => p.moves.length > 0 && p.resolved.some((c) => c.kind === 'starts_before_dependency'));
+  const first = tasks[0];
+  const slip = stuck.length === 0 ? run({ kind: 'shift', taskId: first.id, workingDays: 1 }) : null;
+  const slipKnockOn = slip ? knockOn(slip, first.id) : [];
+  return (
+    <div className="mpc-scenario">
+      {stuck.map(({ t, p }) => (
+        <React.Fragment key={t.id}>
+          <p className="mpc-k">Can't start as planned · preview</p>
+          <p className="mpc-p">{p.resolved.find((c) => c.kind === 'starts_before_dependency')?.message}</p>
+          <p className="mpc-p">Earliest it can start: <b>{day(p.moves[0].start, tz)}</b></p>
+          {knockOn(p, t.id)}
+          {milestone(p)}
+        </React.Fragment>
+      ))}
+      {slip && (
+        <>
+          <p className="mpc-k">If {first.task.toLowerCase()} slips a working day · preview</p>
+          {slipKnockOn.length > 0 ? slipKnockOn : <p className="mpc-p">Nothing else has to move.</p>}
+          {milestone(slip)}
+        </>
+      )}
+      <p className="mpc-note">Preview only — nothing is rescheduled. Uses your {plan.workingDays.length > 0 ? `${plan.workingDays[0]}–${plan.workingDays[plan.workingDays.length - 1]}` : 'working'} week{plan.holidays && plan.holidays.length > 0 ? '' : '; no holidays on file'}. Only work already on the schedule is checked.</p>
+    </div>
   );
 }
 

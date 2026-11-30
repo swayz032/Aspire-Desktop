@@ -54,9 +54,13 @@ export function buildStablePrefix({ adamPromptPath = DEFAULT_ADAM_PROMPT } = {})
   };
 }
 
-/** Scenario-specific suffix: case question + frozen evidence + revision. Never part of the cached prefix. */
-export function buildSuffix(testCase, fixtureRevision) {
-  return JSON.stringify({ caseId: testCase.id, fixtureRevision, question: testCase.question, requirement: testCase.requirement ?? null, evidence: testCase.evidence });
+/** Scenario-specific suffix: case question, the time it is asked, the answer fields to return, frozen
+ *  evidence and revision. Never part of the cached prefix. */
+export function buildSuffix(testCase, fixtureRevision, asOf = null) {
+  return JSON.stringify({
+    caseId: testCase.id, fixtureRevision, asOf, question: testCase.question, requirement: testCase.requirement ?? null,
+    answerFields: testCase.answerFields ?? null, evidence: testCase.evidence,
+  });
 }
 
 /** Offline token estimate (≈4 chars/token) — used by the fake provider and for worst-case reservations;

@@ -76,6 +76,9 @@ function anchorBox(bubble: HTMLElement | null, fallback: Box): Box {
   return { left: card.left - cx, top: card.top - cy, right: card.right - cx, bottom: card.bottom - cy };
 }
 
+/** A lens change while a job is open shows THAT job's view of the lens (one entity across views, V1.2 MC-44). */
+const LENS_CONTEXT: Record<Lens, ProjectContext> = { jobs: 'overview', schedule: 'schedule', workforce: 'crew' };
+
 /** CanvasScript reveal layers → project detail contexts (routes/weather have no data yet). */
 const LAYER_CONTEXT: Partial<Record<string, ProjectContext>> = {
   progress: 'overview', people: 'crew', equipment: 'crew', schedule: 'schedule',
@@ -620,7 +623,14 @@ export function JobsMap({ world, photos, voice }: Props) {
       : root.current?.querySelector(`.mcl-wrap[data-lens="${l}"]`) ?? null;
 
   const switchLens = useCallback(async (next: Lens): Promise<CanvasAck> => {
-    if (openRef.current || selectedRef.current) await restore();
+    if (openRef.current) {
+      const view = LENS_CONTEXT[next];
+      contextRef.current = view;
+      setContext(view);
+      revision.current += 1;
+      return ack('applied');
+    }
+    if (selectedRef.current) await restore();
     const from = lensRef.current;
     if (from === next) return ack('applied');
     const base = root.current?.getBoundingClientRect();

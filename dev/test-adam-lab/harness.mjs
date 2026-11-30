@@ -1,6 +1,6 @@
 // Test Adam offline benchmark harness (Addendum V1.1 Gates 2–3). DEV ONLY.
 //   node harness.mjs                 → offline run (network denied), writes reports/offline-report.json
-//   node harness.mjs --mode live …   → REFUSED: live pilot requires founder approval (Gate 4)
+//   node harness.mjs --mode live …   → delegates to live.mjs (founder-approved pilot, pilot.approval.json)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -8,7 +8,8 @@ import { createBudgetGuard, memoryStore } from './budget.mjs';
 import { chargePico } from './cost.mjs';
 import { installNetworkGuard } from './net.mjs';
 import { createFakeProvider } from './providers/fake.mjs';
-import { buildDecisionsRequest, buildLunaResponsesRequest, cacheKeyFor, LiveDisabledError } from './providers/openai.mjs';
+import { buildDecisionsRequest, buildLunaResponsesRequest, cacheKeyFor } from './providers/openai.mjs';
+import { DECISION_QUESTIONS } from './live.mjs';
 import { buildStablePrefix, buildSuffix, RUBRIC, TOOL_SCHEMAS } from './prompt.mjs';
 import { RATE_TABLE_VERSION, rateFor } from './rates.mjs';
 import { withFlexRetry } from './retry.mjs';
@@ -29,7 +30,7 @@ async function simulatePilot(corpus, prefix, { flexFailures = 1 } = {}) {
   const cacheKey = cacheKeyFor({ model: 'gpt-6-luna', promptHash: prefix.hash });
   const rows = [];
   for (const c of corpus.cases) {
-    const suffix = buildSuffix(c, corpus.fixtureRevision);
+    const suffix = buildSuffix(c, corpus.fixtureRevision, corpus.clock);
     const inputTokens = Math.ceil((prefix.text.length + suffix.length) / 4);
     const { result, attempts } = await withFlexRetry(async (attempt) => {
       const r = guard.reserve({ runId: 'sim-1', scenarioId: c.id, model: 'gpt-6-luna', endpoint: 'responses', tier: 'flex', inputTokens, maxOutputTokens: 600, attempt });
@@ -89,7 +90,7 @@ export async function runOffline({ write = true } = {}) {
       agrees: adam.available ? (adam.results[c.id]?.conflict_count > 0) === gold.cases[c.id].fields.priceConflict : null,
     }));
 
-    const sampleDecisions = buildDecisionsRequest({ input: `${RUBRIC}\n\nEvidence: ${JSON.stringify(corpus.cases[4].evidence)}`, questions: [{ id: 'q1', type: 'predicate', text: 'Do the sources disagree on price?' }] });
+    const sampleDecisions = buildDecisionsRequest({ prefix: '[stable prefix omitted]', evidence: JSON.stringify({ caseId: corpus.cases[4].id, evidence: corpus.cases[4].evidence }), questions: DECISION_QUESTIONS, cacheKey: cacheKeyFor({ model: 'gpt-6-luna', promptHash: prefix.hash }) });
     const sampleLuna = buildLunaResponsesRequest({ prefix: '[stable prefix omitted]', suffix: '[case suffix omitted]', tier: 'flex', cacheKey: cacheKeyFor({ model: 'gpt-6-luna', promptHash: prefix.hash }) });
 
     const report = {
@@ -105,7 +106,7 @@ export async function runOffline({ write = true } = {}) {
       baseline: { summary: baselineScore.summary, gates: releaseGates(baselineScore.summary), cases: baselineScore.cases },
       flawedReplay: { summary: flawedScore.summary, gates: releaseGates(flawedScore.summary), criticalByCase: Object.fromEntries(flawedScore.cases.map((c) => [c.caseId, c.critical])) },
       simulatedPilot: pilot,
-      models: { 'gpt-6-luna': 'NOT RUN (live disabled)', 'gpt-5.4': 'NOT RUN — exact ID, entitlement and rate unverified', 'gpt-6.1-sol': 'NOT RUN — optional comparator, unpriced' },
+      models: { 'gpt-6-luna': 'NOT RUN in offline mode — live results come from live.mjs reports', 'gpt-5.4': 'NOT RUN in offline mode — live results come from live.mjs reports', 'gpt-6.1-sol': 'NOT RUN — optional comparator, not in the approved pilot' },
       requestShapes: { luna: sampleLuna, decisions: sampleDecisions },
     };
     if (write) {
@@ -120,9 +121,13 @@ export async function runOffline({ write = true } = {}) {
 
 if (process.argv[1] && import.meta.filename === process.argv[1]) {
   const mode = process.argv.includes('--mode') ? process.argv[process.argv.indexOf('--mode') + 1] : 'offline';
+  if (mode === 'live') {
+    const { main } = await import('./live.mjs');
+    process.exit(await main(process.argv));
+  }
   if (mode !== 'offline') {
-    console.error(new LiveDisabledError().message);
-    process.exit(3);
+    console.error(`unknown mode ${mode}`);
+    process.exit(2);
   }
   const r = await runOffline();
   const b = r.baseline.summary;

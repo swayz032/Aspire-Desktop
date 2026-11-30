@@ -7,5 +7,6 @@ export * from './scenario';
 export * from './budget';
 export * from './delay';
 export * from './crewTransfer';
+export * from './scheduleImpact';
 export * from './contracts';
 export * from './fromWorld';

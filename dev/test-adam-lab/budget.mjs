@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, openSync, closeSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { chargePico, worstCasePico } from './cost.mjs';
-import { RATE_TABLE_VERSION, rateFor, usdToPico } from './rates.mjs';
+import { RATE_TABLE_VERSION, SHORT_CONTEXT_MAX_INPUT_TOKENS, rateFor, usdToPico } from './rates.mjs';
 
 export class BudgetError extends Error {
   constructor(code, message) { super(`${code}: ${message}`); this.code = code; }
@@ -58,6 +58,7 @@ export function createBudgetGuard({ caps = DEFAULT_CAPS, live = { enabled: false
     if (standardFallback) throw new BudgetError('FALLBACK_DISABLED', 'automatic Standard fallback is OFF');
     if (!(live.approvedTiers[model] ?? []).includes(tier)) throw new BudgetError('TIER_NOT_APPROVED', `${model} ${tier} is not approved`);
     if (attempt > caps.maxRetries) throw new BudgetError('RETRY_CAP', `more than ${caps.maxRetries} retries`);
+    if (inputTokens > SHORT_CONTEXT_MAX_INPUT_TOKENS) throw new BudgetError('LONG_CONTEXT_UNPRICED', `more than ${SHORT_CONTEXT_MAX_INPUT_TOKENS} input tokens uses long-context rates, which this table does not hold`);
     const rate = rateFor(model, endpoint, tier);
     if (!rate) throw new BudgetError('UNKNOWN_RATE', `no verified rate for ${model}/${endpoint}/${tier}`);
     const worst = worstCasePico({ inputTokens, maxOutputTokens }, rate, ttl);

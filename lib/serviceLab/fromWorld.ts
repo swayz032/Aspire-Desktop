@@ -5,6 +5,7 @@
 import type { BudgetRecord } from './budget';
 import type { DelayInputs } from './delay';
 import type { CrewTransferInputs } from './crewTransfer';
+import { isWeekday, type ScheduleChange, type ScheduleInputs } from './scheduleImpact';
 
 type Crew = { id: string; name: string; headcount: number; skills: string[]; loadedHourlyRatePerWorkerCents?: number };
 type Shift = { id: string; projectId: string; crewId: string | null; task: string; start: string; end: string; dependsOn: string[] };
@@ -14,7 +15,7 @@ export type WorldLike = {
   revision: number;
   asOf?: string;
   clock?: string;
-  projects: Array<{ id: string; name: string; crewId?: string | null }>;
+  projects: Array<{ id: string; name: string; crewId?: string | null; nextMilestone?: string; nextMilestoneDate?: string }>;
   budgets: Array<BudgetRecord & { id?: string; projectId: string }>;
   crews: Crew[];
   schedule: Shift[];
@@ -23,6 +24,8 @@ export type WorldLike = {
   suppliers: Array<{ id: string; name: string }>;
   workforcePlanning?: {
     hoursPerDay: number;
+    workingDays?: string[];
+    holidays?: string[];
     addedWorkerProductivity: { sameTrade: number };
     projects: Record<string, { remainingLaborHours: number; requiredSkills: string[]; leadAvailable: boolean }>;
   } | null;
@@ -93,5 +96,24 @@ export function crewTransferInputsFromWorld(
     productivityFactor: q.productivityFactor ?? plan?.addedWorkerProductivity.sameTrade ?? null,
     supervisionAvailable: q.supervisionAvailable ?? pt?.leadAvailable ?? null,
     hoursPerDay: plan?.hoursPerDay,
+  };
+}
+
+/** Schedule what-if inputs from the read model. The working calendar comes from the planning record;
+ *  without one the engine reports it missing rather than assuming a work week. */
+export function scheduleInputsFromWorld(world: WorldLike, change: ScheduleChange): ScheduleInputs {
+  const plan = world.workforcePlanning ?? null;
+  const days = plan?.workingDays ?? null;
+  const calendar = days && days.every(isWeekday) ? { workingDays: days.filter(isWeekday), holidays: plan?.holidays ?? [] } : null;
+  return {
+    tenantScope: tenantOf(world), revision: world.revision, asOf: asOfOf(world),
+    tasks: world.schedule.map((s) => ({ id: s.id, projectId: s.projectId, crewId: s.crewId, task: s.task, start: s.start, end: s.end, dependsOn: s.dependsOn })),
+    orders: world.orders.map((o) => ({ id: o.id, projectId: o.projectId, material: o.material, reportedDelivery: o.reportedDelivery, status: o.status })),
+    crews: world.crews.map((c) => ({ id: c.id, name: c.name, skills: c.skills })),
+    calendar,
+    projectSkills: plan ? Object.fromEntries(Object.entries(plan.projects).map(([id, p]) => [id, p.requiredSkills])) : null,
+    milestones: world.projects.filter((p) => p.nextMilestone && p.nextMilestoneDate).map((p) => ({ projectId: p.id, name: p.nextMilestone as string, date: p.nextMilestoneDate as string })),
+    projectNames: Object.fromEntries(world.projects.map((p) => [p.id, p.name])),
+    change,
   };
 }

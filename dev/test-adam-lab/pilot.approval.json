@@ -1,0 +1,81 @@
+{
+  "status": "approved",
+  "approvedBy": "founder",
+  "date": "2026-11-30",
+  "record": "Approved in chat on 2026-11-30 (\"i approve everything\") in reply to: approve the $1 / $0.25-per-run / $0.25-per-day caps and live testing; confirm the GPT-5.4 baseline ID.",
+  "scope": "Isolated Test Adam benchmark over the frozen 12-case fixture corpus only. No production Adam change, no Test Tim change, no external search, no provider mutation.",
+  "credential": "Founder-supplied OpenAI project key (2026-11-30), stored DPAPI-encrypted for the current Windows user at %LOCALAPPDATA%\\Aspire\\TestAdam\\openai.dpapi. The key in the orchestrator env file was rejected by OpenAI (401 invalid_api_key) and is not used. The lab ledger (ledger/pilot-ledger.json) is the per-request record of pilot spend.",
+  "caps": {
+    "aggregateUsd": 1,
+    "perRunUsd": 0.25,
+    "perDayUsd": 0.25,
+    "maxRequests": 45,
+    "maxUniqueSearches": 12,
+    "maxConcurrent": 1,
+    "maxRetries": 2
+  },
+  "paidSearch": false,
+  "standardFallback": false,
+  "models": {
+    "baseline": "gpt-5.4",
+    "baselineIdBasis": "Official model ID on the OpenAI pricing page (checked 2026-11-30); Adam's router has no GPT-5.4 config to resolve from.",
+    "challenger": "gpt-6-luna"
+  },
+  "approvedTiers": {
+    "gpt-6-luna": [
+      "flex",
+      "standard"
+    ],
+    "gpt-5.4": [
+      "flex"
+    ]
+  },
+  "plan": [
+    {
+      "step": "luna-flex",
+      "model": "gpt-6-luna",
+      "endpoint": "responses",
+      "tier": "flex",
+      "cases": "all",
+      "purpose": "offline-quality benchmark with explicit 30m prefix cache"
+    },
+    {
+      "step": "gpt54-flex",
+      "model": "gpt-5.4",
+      "endpoint": "responses",
+      "tier": "flex",
+      "cases": "all",
+      "purpose": "matched baseline on the same evidence (legacy caching)"
+    },
+    {
+      "step": "decisions",
+      "model": "gpt-6-luna",
+      "endpoint": "decisions",
+      "tier": "standard",
+      "cases": [
+        "A05",
+        "A12"
+      ],
+      "purpose": "triage only: conflict, injection, missing input, routing"
+    },
+    {
+      "step": "luna-standard",
+      "model": "gpt-6-luna",
+      "endpoint": "responses",
+      "tier": "standard",
+      "cases": [
+        "A02",
+        "A05"
+      ],
+      "purpose": "capped interactive latency sample"
+    }
+  ],
+  "extensions": [
+    {
+      "date": "2026-11-30",
+      "record": "Founder: \"fix all this\" in reply to: re-run GPT-5.4 on the 12 cases after the flag fix — needs about 15 more requests approved.",
+      "maxRequestsFrom": 30,
+      "maxRequestsTo": 45
+    }
+  ]
+}

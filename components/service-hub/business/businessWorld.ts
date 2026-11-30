@@ -49,7 +49,7 @@ export type BusinessWorld = {
 };
 
 export type WorkforcePlanning = {
-  basis: string; asOf: string; hoursPerDay: number; workingDays: string[];
+  basis: string; asOf: string; hoursPerDay: number; workingDays: string[]; holidays?: string[];
   addedWorkerProductivity: { sameTrade: number; note: string };
   projects: Record<string, { remainingLaborHours: number; requiredSkills: string[]; leadAvailable: boolean }>;
 };
