@@ -18,7 +18,9 @@ export type CanvasCommand =
   | { action: 'set_lens'; lens: CanvasLens }
   | { action: 'compare'; targetIds: string[] }
   | { action: 'present_evidence'; evidenceIds: string[] }
-  | { action: 'restore_view' | 'cancel' };
+  | { action: 'restore_view' | 'cancel' }
+  /** Tim's next beat on the open guided scene (founder 2026-12-02: Tim controls all motion). */
+  | { action: 'next_beat' };
 
 export type CanvasAckStatus = 'accepted' | 'applied' | 'cancelled' | 'stale' | 'rejected' | 'failed';
 export type CanvasAck = { status: CanvasAckStatus; revision?: number; selectedIds?: string[]; code?: string };
@@ -27,7 +29,17 @@ export type CanvasFailure = { status: 'error'; code: 'CANVAS_UNAVAILABLE' | 'INV
 export interface CanvasBridge {
   context(): Promise<unknown>;
   dispatch(command: CanvasCommand): Promise<CanvasAck>;
+  /** Internal (NOT a Tim command): compose a scene from a completed engine tool result, e.g. a crew move. */
+  compose?(scene: SceneSignal): Promise<CanvasAck>;
+  /** Internal (NOT a Tim command): show the agenda item Tim opens his briefing with (proactive Tim). */
+  lead?(scene: LeadScene): Promise<CanvasAck>;
 }
+
+/** What the canvas shows for Tim's opening agenda item: a composed scene, or simply the job ('open'). */
+export type LeadScene = { intent: 'cost_composition' | 'compare_outcomes' | 'time_dependency' | 'evidence' | 'open'; projectId: string };
+
+/** Internal scene signals the voice layer may raise after an engine tool succeeds (allowlisted, validated). */
+export type SceneSignal = { kind: 'workforce_move'; toProjectId: string; fromProjectId: string; workers: number };
 
 const LAYERS: readonly CanvasLayer[] = ['progress', 'people', 'materials', 'equipment', 'budget', 'schedule', 'suppliers', 'routes', 'weather', 'evidence'];
 const LENSES: readonly CanvasLens[] = ['jobs', 'schedule', 'workforce'];
@@ -76,7 +88,7 @@ export function toCanvasCommand(params: Record<string, unknown>): CanvasCommand 
     if (clean.length < (action === 'compare' ? 2 : 1) || clean.length > 20) return null;
     return action === 'compare' ? { action, targetIds: clean } : { action, evidenceIds: clean };
   }
-  if (action === 'restore_view' || action === 'cancel') return { action };
+  if (action === 'restore_view' || action === 'cancel' || action === 'next_beat') return { action };
   return null;
 }
 
@@ -95,6 +107,54 @@ export async function dispatchCanvasCommand(params: Record<string, unknown>): Pr
 }
 
 /**
+ * Ask the canvas to compose a scene for a completed engine tool result. Validated here (allowlisted kind, demo IDs,
+ * whole worker count); the canvas still runs the Director + quality gate. Tim cannot call this directly.
+ */
+export async function composeCanvasScene(signal: unknown): Promise<CanvasAck | CanvasFailure> {
+  const bridge = active;
+  if (!bridge?.compose) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
+  const s = signal as Partial<SceneSignal> | null;
+  const id = (v: unknown) => (typeof v === 'string' && /^P-\d{2}$/.test(v) ? v : null);
+  if (!s || s.kind !== 'workforce_move' || !id(s.toProjectId) || !id(s.fromProjectId) || !Number.isInteger(s.workers) || (s.workers as number) < 1 || (s.workers as number) > 10) {
+    return { status: 'error', code: 'INVALID_COMMAND' };
+  }
+  try { return await bridge.compose(s as SceneSignal); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
+}
+
+const LEAD_INTENTS: readonly LeadScene['intent'][] = ['cost_composition', 'compare_outcomes', 'time_dependency', 'evidence', 'open'];
+
+/** Show the agenda item Tim opens with (validated; the canvas still runs the Director + quality gate). */
+export async function leadCanvasScene(scene: unknown): Promise<CanvasAck | CanvasFailure> {
+  const bridge = active;
+  if (!bridge?.lead) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
+  const s = scene as Partial<LeadScene> | null;
+  if (!s || !LEAD_INTENTS.includes(s.intent as LeadScene['intent']) || typeof s.projectId !== 'string' || !/^P-\d{2}$/.test(s.projectId)) {
+    return { status: 'error', code: 'INVALID_COMMAND' };
+  }
+  try { return await bridge.lead(s as LeadScene); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
+}
+
+/**
+ * Owner actions on the canvas (manual clicks), as one short plain sentence, so Tim can follow the owner instead of
+ * fighting for the screen. Debounced: a burst of clicks becomes one note (the latest).
+ */
+type OwnerListener = (note: string) => void;
+const ownerListeners = new Set<OwnerListener>();
+let ownerTimer: ReturnType<typeof setTimeout> | undefined;
+export const OWNER_NOTE_DEBOUNCE_MS = 800;
+
+export function onOwnerAction(listener: OwnerListener): () => void {
+  ownerListeners.add(listener);
+  return () => { ownerListeners.delete(listener); };
+}
+
+export function emitOwnerAction(note: string): void {
+  if (ownerListeners.size === 0) return;
+  clearTimeout(ownerTimer);
+  ownerTimer = setTimeout(() => { for (const l of ownerListeners) l(note); }, OWNER_NOTE_DEBOUNCE_MS);
+}
+
+/**
  * Dev-only test hook (Test Tim builds only: EXPO_PUBLIC_TEST_TIM=true, never in production builds).
  * Exposes EXACTLY the functions Test Tim's get_canvas_context / canvas_control client tools call, so
  * scripted guidance and browser checks exercise the real voice path without a paid session.
@@ -103,5 +163,8 @@ if (typeof window !== 'undefined' && process.env.EXPO_PUBLIC_TEST_TIM === 'true'
   (window as unknown as { __magicCanvasDev?: unknown }).__magicCanvasDev = {
     context: readCanvasContext,
     control: dispatchCanvasCommand,
+    compose: composeCanvasScene,
+    lead: leadCanvasScene,
+    onOwnerAction,
   };
 }

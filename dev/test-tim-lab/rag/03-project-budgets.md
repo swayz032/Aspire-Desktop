@@ -1,4 +1,4 @@
-# Synthetic Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
+# Demo Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
 Fictional local demo; no actual customer/supplier facts. Current fixture lookup takes precedence.
 
 [
@@ -25,7 +25,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
     "reserveIncludedInEac": false,
     "contingencyReserveCents": 200000,
     "contingencyReserveUsd": "$2,000",
-    "definition": "direct project cost, excludes company overhead and taxes",
+    "definition": "job costs only, not office costs or taxes",
     "asOf": "2026-12-01T08:00:00-05:00"
   },
   {
@@ -51,7 +51,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
     "reserveIncludedInEac": false,
     "contingencyReserveCents": 200000,
     "contingencyReserveUsd": "$2,000",
-    "definition": "direct project cost, excludes company overhead and taxes",
+    "definition": "job costs only, not office costs or taxes",
     "asOf": "2026-12-01T08:00:00-05:00"
   },
   {
@@ -77,7 +77,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
     "reserveIncludedInEac": false,
     "contingencyReserveCents": 200000,
     "contingencyReserveUsd": "$2,000",
-    "definition": "direct project cost, excludes company overhead and taxes",
+    "definition": "job costs only, not office costs or taxes",
     "asOf": "2026-12-01T08:00:00-05:00"
   },
   {
@@ -103,7 +103,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
     "reserveIncludedInEac": false,
     "contingencyReserveCents": 200000,
     "contingencyReserveUsd": "$2,000",
-    "definition": "direct project cost, excludes company overhead and taxes",
+    "definition": "job costs only, not office costs or taxes",
     "asOf": "2026-12-01T08:00:00-05:00"
   },
   {
@@ -129,7 +129,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
     "reserveIncludedInEac": false,
     "contingencyReserveCents": 200000,
     "contingencyReserveUsd": "$2,000",
-    "definition": "direct project cost, excludes company overhead and taxes",
+    "definition": "job costs only, not office costs or taxes",
     "asOf": "2026-12-01T08:00:00-05:00"
   },
   {
@@ -155,7 +155,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
     "reserveIncludedInEac": false,
     "contingencyReserveCents": 0,
     "contingencyReserveUsd": "$0",
-    "definition": "direct project cost, excludes company overhead and taxes",
+    "definition": "job costs only, not office costs or taxes",
     "asOf": "2026-12-01T08:00:00-05:00"
   }
 ]

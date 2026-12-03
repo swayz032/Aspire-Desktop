@@ -1,4 +1,4 @@
-# Synthetic Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
+# Demo Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
 Fictional local demo; no actual customer/supplier facts. Current fixture lookup takes precedence.
 
 {
@@ -40,8 +40,8 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
     "netPotentialAvoidedCostUsd": "$1,570",
     "assumptions": [
       "Original order can be cancelled with no fee",
-      "Replacement is specification compliant and available before installation",
-      "All five workers would otherwise be idle for eight hours",
+      "The other supplier has the right material and can deliver before installation",
+      "Otherwise all five workers get paid to wait for eight hours",
       "No additional freight or rental changes",
       "No other schedule constraints change"
     ],
@@ -57,6 +57,6 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
     "delayProfitUsd": "$28,200",
     "replacementProfitCents": 2977000,
     "replacementProfitUsd": "$29,770",
-    "recommendation": "Verify stock, specification, delivery, cancellation terms and owner authorization before proposing supplier change."
+    "recommendation": "Confirm stock, the right material, the delivery date, cancellation terms and the owner's OK before suggesting a supplier switch."
   }
 }

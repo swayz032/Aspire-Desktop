@@ -50,7 +50,7 @@ export function previewCrewTransfer(input: CrewTransferInputs): ScenarioResult {
   const required = to.requiredSkills ?? to.crew.skills;
   if (!to.requiredSkills) assumptions.push(`Skills needed on ${to.projectName} taken from ${to.crew.name}'s listed skills (${to.crew.skills.join(', ')}).`);
   const skillMatch = required.some((s) => from.crew.skills.includes(s));
-  if (!skillMatch) blockers.push(`${from.crew.name} lists ${from.crew.skills.join(', ')}, not ${required.join(', ')} — they are not qualified for ${to.shift?.task ?? 'that work'}.`);
+  if (!skillMatch) blockers.push(`${from.crew.name} works on ${from.crew.skills.join(' and ')}, not ${required.join(' and ')} — so they can't do ${(to.shift?.task ?? 'that work').toLowerCase()}.`);
 
   if (input.supervisionAvailable === false) blockers.push(`No qualified lead is available to supervise added workers on ${to.projectName}.`);
   if (input.supervisionAvailable == null) missing.push({ field: 'supervisionAvailable', why: 'Added workers need a qualified lead on site.', ask: `Is there a lead on ${to.projectName} who can supervise ${workers} more people?` });

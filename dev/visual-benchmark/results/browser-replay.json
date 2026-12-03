@@ -1,0 +1,28 @@
+{
+  "stage": "1b — reference scripts replayed through the real canvas (local build, dev hook), no model, no API cost",
+  "date": "2026-11-30",
+  "viewport": "1920x991 window; composed scenes audited at the native stage and at a simulated 1050x520 laptop stage",
+  "questions": 78,
+  "replayed": 71,
+  "skipped": { "count": 7, "ids": ["VB-068", "VB-069", "VB-070", "VB-071", "VB-072", "VB-073", "VB-074"], "why": "fixture variants (negative profit, absent price, stale evidence) are jest-only — the live canvas reads the shipped world" },
+  "screenMatches": 67,
+  "misses": [
+    { "id": "VB-023", "kind": "harness", "detail": "date what-if: screen = schedule_view P-01 (correct); engine part is not visible in the browser and is scored in stage 1a. Matcher fixed after this run." },
+    { "id": "VB-025", "kind": "harness", "detail": "same as VB-023 (P-05)" },
+    { "id": "VB-028", "kind": "harness", "detail": "same as VB-023 (P-05, reassign)" },
+    { "id": "VB-067", "kind": "unexplained", "detail": "cancel landed on P-03 Crew tab instead of Overview; NOT reproducible in 3 exact reruns of VB-065→VB-067 (all returned to Overview). Logged as a possible timing race in the long run; watch item." }
+  ],
+  "composedScenesAudited": 44,
+  "layoutDefects": { "native": 0, "laptop1050x520": 0 },
+  "acks": "every command applied or accepted (accepted = camera flight still settling); no rejections",
+  "realViewport": {
+    "window": "1366-wide popup, inner 1366x711, stage 909x640",
+    "scenes": {
+      "cost_composition": { "spill": 0, "clearance": 113, "remoteOverlap": false },
+      "compare_outcomes": { "spill": 0, "clearance": 99, "remoteOverlap": false },
+      "time_dependency": { "spill": 0, "clearance": 107, "remoteOverlap": false },
+      "evidence": { "spill": 0, "clearance": 133, "remoteOverlap": false },
+      "workforce_move": { "spill": 0, "clearance": 27, "remoteOverlap": false }
+    }
+  }
+}

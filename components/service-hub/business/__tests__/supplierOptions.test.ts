@@ -31,9 +31,10 @@ describe('compareSupplierOptions (P-03)', () => {
     expect(q1).toMatchObject({ beforeNeed: true, priceDeltaCents: 23_000, idleCostCents: 0, profitCents: 2_977_000, profitIsUpperBound: false, confirmed: false });
   });
 
-  it('Pine Belt is cheaper but arrives even later than the current order: idle applies and the profit is an upper bound', () => {
+  it('Pine Belt is cheaper but arrives even later than the current order: the crew waits two working days, and the profit is an upper bound', () => {
+    // Need Thu, Dec 3; Pine Belt delivers Sat, Dec 5 → the crew waits Thu AND Fri (founder fix, 2026-12-01).
     const q2 = r.options.find((o) => o.id === 'Q-02')!;
-    expect(q2).toMatchObject({ beforeNeed: false, priceDeltaCents: -36_000, idleCostCents: 180_000, profitCents: 2_856_000, profitIsUpperBound: true });
+    expect(q2).toMatchObject({ beforeNeed: false, priceDeltaCents: -36_000, idleDays: 2, idleCostCents: 360_000, profitCents: 2_676_000, profitIsUpperBound: true });
   });
 
   it('recommends the option with the best profit, and carries the fixture assumptions', () => {

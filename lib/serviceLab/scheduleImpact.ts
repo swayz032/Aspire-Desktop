@@ -358,3 +358,25 @@ function finish(input: ScheduleInputs, question: string, p: Parts): SchedulePrev
   };
   return freezeDeep({ result, moves: p.moves, conflicts: p.conflicts, resolved: p.resolved, milestones: p.milestones });
 }
+
+/**
+ * Today's milestone slack for one project (no change applied): working days between the project's last
+ * scheduled work day and its milestone, on the same working calendar the what-ifs use. null when the calendar,
+ * the milestone or any task time is missing (never guessed).
+ */
+export function baselineMilestone(input: Omit<ScheduleInputs, 'change'>, projectId: string): MilestoneCheck | null {
+  const cal = input.calendar;
+  const m = input.milestones.find((x) => x.projectId === projectId);
+  if (!cal || cal.workingDays.length === 0 || !m) return null;
+  const due = parseDay(m.date);
+  const days: number[] = [];
+  for (const t of input.tasks.filter((x) => x.projectId === projectId)) {
+    const end = parseLocal(t.end);
+    if (!end) return null;
+    days.push(end.day);
+  }
+  if (due === null || days.length === 0) return null;
+  const last = Math.max(...days);
+  const slack = calendarOps(cal).between(last, due);
+  return { projectId, name: m.name, date: m.date, lastWorkDayBefore: dayKey(last), lastWorkDayAfter: dayKey(last), slackBefore: slack, slackAfter: slack, atRisk: slack < 0 };
+}

@@ -1,0 +1,106 @@
+{
+  "id": "tool_2501m8qdmfp1fsgbqpab93xbqb18",
+  "tool_config": {
+    "type": "client",
+    "name": "preview_schedule_change",
+    "description": "Dates and schedule impact: what happens if a job waits for a late delivery, a task slips, or another crew takes it — new dates, knock-on moves across jobs, crew clashes, milestone slack. Use for \"what if we wait for the delivery\". Preview only; nothing is rescheduled. Call after showing the job with layer schedule.",
+    "response_timeout_secs": 20,
+    "disable_interruptions": false,
+    "interruption_mode": "allow",
+    "force_pre_tool_speech": false,
+    "pre_tool_speech": "auto",
+    "assignments": [],
+    "tool_call_sound": null,
+    "tool_call_sound_behavior": "auto",
+    "tool_error_handling_mode": "auto",
+    "parameters": {
+      "description": "",
+      "dynamic_variable": "",
+      "is_omitted": false,
+      "type": "object",
+      "required": [
+        "project_id",
+        "change"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "description": "Job whose schedule changes (P-01 Westbrook, P-02 Oakwood, P-03 Premier Warehouse, P-04 Lakeview, P-05 Southgate)",
+          "enum": [
+            "P-01",
+            "P-02",
+            "P-03",
+            "P-04",
+            "P-05"
+          ],
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        },
+        "change": {
+          "type": "string",
+          "description": "wait_for_delivery: earliest start after its late material; slip: move the next task by working_days; reassign: give the next task to crew_id",
+          "enum": [
+            "wait_for_delivery",
+            "slip",
+            "reassign"
+          ],
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        },
+        "working_days": {
+          "type": "integer",
+          "description": "For slip: working days later (negative = earlier)",
+          "enum": null,
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        },
+        "crew_id": {
+          "type": "string",
+          "description": "For reassign: the crew that would take the task",
+          "enum": [
+            "C-01",
+            "C-02",
+            "C-03",
+            "C-04"
+          ],
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        }
+      }
+    },
+    "expects_response": true,
+    "dynamic_variables": {
+      "dynamic_variable_placeholders": {}
+    },
+    "execution_mode": "immediate"
+  },
+  "access_info": {
+    "is_creator": true,
+    "creator_name": "tonioswayz32@gmail.com",
+    "creator_email": "tonioswayz32@gmail.com",
+    "role": "admin",
+    "anonymous_access_level_override": null,
+    "access_source": "creator"
+  },
+  "usage_stats": {
+    "total_calls": 0,
+    "avg_latency_secs": 0
+  },
+  "response_mocks": null
+}

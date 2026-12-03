@@ -4,8 +4,10 @@
  * Q-01 premium $230; conditional avoided cost $1,570; accept delay $28,200; replace with Q-01 $29,770.
  *
  *   • need-by = start of the shift that depends on the order;
- *   • an option arriving after need-by carries the idle cost for the affected shift — a MINIMUM when it
- *     arrives even later than the current order (later dependent work is not in the records);
+ *   • an option arriving after need-by carries the idle cost for EVERY working day the crew waits, from the
+ *     need-by day up to the delivery day (founder, 2026-12-01: a later supplier must not look cheaper because
+ *     only one day of waiting was counted). Still a MINIMUM when it arrives later than the current order
+ *     (later dependent work is not in the records);
  *   • profit = baseline projected profit − price difference vs the committed order − idle cost.
  * Quotes stay unconfirmed until stock, spec and price are verified; nothing orders or contacts anyone.
  */
@@ -28,7 +30,30 @@ export type DelayInputs = {
   idle: { workers: number | null; hoursPerWorker: number | null; loadedRateCents: number | null };
   quotes: Array<{ id: string; supplierId: string; supplierName: string; priceCents: number; estimatedDelivery: string; confirmed: boolean; evidenceId?: string }>;
   assumptions: string[];
+  /** The business's working days ("Mon"…"Sun"); Monday–Friday when not given. */
+  workingDays?: readonly string[];
 };
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DEFAULT_WORKING_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+/** Days since the epoch for an ISO timestamp's LOCAL calendar date (the date written in the string). */
+const localDay = (iso: string) => {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+};
+
+/**
+ * Working days a crew waits for a delivery: every working day from the need-by day up to (not including) the
+ * delivery day — at least one when the delivery misses the need-by time on the same day; zero when it is on time.
+ */
+export function idleWorkingDays(needIso: string, arrivesIso: string, workingDays: readonly string[] = DEFAULT_WORKING_DAYS): number {
+  if (Date.parse(arrivesIso) <= Date.parse(needIso)) return 0;
+  let days = 0;
+  for (let d = localDay(needIso); d < localDay(arrivesIso); d += 1) {
+    if (workingDays.includes(WEEKDAYS[((d % 7) + 11) % 7])) days += 1;
+  }
+  return Math.max(1, days);
+}
 
 export type DelayOption = {
   id: string;
@@ -39,6 +64,8 @@ export type DelayOption = {
   priceDeltaCents: Cents;
   arrives: string;
   beforeNeed: boolean;
+  /** Working days the crew would wait for this option's delivery. */
+  idleDays: number;
   idleCostCents: Cents;
   profitCents: Cents;
   profitIsUpperBound: boolean;
@@ -79,7 +106,7 @@ export function previewMaterialDelay(input: DelayInputs): DelayPreview | { resul
     asOf: input.asOf,
     mode: 'fixture' as const,
     question: `What happens to ${input.project.name} if the ${input.order.material.toLowerCase()} stays late?`,
-    method: 'deterministic: idle labor = workers × hours × loaded rate; profit = baseline − price delta − idle cost',
+    method: 'deterministic: idle labor = workers × hours × loaded rate × working days waited; profit = baseline − price delta − idle cost',
     seed: null,
     provenance: { sourceIds: [input.project.id, input.budget.id, input.order.id, input.shift.id, ...input.quotes.map((q) => q.id)], fixtureRevision: input.revision, computedAt: input.asOf },
     calculationVersion: CALCULATION_VERSION,
@@ -92,13 +119,14 @@ export function previewMaterialDelay(input: DelayInputs): DelayPreview | { resul
   const baseline = budget.projectedProfitCents;
   const needBy = Date.parse(input.shift.start);
   const currentArrives = Date.parse(input.order.reportedDelivery);
-  const option = (o: Omit<DelayOption, 'priceDeltaCents' | 'beforeNeed' | 'idleCostCents' | 'profitCents' | 'profitIsUpperBound'>): DelayOption => {
+  const option = (o: Omit<DelayOption, 'priceDeltaCents' | 'beforeNeed' | 'idleDays' | 'idleCostCents' | 'profitCents' | 'profitIsUpperBound'>): DelayOption => {
     requireCents(o.priceCents, `${o.id}.priceCents`);
     const arrives = Date.parse(o.arrives);
     const beforeNeed = arrives <= needBy;
     const priceDeltaCents = o.priceCents - committed;
-    const idleCostCents = beforeNeed ? 0 : idle;
-    return { ...o, priceDeltaCents, beforeNeed, idleCostCents, profitCents: baseline - priceDeltaCents - idleCostCents, profitIsUpperBound: !beforeNeed && arrives > currentArrives };
+    const idleDays = beforeNeed ? 0 : idleWorkingDays(input.shift.start, o.arrives, input.workingDays);
+    const idleCostCents = idle * idleDays;
+    return { ...o, priceDeltaCents, beforeNeed, idleDays, idleCostCents, profitCents: baseline - priceDeltaCents - idleCostCents, profitIsUpperBound: !beforeNeed && arrives > currentArrives };
   };
   const options: DelayOption[] = [
     option({ id: input.order.id, kind: 'current', supplierId: input.order.supplierId, supplierName: input.order.supplierName, priceCents: committed, arrives: input.order.reportedDelivery, confirmed: true }),
@@ -120,7 +148,7 @@ export function previewMaterialDelay(input: DelayInputs): DelayPreview | { resul
     label: o.kind === 'current' ? `Keep ${o.supplierName}` : `Switch to ${o.supplierName}`,
     feasible: true,
     blockers: [],
-    assumptions: o.kind === 'current' ? [] : [...input.assumptions, ...(o.confirmed ? [] : ['Stock, spec and price are not confirmed yet'])],
+    assumptions: o.kind === 'current' ? [] : [...input.assumptions, ...(o.confirmed ? [] : ['Stock, the right material and the price are not confirmed yet'])],
     evidenceRefs: evidence(o.id),
     outcomes: [
       outcome('project_profit', 'usd_cents', o.profitCents, o.profitIsUpperBound ? 'upper_bound' : 'computed'),

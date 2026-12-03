@@ -9,9 +9,12 @@ export const HERO_PAD = 40;
 export const HERO_TOP = 76; // clears the "All jobs" control
 export const HERO_BOTTOM = 96; // keeps the bottom-centre band free for the floating remote
 export const NARROW_STAGE = 820;
+/** Wide stages sit the photo above centre (optical centre), so the job's title reads near the top (founder, 2026-12-01). */
+export const HERO_OPTICAL = 0.3;
 
 export function textColumnWidth(stageWidth: number): number {
-  return Math.min(380, Math.max(280, stageWidth * 0.3)); // narrower column → the photo leads
+  // The photo leads (founder, 2026-12-01: "image should be longer" — not an even split); the brief reads in full at 17px.
+  return Math.min(390, Math.max(300, stageWidth * 0.3));
 }
 
 export function heroRect(stage: { w: number; h: number }, aspect: number, natural: number): Rect {
@@ -24,5 +27,5 @@ export function heroRect(stage: { w: number; h: number }, aspect: number, natura
   const areaH = Math.max(0, stage.h - HERO_TOP - HERO_BOTTOM);
   const w = Math.min(areaW, areaH * aspect, natural);
   const h = w / aspect;
-  return { left: areaL + (areaW - w) / 2, top: HERO_TOP + (areaH - h) / 2, width: w, height: h };
+  return { left: areaL + (areaW - w) / 2, top: HERO_TOP + (areaH - h) * HERO_OPTICAL, width: w, height: h };
 }

@@ -1,4 +1,4 @@
-# Synthetic Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
+# Demo Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
 Fictional local demo; no actual customer/supplier facts. Current fixture lookup takes precedence.
 
 {
@@ -93,7 +93,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "id": "S-05",
       "projectId": "P-05",
       "crewId": null,
-      "task": "Mobilization",
+      "task": "Site setup",
       "start": "2026-12-07T08:00:00-05:00",
       "end": "2026-12-07T16:00:00-05:00",
       "status": "needs_assignment",

@@ -3,6 +3,7 @@
  * Domain facts stay as the server sends them; this file only adds display wording.
  */
 import { useEffect, useState } from 'react';
+import { ANCHOR_RETRY_DELAYS_MS, needsAnchorRetry } from './anchorRetry';
 import { useAuthFetch } from '@/lib/authenticatedFetch';
 import type { CrewRef, OrderRef, ScheduleEntry } from './projectInsight';
 
@@ -25,6 +26,8 @@ export type BusinessProject = {
   nextMilestoneDate: string;
   heroAssetId: string;
   anchor: ProjectAnchor;
+  /** The job site's street address (shown once, in the Overview's type line). */
+  address?: string;
 };
 
 export type BusinessWorld = {
@@ -35,8 +38,10 @@ export type BusinessWorld = {
   asOf: string;
   revision: number;
   projects: BusinessProject[];
+  /** Labelled alternate images (never a job's current photo): `view` says what each one shows. */
+  alternateAssets?: AlternateAsset[];
   schedule: ScheduleEntry[];
-  crews: Array<CrewRef & { skills: string[] }>;
+  crews: Array<CrewRef & { skills: string[]; loadedHourlyRatePerWorkerCents?: number }>;
   orders: OrderRef[];
   budgets: BudgetRef[];
   quotes: QuoteRef[];
@@ -54,6 +59,8 @@ export type WorkforcePlanning = {
   projects: Record<string, { remainingLaborHours: number; requiredSkills: string[]; leadAvailable: boolean }>;
 };
 export type SupplierRef = { id: string; name: string; anchor: ProjectAnchor };
+/** 'future_concept' = planned work on an upcoming job; 'completed_alternate' = another finish for a completed job. */
+export type AlternateAsset = { assetId: string; projectId: string; view: 'future_concept' | 'completed_alternate' | string };
 
 export type BudgetRef = {
   id?: string; contingencyReserveCents?: number; reserveIncludedInEac?: boolean;
@@ -62,7 +69,8 @@ export type BudgetRef = {
   definition: string; asOf: string;
 };
 export type QuoteRef = {
-  id: string; projectId: string; supplierId: string; material: string; priceCents: number; estimatedDelivery: string; availability: string;
+  /** null = the supplier has not quoted a price yet (research often returns delivery before price). Never treat as $0. */
+  id: string; projectId: string; supplierId: string; material: string; priceCents: number | null; estimatedDelivery: string; availability: string;
   specMatch: string; evidenceId: string; supplierName: string;
 };
 export type EquipmentRef = { id: string; name: string; projectId: string; crewId: string; state: string };
@@ -102,10 +110,10 @@ export function projectStatus(p: BusinessProject): { label: string; tone: Status
  * Bundled project photos, fetched with the session token (an <img> can't send it) and exposed as
  * object URLs. A missing photo simply stays absent; the bubble keeps a neutral placeholder.
  */
-export function useProjectPhotos(projects: BusinessProject[] | null): Record<string, string> {
+export function useProjectPhotos(projects: BusinessProject[] | null, alternates: readonly AlternateAsset[] = []): Record<string, string> {
   const { authenticatedFetch } = useAuthFetch();
   const [urls, setUrls] = useState<Record<string, string>>({});
-  const ids = projects ? projects.map((p) => p.heroAssetId).join('|') : '';
+  const ids = projects ? [...projects.map((p) => p.heroAssetId), ...alternates.map((a) => a.assetId)].join('|') : '';
 
   useEffect(() => {
     if (!ids) return;
@@ -133,9 +141,11 @@ export function useProjectPhotos(projects: BusinessProject[] | null): Record<str
 export function useBusinessWorld(): WorldState {
   const { authenticatedFetch } = useAuthFetch();
   const [state, setState] = useState<WorldState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
+    let retryTimer = 0;
     (async () => {
       try {
         const response = await authenticatedFetch('/api/dev/magic-canvas/world', { signal: controller.signal });
@@ -150,13 +160,19 @@ export function useBusinessWorld(): WorldState {
           return;
         }
         const world = (await response.json()) as BusinessWorld;
-        if (!controller.signal.aborted) setState({ status: 'ready', world });
+        if (controller.signal.aborted) return;
+        // Keep the current view if a retry still has nothing located (no needless remount of the fallback).
+        setState((prev) => (attempt > 0 && prev.status === 'ready' && needsAnchorRetry(world) ? prev : { status: 'ready', world }));
+        const delay = ANCHOR_RETRY_DELAYS_MS[attempt];
+        if (delay !== undefined && needsAnchorRetry(world)) {
+          retryTimer = window.setTimeout(() => setAttempt((n) => n + 1), delay);
+        }
       } catch {
-        if (!controller.signal.aborted) setState({ status: 'unavailable', message: 'Your jobs couldn’t load. Try again shortly.' });
+        if (!controller.signal.aborted && attempt === 0) setState({ status: 'unavailable', message: 'Your jobs couldn’t load. Try again shortly.' });
       }
     })();
-    return () => controller.abort();
-  }, [authenticatedFetch]);
+    return () => { controller.abort(); window.clearTimeout(retryTimer); };
+  }, [authenticatedFetch, attempt]);
 
   return state;
 }

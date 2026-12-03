@@ -5,9 +5,11 @@ type Props = {
   /** Accessible name of the stage (the portal question). */
   title: string;
   /** Tim's actual voice session state; idle when no session runs. */
-  voiceState: TestTimVoiceState;
+  voiceState?: TestTimVoiceState;
   /** Live output volume (0..1) from the voice session; read only while Tim is speaking. */
-  getOutputVolume: () => number;
+  getOutputVolume?: () => number;
+  /** A studio can supply its own palette and flow layout. */
+  className?: string;
   children?: React.ReactNode;
 };
 
@@ -16,7 +18,7 @@ type Props = {
  * perspective change; content (map, project focus, lenses) mounts into the surface later.
  * The perimeter aura reflects Tim's real session state — it never animates a fake amplitude.
  */
-export function MagicStage({ title, voiceState, getOutputVolume, children }: Props) {
+export function MagicStage({ title, voiceState = 'idle', getOutputVolume, className, children }: Props) {
   const stage = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export function MagicStage({ title, voiceState, getOutputVolume, children }: Pro
     if (!el) return;
     el.style.setProperty('--mcs-level', '0');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (voiceState !== 'speaking' || reduce) return;
+    if (voiceState !== 'speaking' || reduce || !getOutputVolume) return;
 
     let frame = 0;
     let level = 0;
@@ -43,7 +45,7 @@ export function MagicStage({ title, voiceState, getOutputVolume, children }: Pro
   }, [voiceState, getOutputVolume]);
 
   return (
-    <section ref={stage} className="mcs" aria-labelledby="mcs-title" data-voice={voiceState}>
+    <section ref={stage} className={className ? "mcs " + className : "mcs"} aria-labelledby="mcs-title" data-voice={voiceState}>
       <h1 id="mcs-title" className="mcs-sr">{title}</h1>
       <div className="mcs-surface">{children}</div>
       <span className="mcs-aura" aria-hidden="true" />

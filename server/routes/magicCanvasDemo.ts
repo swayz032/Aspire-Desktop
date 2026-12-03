@@ -122,6 +122,12 @@ function createAssetStore(dir: string = DEMO_DIR) {
       verified.set(id, bytes);
       return bytes;
     },
+    /** Labelled alternates (Living Project History): never a job's current photo; the view says what each one is. */
+    alternates(): { assetId: string; projectId: string; view: string }[] {
+      return [...load().values()]
+        .filter((a) => a.role === 'alternate' && typeof a.allowedView === 'string')
+        .map((a) => ({ assetId: a.id, projectId: a.projectId, view: a.allowedView as string }));
+    },
   };
 }
 
@@ -171,9 +177,12 @@ export function createMagicCanvasDemoRouter(deps: ResolveDeps = { validate: vali
         pending.then((r) => { if (r.geocodeState === 'unresolved') anchors.delete(p.id); }); // retry next load
       }
       const anchor = await anchors.get(p.id)!;
-      const { anchor: _address, ...rest } = p;
+      const { anchor: _anchor, ...rest } = p;
       return {
         ...rest,
+        // The job-site street address is shown on the job's Overview (founder, 2026-12-01: "show demo address").
+        // Supplier addresses below are real stores and still never leave the server.
+        address: p.anchor.address,
         anchor: anchor.geocodeState === 'resolved'
           ? { geocodeState: 'resolved' as const, lat: anchor.lat, lng: anchor.lng, schematicXY: p.anchor.offlineSchematicXY }
           : { geocodeState: 'unresolved' as const, reason: anchor.reason, schematicXY: p.anchor.offlineSchematicXY },
@@ -198,6 +207,9 @@ export function createMagicCanvasDemoRouter(deps: ResolveDeps = { validate: vali
       };
     }));
 
+    let alternateAssets: { assetId: string; projectId: string; view: string }[] = [];
+    try { alternateAssets = assets.alternates().filter((a) => world.projects.some((p) => p.id === a.projectId)); } catch { alternateAssets = []; }
+
     const unresolved = [...projects, ...suppliers].filter((p) => p.anchor.geocodeState !== 'resolved').map((p) => p.id);
     if (unresolved.length) logger.warn('[MagicCanvasDemo] unresolved anchors', { unresolved });
     res.setHeader('Cache-Control', 'no-store');
@@ -209,6 +221,7 @@ export function createMagicCanvasDemoRouter(deps: ResolveDeps = { validate: vali
       asOf: world.clock,
       revision: world.revision,
       projects,
+      alternateAssets,
       // Read-only context for the project view's single plain-language insight (no costs/rates here).
       schedule: world.schedule.map(({ id, projectId, crewId, task, start, end, status, dependsOn }) => ({ id, projectId, crewId, task, start, end, status, dependsOn })),
       crews: world.crews.map(({ id, name, headcount, skills, loadedHourlyRatePerWorkerCents }) => ({ id, name, headcount, skills, loadedHourlyRatePerWorkerCents })),

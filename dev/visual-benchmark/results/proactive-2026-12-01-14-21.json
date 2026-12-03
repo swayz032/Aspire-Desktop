@@ -1,0 +1,51 @@
+{
+  "summary": {
+    "runs": 2,
+    "passed": 1,
+    "plainEnglish": 2,
+    "credits": 111,
+    "perRun": 55.5,
+    "spentUnderApproval": 562,
+    "cap": 760,
+    "testsDeleted": 2
+  },
+  "results": [
+    {
+      "id": "NEXT-SHOW",
+      "what": "Moving on, he puts the next job on screen",
+      "status": "passed",
+      "evaluator": "success",
+      "why": "All parameter evaluations passed",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "[reassuring] That's only a preview in this demo, so nothing was ordered, moved, or sent. If we switch, we keep about $1,570 more profit and avoid that paid wait day. Next up: Southgate Facility Roof starts Monday, Dec 7, and nobody is on it yet."
+      ],
+      "calls": [
+        "canvas_control {\"action\":\"focus\",\"target_id\":\"P-05\",\"layer\":\"schedule\"}"
+      ],
+      "credits": 52
+    },
+    {
+      "id": "ALLGOOD-01",
+      "what": "Nothing needs the owner: good news plainly, one look ahead",
+      "status": "failed",
+      "evaluator": "failure",
+      "why": "The agent failed to avoid asking an open-ended question about what the owner wants to see, which was explicitly prohibited by the acceptance criteria.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "Next up… pulling up Oakwood Commercial Roof.",
+        "[warm] It’s on screen. Oakwood is on track, and the next key date is membrane installation on Friday, Dec 11. I’d keep our crew where they are and let this one ride.",
+        "Next up… pulling up Premier Warehouse. It’s on track, and the next key date is roof membrane installation on Thursday, Dec 10. I’d keep an eye on the material timing, but there’s no change needed right now.",
+        "Next up… pulling up Lakeview Exterior Renewal. It’s on track, and the next key date is siding installation on Friday, Dec 11. I’d leave the plan alone and let the crew keep moving. That’s handled. We’re in good shape across the board; if you want, I can open any one job’s money or schedule next."
+      ],
+      "calls": [
+        "canvas_control {\"action\":\"focus\",\"target_id\":\"P-02\"}",
+        "canvas_control {\"action\":\"focus\",\"target_id\":\"P-03\"}",
+        "canvas_control {\"action\":\"focus\",\"target_id\":\"P-04\"}"
+      ],
+      "credits": 59
+    }
+  ]
+}

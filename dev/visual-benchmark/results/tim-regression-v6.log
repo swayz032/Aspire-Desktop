@@ -1,0 +1,2 @@
+regression: 10/11 passed · credits 482
+  [failed] Test Tim canvas: money question reveals budget :: canvas_control {"action":"focus","target_id":"P-03","layer":"schedule"} | preview_delay {"project_id":"P-03"} :: {"result":"failure","rationale":{"messages":["Parameter 'layer' failed exact evaluation: 'schedule' does not exactly match expected value 'budget'"],"summary":"Parameter evaluation failed"}}

@@ -1,4 +1,4 @@
-# Synthetic Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
+# Demo Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
 Fictional local demo; no actual customer/supplier facts. Current fixture lookup takes precedence.
 
 {
@@ -43,7 +43,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
     {
       "id": "P-03",
       "name": "Premier Warehouse",
-      "type": "commercial retrofit",
+      "type": "commercial upgrade",
       "lifecycle": "active",
       "health": "attention",
       "progressPercent": 45,
@@ -84,8 +84,8 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "health": "unknown",
       "progressPercent": 0,
       "progressBasis": "fictional field report",
-      "currentTask": "Mobilization planned",
-      "nextMilestone": "Mobilize crew",
+      "currentTask": "Site setup planned",
+      "nextMilestone": "Crew starts on site",
       "nextMilestoneDate": "2026-12-07",
       "crewId": null,
       "budgetId": "B-05",

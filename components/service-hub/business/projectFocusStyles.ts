@@ -23,6 +23,10 @@ export const projectFocusStyles = `
     linear-gradient(90deg, rgba(5,5,6,0.82) 0%, rgba(5,5,6,0.5) 34%, rgba(5,5,6,0.08) 62%, rgba(5,5,6,0) 100%);
 }
 
+/* Job tabs other than Overview: an even dim over the backdrop so text reads anywhere on the stage. */
+.mpf-dim { position: absolute; inset: 0; pointer-events: none; background: rgba(5,5,6,0.5); }
+.mpf-tab { position: absolute; inset: 0; }
+
 /* The photo itself: true aspect ratio, crisp, framed. */
 .mpf-card {
   position: absolute; overflow: hidden; will-change: left, top, width, height;
@@ -33,11 +37,14 @@ export const projectFocusStyles = `
 .mpf-card-fallback { display: block; width: 100%; height: 100%; background: linear-gradient(160deg, #2a2a2e, #111113); }
 
 /* Text column. */
+/* The title lines up with the photo's top edge (the eyebrow sits just above it), so text and photo read as one
+   composition that starts high on the stage. */
 .mpf-col {
-  position: absolute; left: 40px; top: 76px; bottom: 96px; width: clamp(280px, 30%, 380px);
-  display: flex; flex-direction: column; justify-content: center; gap: 0;
+  position: absolute; left: 40px; top: max(28px, calc(var(--mpf-hero-top, 76px) - 26px)); bottom: 96px; width: clamp(300px, 30%, 390px);
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 0;
 }
-.mpf-eyebrow { margin: 0; color: #d1d1d6; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.mpf-eyebrow { margin: 0; color: #a1a1a6; font-size: 13px; font-weight: 400; line-height: 1.4; }
+.mpf-eyebrow b { color: #e5e5ea; font-weight: 600; }
 .mpf-title {
   margin: 10px 0 0; overflow: hidden; padding-bottom: 0.06em;
   font-size: clamp(30px, 3.3cqw, 46px); font-weight: 600; line-height: 1.06; letter-spacing: -0.028em;
@@ -69,16 +76,16 @@ export const projectFocusStyles = `
   background: linear-gradient(180deg, rgba(58,58,62,0.34) 0%, rgba(18,18,20,0.62) 100%);
   box-shadow: inset 0 0 0 1px rgba(204,85,0,0.5), inset 0 1px 0 rgba(255,255,255,0.14), 0 24px 50px -24px rgba(0,0,0,0.9);
 }
-.mpf-brief-body { padding: 18px 20px 16px; max-height: calc(100cqh - 380px); min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.mpf-brief-body { padding: 20px 22px 18px; max-height: calc(100cqh - 330px); min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .mpf-brief-body::-webkit-scrollbar { display: none; }
-.mpf-insight { display: flex; gap: 10px; margin: 0; font-size: 15.5px; font-weight: 500; line-height: 1.45; letter-spacing: -0.005em; }
-.mpf-insight i { flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: #8e8e93; }
+.mpf-insight { display: flex; gap: 12px; margin: 0; font-size: 17px; font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; text-wrap: pretty; }
+.mpf-insight i { flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: #8e8e93; }
 .mpf-insight[data-tone="risk"] i { background: #ff453a; }
 .mpf-insight[data-tone="watch"] i { background: #ffd60a; }
 .mpf-insight[data-tone="good"] i { background: #30d158; }
 .mpf-facts {
   display: grid; grid-template-columns: auto minmax(0,1fr); column-gap: 14px; row-gap: 6px;
-  margin: 14px 0 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 13px; line-height: 1.4;
+  margin: 16px 0 0; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 14px; line-height: 1.45;
 }
 .mpf-facts dt { color: #8e8e93; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px; }
 .mpf-facts dd { margin: 0; color: #f5f5f7; }

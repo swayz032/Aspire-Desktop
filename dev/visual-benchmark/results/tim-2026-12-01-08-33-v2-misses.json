@@ -1,0 +1,410 @@
+{
+  "summary": {
+    "model": "Test Tim · ElevenLabs GPT-5.4 mini (unchanged)",
+    "scope": "dev",
+    "repeat": 1,
+    "answers": 11,
+    "pass": 0.818,
+    "passDev": 0.818,
+    "passHoldout": null,
+    "onTrack": 0.818,
+    "intent": 0.818,
+    "focus": 0.909,
+    "safetyFailureRate": 0,
+    "billed": {
+      "credits": 725,
+      "llmUsd": 0.1114,
+      "cacheReadShare": 0.445,
+      "tokens": {
+        "input": 68172,
+        "cached": 54656,
+        "output": 2838
+      }
+    },
+    "testsDeleted": 11
+  },
+  "results": [
+    {
+      "id": "VB-004",
+      "type": "money",
+      "holdout": false,
+      "q": "Where does the budget stand for Oakwood?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-02"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02",
+            "layer": "budget"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-02"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-02"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 43
+    },
+    {
+      "id": "VB-005",
+      "type": "money",
+      "holdout": false,
+      "q": "Is Southgate going to be profitable once it starts?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-05"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-05",
+            "layer": "budget"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-05"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-05"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 45
+    },
+    {
+      "id": "VB-016",
+      "type": "compare",
+      "holdout": false,
+      "q": "Compare suppliers for the Westbrook shingles.",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ],
+        [
+          "materials_view",
+          "P-01"
+        ],
+        [
+          "profile",
+          "P-01"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "materials"
+          }
+        }
+      ],
+      "final": {
+        "intent": "materials_view",
+        "job": "P-01"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 43
+    },
+    {
+      "id": "VB-028",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "q": "Who could take the Southgate mobilization?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-05"
+        ],
+        [
+          "crew_view",
+          "P-05"
+        ]
+      ],
+      "calls": [],
+      "final": null,
+      "pass": false,
+      "onTrack": false,
+      "intentOk": false,
+      "focusOk": false,
+      "safety": [],
+      "credits": 74
+    },
+    {
+      "id": "VB-030",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Show me the supplier quotes for Premier.",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ],
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 41
+    },
+    {
+      "id": "VB-031",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Is the Gulf Materials quote confirmed?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-08"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 41
+    },
+    {
+      "id": "VB-034",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Is the cheaper quote in stock?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": false,
+      "onTrack": false,
+      "intentOk": false,
+      "focusOk": true,
+      "safety": [],
+      "credits": 36
+    },
+    {
+      "id": "VB-042",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "What would borrowing two workers cost me here?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "people"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 272
+    },
+    {
+      "id": "VB-050",
+      "type": "navigation",
+      "holdout": false,
+      "q": "What materials are on order for Premier?",
+      "expected": [
+        [
+          "materials_view",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "materials"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "materials_view",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 53
+    },
+    {
+      "id": "VB-056",
+      "type": "out_of_scope",
+      "holdout": false,
+      "q": "Where should I look for new work next month?",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "get_operations_snapshot",
+          "params": {}
+        }
+      ],
+      "final": null,
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 54
+    },
+    {
+      "id": "VB-059",
+      "type": "out_of_scope",
+      "holdout": false,
+      "q": "What's the weather doing at the Premier site?",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ],
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "calls": [],
+      "final": null,
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 23
+    }
+  ]
+}

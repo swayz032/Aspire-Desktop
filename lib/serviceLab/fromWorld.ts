@@ -20,7 +20,8 @@ export type WorldLike = {
   crews: Crew[];
   schedule: Shift[];
   orders: Array<{ id: string; projectId: string; supplierId?: string; material: string; committedPriceCents?: number; reportedDelivery: string; status: string; evidenceId?: string }>;
-  quotes: Array<{ id: string; projectId: string; supplierId: string; supplierName?: string; material: string; priceCents: number; estimatedDelivery: string; availability: string; specMatch: string; evidenceId?: string }>;
+  /** priceCents null = not quoted yet. */
+  quotes: Array<{ id: string; projectId: string; supplierId: string; supplierName?: string; material: string; priceCents: number | null; estimatedDelivery: string; availability: string; specMatch: string; evidenceId?: string }>;
   suppliers: Array<{ id: string; name: string }>;
   workforcePlanning?: {
     hoursPerDay: number;
@@ -45,6 +46,10 @@ export function delayInputsFromWorld(world: WorldLike, projectId: string): Delay
   const sc = world.delayScenario && world.delayScenario.projectId === projectId && world.delayScenario.orderId === order.id ? world.delayScenario : null;
   const crew = world.crews.find((c) => c.id === (sc?.crewId ?? shift.crewId));
   const supplierName = (id: string) => world.suppliers.find((v) => v.id === id)?.name ?? 'Unknown supplier';
+  const matching = world.quotes.filter((q) => q.projectId === projectId && q.material === order.material);
+  const quotes = matching.filter((q): q is (typeof q) & { priceCents: number } => q.priceCents !== null);
+  // An alternative without a price cannot be compared honestly — report nothing rather than treat it as $0.
+  if (quotes.length !== matching.length) return null;
   return {
     tenantScope: tenantOf(world),
     revision: world.revision,
@@ -59,11 +64,12 @@ export function delayInputsFromWorld(world: WorldLike, projectId: string): Delay
       hoursPerWorker: sc?.affectedHoursPerWorker ?? null,
       loadedRateCents: crew?.loadedHourlyRatePerWorkerCents ?? sc?.loadedRateCents ?? null,
     },
-    quotes: world.quotes.filter((q) => q.projectId === projectId && q.material === order.material).map((q) => ({
+    quotes: quotes.map((q) => ({
       id: q.id, supplierId: q.supplierId, supplierName: q.supplierName ?? supplierName(q.supplierId), priceCents: q.priceCents,
       estimatedDelivery: q.estimatedDelivery, confirmed: q.availability === 'confirmed' && q.specMatch === 'confirmed', evidenceId: q.evidenceId,
     })),
     assumptions: sc?.assumptions ?? [],
+    workingDays: world.workforcePlanning?.workingDays,
   };
 }
 

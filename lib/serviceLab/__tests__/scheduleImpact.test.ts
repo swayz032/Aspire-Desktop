@@ -12,7 +12,7 @@ describe('schedule what-if (MC-46: dependencies, calendar, conflicts across proj
   it('Premier Warehouse: the membrane install cannot start before the late delivery → earliest is Mon Dec 7', () => {
     const p = preview({ kind: 'wait_for_dependencies', taskId: 'S-03' });
     expect(p.resolved.map((c) => c.kind)).toEqual(['starts_before_dependency']);
-    expect(p.resolved[0].message).toBe('Roof membrane installation (Premier Warehouse) is set for Thu Dec 3 8 AM, but the specified roofing membrane package arrives Fri Dec 4 3 PM.');
+    expect(p.resolved[0].message).toBe('Roof membrane installation (Premier Warehouse) is set for Thu Dec 3 8 AM, but the roofing membrane package arrives Fri Dec 4 3 PM.');
     expect(p.moves).toEqual([expect.objectContaining({
       taskId: 'S-03', start: '2026-12-07T08:00:00-05:00', end: '2026-12-07T16:00:00-05:00', slipWorkingDays: 2, reason: 'requested',
     })]);
@@ -98,5 +98,15 @@ describe('schedule what-if (MC-46: dependencies, calendar, conflicts across proj
     expect(Object.isFrozen(a.moves[0])).toBe(true);
     expect(JSON.stringify(world.schedule)).toBe(before);
     expect(a.result.baselineRevision).toBe(world.revision);
+  });
+});
+
+describe('baselineMilestone (today, no change)', () => {
+  it('Premier: last work Thu Dec 3 → 5 working days before the Dec 10 milestone; Westbrook: 0 to spare', () => {
+    const { baselineMilestone } = jest.requireActual('..') as typeof import('..');
+    const base = scheduleInputsFromWorld(world, { kind: 'shift', taskId: 'S-01', workingDays: 1 });
+    expect(baselineMilestone(base, 'P-03')).toEqual(expect.objectContaining({ slackBefore: 5, atRisk: false }));
+    expect(baselineMilestone(base, 'P-01')).toEqual(expect.objectContaining({ name: 'Final inspection', slackBefore: 0 }));
+    expect(baselineMilestone({ ...base, calendar: null }, 'P-03')).toBeNull();
   });
 });

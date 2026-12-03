@@ -1,0 +1,97 @@
+{
+  "name": "Tim nav: where are my crews opens My Workforce",
+  "archived_at_unix_secs": null,
+  "from_conversation_metadata": null,
+  "dynamic_variables": {},
+  "chat_history": [
+    {
+      "role": "agent",
+      "agent_metadata": null,
+      "message": "Hey. What would you like to see about your business?",
+      "multivoice_message": null,
+      "tool_calls": [],
+      "tool_results": [],
+      "feedback": null,
+      "llm_override": null,
+      "producing_llm": null,
+      "time_in_call_secs": 0,
+      "conversation_turn_metrics": null,
+      "rag_retrieval_info": null,
+      "llm_usage": null,
+      "interrupted": false,
+      "ignored_as_backchannel": false,
+      "platform_event": null,
+      "original_message": null,
+      "reasoning": [],
+      "source_medium": null,
+      "source_event_id": null,
+      "used_static_kb_document_ids": [],
+      "analysis": null,
+      "user_identifier": null,
+      "id": null,
+      "created_at_unix_ms": null,
+      "compaction": null,
+      "triggered_guardrails": [],
+      "system_reminder": null
+    },
+    {
+      "role": "user",
+      "agent_metadata": null,
+      "message": "Where are all my crews working right now?",
+      "multivoice_message": null,
+      "tool_calls": [],
+      "tool_results": [],
+      "feedback": null,
+      "llm_override": null,
+      "producing_llm": null,
+      "time_in_call_secs": 4,
+      "conversation_turn_metrics": null,
+      "rag_retrieval_info": null,
+      "llm_usage": null,
+      "interrupted": false,
+      "ignored_as_backchannel": false,
+      "platform_event": null,
+      "original_message": null,
+      "reasoning": [],
+      "source_medium": null,
+      "source_event_id": null,
+      "used_static_kb_document_ids": [],
+      "analysis": null,
+      "user_identifier": null,
+      "id": null,
+      "created_at_unix_ms": null,
+      "compaction": null,
+      "triggered_guardrails": [],
+      "system_reminder": null
+    }
+  ],
+  "conversation_initiation_source": null,
+  "environment": null,
+  "type": "tool",
+  "tool_call_parameters": {
+    "parameters": [
+      {
+        "eval": {
+          "type": "exact",
+          "expected_value": "set_lens"
+        },
+        "path": "action"
+      },
+      {
+        "eval": {
+          "type": "exact",
+          "expected_value": "workforce"
+        },
+        "path": "lens"
+      }
+    ],
+    "referenced_tool": {
+      "id": "tool_4701m8rbqqzpfqwtwd3nfxrg8j2q",
+      "type": "client"
+    },
+    "verify_absence": false,
+    "workflow_node_transition": null,
+    "guardrail_trigger": null
+  },
+  "check_any_tool_matches": true
+}

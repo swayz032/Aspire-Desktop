@@ -12,13 +12,25 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import 'glassy-liquid/elements'; // registers <glass-surface> for the imperatively built map bubbles
 import { GlassButton, GlassSurface } from 'glassy-liquid/react';
 import { loadGoogleMaps } from '@/lib/googleMapsLoader';
-import { registerCanvasBridge, type CanvasAck, type CanvasCommand } from '@/lib/magicCanvas/canvasBridge';
+import { emitOwnerAction, registerCanvasBridge, type CanvasAck, type CanvasCommand } from '@/lib/magicCanvas/canvasBridge';
 import { projectStatus, type BusinessProject, type BusinessWorld } from './businessWorld';
 import { overviewCamera, widen, type Camera } from './mapCamera';
 import { ProjectFocus, type FocusPhase, type Rect } from './ProjectFocus.web';
+import { atmosphereFor, type AtmosphereId, type ExploreMode } from './atmosphere';
+import { composeScene, visualOptions, type SceneRequest } from './composition/director';
+import { recipeFor, type Movement } from './composition/recipes';
+import { hash32, pickPresentation, type PresentationId } from './presentations/presentationRegistry';
+import { pickEntrance, type EntranceId } from './entrances/entranceRegistry';
+import { ProgressiveFluxLoader } from '@/components/ui/ProgressiveFluxLoader.web';
+import { LENS_CONTEXT, routeGuidedCommand, routeSceneSignal, type GuidedRoute, type GuidedState } from './composition/guidedRoute';
+import { SceneComposer } from './composition/SceneComposer.web';
+import { loadApprovedTitleEffects, pickTitleEffect, type TitleEffectChoice, type TitleEffectId } from './composition/titleEffects';
+import { hasWebGL2 } from '@/components/ui/titles/liquidTitle';
+import type { CompositionPlan } from '@/lib/magicCanvas/composition';
 import { projectInsight } from './projectInsight';
 import { AnimatePresence, motion } from 'motion/react';
 import { FloatingRemote, type Lens } from './FloatingRemote.web';
+import { OperationsOverview } from './OperationsOverview.web';
 import { ScheduleLens, WorkforceLens } from './Lenses.web';
 import type { ProjectContext } from './ProjectContexts.web';
 import type { TestTimVoiceState } from '@/hooks/useTestTimVoice.web';
@@ -76,14 +88,22 @@ function anchorBox(bubble: HTMLElement | null, fallback: Box): Box {
   return { left: card.left - cx, top: card.top - cy, right: card.right - cx, bottom: card.bottom - cy };
 }
 
-/** A lens change while a job is open shows THAT job's view of the lens (one entity across views, V1.2 MC-44). */
-const LENS_CONTEXT: Record<Lens, ProjectContext> = { jobs: 'overview', schedule: 'schedule', workforce: 'crew' };
+/**
+ * Composed-scene intent → the job tab it belongs to. While a scene is open the remote shows that job's tabs with this
+ * one selected (VD-09 D13); a tab click closes the scene and opens the tab, exactly like a manual click.
+ * Composed scenes always use the plain stage — one visual language (VD-09 D8, founder: "fix all this").
+ */
+/** Plain names for owner notes to Tim ("The owner is looking at the Money tab for Premier Warehouse."). */
+const TAB_NAME: Record<ProjectContext, string> = { overview: 'Overview', crew: 'Crew', schedule: 'Schedule', materials: 'Materials', money: 'Money', files: 'Files' };
+const LENS_NAME: Record<Lens, string> = { jobs: 'My Jobs', schedule: 'My Schedule', workforce: 'My Workforce' };
 
-/** CanvasScript reveal layers → project detail contexts (routes/weather have no data yet). */
-const LAYER_CONTEXT: Partial<Record<string, ProjectContext>> = {
-  progress: 'overview', people: 'crew', equipment: 'crew', schedule: 'schedule',
-  materials: 'materials', budget: 'money', evidence: 'files',
+const SCENE_TAB: Record<SceneRequest['intent'], ProjectContext> = {
+  cost_composition: 'money', compare_outcomes: 'materials', time_dependency: 'schedule', evidence: 'files', workforce_move: 'crew',
+  project_history: 'overview',
 };
+
+/** Real phases of the map coming up (Progressive Flux Loader #14831): no percentages, no timers. */
+const MAP_PHASES = [{ key: 'load', label: 'Loading the map' }, { key: 'frame', label: 'Framing your jobs' }] as const;
 
 /** Liquid-glass material shared by every bubble (glassy-liquid <glass-surface>, refracts the live map). */
 export const BUBBLE_GLASS = { material: 'regular', appearance: 'dark', radius: '18', tint: 'rgba(22,22,24,0.62)', bezel: '14' } as const; // smoky dark grey; orange is the accent, not the glass
@@ -199,16 +219,16 @@ function SchematicBubble({ p, photo, state, onSelect }: { p: BusinessProject; ph
   );
 }
 
-type Props = { world: BusinessWorld; photos: Record<string, string>; voice?: { state: TestTimVoiceState; stop: () => void } };
+type Props = { world: BusinessWorld; photos: Record<string, string>; voice?: { state: TestTimVoiceState; stop: () => void }; operationsReview?: boolean };
 
-export function JobsMap({ world, photos, voice }: Props) {
+export function JobsMap({ world, photos, voice, operationsReview = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<Map3D | null>(null);
   const markers = useRef(new Map<string, MarkerEntry>());
   const overview = useRef<Camera | null>(null);
   const flight = useRef(0);
   const revision = useRef(world.revision);
-  const [mode, setMode] = useState<MapMode>('loading');
+  const [mode, setMode] = useState<MapMode>(operationsReview ? 'schematic' : 'loading');
   const [steady, setSteady] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
@@ -217,7 +237,18 @@ export function JobsMap({ world, photos, voice }: Props) {
   modeRef.current = mode;
   // Focused project view (photo grows out of the bubble). Waiters let acks report what actually happened.
   const root = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<{ id: string; origin: Rect | null; phase: FocusPhase } | null>(null);
+  const [open, setOpen] = useState<{ id: string; origin: Rect | null; phase: FocusPhase; atmosphere: AtmosphereId; entrance: EntranceId } | null>(null);
+  /** A composed scene (Visual Direction Kit) shown over the current view — ONLY for Tim's guided commands. */
+  const [composed, setComposed] = useState<{ plan: CompositionPlan; request: SceneRequest; titleEffect: TitleEffectChoice; titleKey: string; presentation: PresentationId; recipe: Movement[]; beat: number } | null>(null);
+  /** Choreography Director memory: recent presentations / visuals / entrances (never the same one twice in a row). */
+  const recentPresentations = useRef<PresentationId[]>([]);
+  const recentVisuals = useRef<string[]>([]);
+  const recentEntrances = useRef<EntranceId[]>([]);
+  const composedRef = useRef<typeof composed>(null);
+  /** Guided atmospheres used recently — the Director avoids repeating the last one. */
+  const recentAtmospheres = useRef<AtmosphereId[]>([]);
+  /** Title effects used on recent guided scenes (the Director never repeats the last one). */
+  const recentTitles = useRef<TitleEffectId[]>([]);
   const openRef = useRef(open);
   openRef.current = open;
   const enterWaiter = useRef<(() => void) | null>(null);
@@ -400,6 +431,58 @@ export function JobsMap({ world, photos, voice }: Props) {
     ...(code ? { code } : {}),
   }), []);
 
+  /** Close a composed scene; the view underneath (map or job) is exactly what was there before. */
+  const closeComposed = useCallback(() => {
+    if (!composedRef.current) return;
+    composedRef.current = null;
+    setComposed(null);
+    revision.current += 1;
+  }, []);
+
+  /** The scene's Back button: close it and hand keyboard focus to the canvas remote (never lose focus to <body>). */
+  const backFromScene = useCallback(() => {
+    if (composedRef.current) emitOwnerAction(`The owner closed the ${composedRef.current.plan.scene} view.`);
+    closeComposed();
+    window.requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('.mcr-track button')?.focus({ preventScroll: true }));
+  }, [closeComposed]);
+
+  /** Guided only: Director → mandatory quality gate → one renderer. null = gate refused (caller shows the approved fallback). */
+  const showComposed = useCallback((request: SceneRequest): CanvasAck | null => {
+    const width = root.current?.getBoundingClientRect().width ?? 1440;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const titleSeed = `${request.intent}:${request.projectId}`;
+    // Same facts, another visual (e.g. the delay as dates or as cause and effect): primary first, never twice in a row.
+    const options = visualOptions(world, request);
+    const lastVisual = recentVisuals.current[recentVisuals.current.length - 1];
+    const fresh = options.filter((v) => v !== lastVisual);
+    const visual = options.length === 0 ? undefined
+      : lastVisual === undefined ? options[0] : (fresh.length ? fresh : options)[hash32(`visual|${titleSeed}|${revision.current}`) % (fresh.length || options.length)];
+    const gate = composeScene(world, request, { viewportWidth: width, reducedMotion: reduce, visual });
+    if (!gate.ok) return null;
+    if (visual) recentVisuals.current = [...recentVisuals.current, visual].slice(-3);
+    const presentation = pickPresentation({
+      mode: 'guided', visual: gate.plan.visual, openedRecord: request.intent === 'evidence' && !!request.evidenceIds?.length,
+      seed: `${titleSeed}:${revision.current}`, recent: recentPresentations.current, viewportWidth: width,
+    });
+    if (presentation !== 'default') recentPresentations.current = [...recentPresentations.current, presentation].slice(-6);
+    if (lensRef.current !== 'jobs') setLens('jobs');
+    if (discoverRef.current) setDiscover(null);
+    // Title effect: picked ONCE when the scene opens, from the founder's approved effects only (none approved → plain).
+    const titleKey = `${gate.plan.intent}:${gate.plan.subjectId}`;
+    const titleEffect = pickTitleEffect({
+      mode: 'guided', headline: gate.plan.headline, eligible: loadApprovedTitleEffects(), seed: titleKey, recent: recentTitles.current,
+      reducedMotion: reduce, viewportWidth: window.innerWidth, webgl2: hasWebGL2(),
+    });
+    if (titleEffect !== 'none') recentTitles.current = [...recentTitles.current, titleEffect].slice(-3);
+    // Combined experience: the recipe of components for this story; Tim starts at beat 0 (the picture).
+    const recipe = width > 900 ? recipeFor(world, request, { viewportWidth: width, reducedMotion: reduce }) : [];
+    const next = { plan: gate.plan, request, titleEffect, titleKey, presentation, recipe, beat: 0 };
+    composedRef.current = next;
+    setComposed(next);
+    revision.current += 1;
+    return ack('applied');
+  }, [ack, world]);
+
   /** The bubble's photo thumbnail, measured relative to the stage: the shared-layout source rect. */
   const photoOrigin = useCallback((id: string): Rect | null => {
     const base = root.current?.getBoundingClientRect();
@@ -409,15 +492,28 @@ export function JobsMap({ world, photos, voice }: Props) {
     return { left: thumb.left - base.left, top: thumb.top - base.top, width: thumb.width, height: thumb.height };
   }, []);
 
+  /**
+   * Navigation tickets (fixes VB-067): every navigation takes a ticket; after any await it continues only if no newer
+   * navigation started meanwhile. Without this, a slow restore (exit animation, camera flight — far slower when the
+   * browser throttles timers) finished AFTER a newer command and overwrote its state.
+   */
+  const navTicket = useRef(0);
+  /** A job counts as open only while it is entered — a job that is closing is no longer the owner's subject. */
+  const enteredJob = () => (openRef.current?.phase === 'enter' ? openRef.current : null);
+
   const waitFor = (slot: React.MutableRefObject<(() => void) | null>, ms: number) =>
     new Promise<boolean>((resolve) => {
       const timer = window.setTimeout(() => { slot.current = null; resolve(false); }, ms);
       slot.current = () => { window.clearTimeout(timer); slot.current = null; resolve(true); };
     });
 
-  const focus = useCallback(async (id: string, startContext: ProjectContext = 'overview'): Promise<CanvasAck> => {
+  /** `via`: 'manual' when the owner opens the job, 'guided' when Tim does (Guided Intelligence). */
+  const focus = useCallback(async (id: string, startContext: ProjectContext = 'overview', via: ExploreMode = 'manual'): Promise<CanvasAck> => {
     const p = byId.get(id);
     if (!p) return ack('rejected', 'UNKNOWN_TARGET');
+    const ticket = ++navTicket.current;
+    if (via === 'manual') emitOwnerAction(`The owner opened ${p.name} on the screen.`);
+    closeComposed();
     if (lensRef.current !== 'jobs') setLens('jobs');
     if (discoverRef.current) setDiscover(null);
     if (openRef.current?.id === id && openRef.current.phase === 'enter') {
@@ -427,7 +523,7 @@ export function JobsMap({ world, photos, voice }: Props) {
     }
     contextRef.current = startContext;
     setContext(startContext);
-    if (openRef.current) setOpen(null); // switching jobs: drop the old view instantly
+    if (openRef.current) { openRef.current = null; setOpen(null); } // switching jobs: drop the old view instantly
     if (!showByDefault(p)) setRevealed((prev) => new Set(prev).add(id));
     selectedRef.current = id;
     setSelectedId(id);
@@ -440,20 +536,57 @@ export function JobsMap({ world, photos, voice }: Props) {
         tilt: FOCUS_TILT,
         heading: map.current?.heading ?? 0,
       }, FOCUS_MS);
-      if (flown === 'cancelled' || selectedRef.current !== id) return ack('cancelled');
+      if (flown === 'cancelled' || selectedRef.current !== id || navTicket.current !== ticket) return ack('cancelled');
     }
-    setOpen({ id, origin: photoOrigin(id), phase: 'enter' });
+    // Chosen ONCE as the job opens and kept while the owner reads (no composition change mid-reading).
+    const atmosphere = atmosphereFor('living-project', via, { seed: `${id}:${revision.current}`, recent: recentAtmospheres.current });
+    if (via === 'guided') recentAtmospheres.current = [...recentAtmospheres.current, atmosphere].slice(-3);
+    // Enter project (wave 2): GUIDED ONLY (founder 2026-12-02: manual keeps today's exact look and motion). The job
+    // view it lands on never changes.
+    const entrance = via !== 'guided' ? 'flip' as const : pickEntrance({
+      seed: `${id}:${revision.current}`, recent: recentEntrances.current,
+      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches, hasPhoto: !!photosRef.current[p.heroAssetId],
+    });
+    if (via === 'guided') recentEntrances.current = [...recentEntrances.current, entrance].slice(-3);
+    const entering = { id, origin: photoOrigin(id), phase: 'enter' as const, atmosphere, entrance };
+    openRef.current = entering; // same-tick commands see the job as open
+    setOpen(entering);
     const entered = await waitFor(enterWaiter, 1_600);
-    if (selectedRef.current !== id) return ack('cancelled');
+    if (selectedRef.current !== id || navTicket.current !== ticket) return ack('cancelled');
     return ack(entered && flown === 'applied' ? 'applied' : 'accepted');
-  }, [ack, byId, fly, photoOrigin]);
+  }, [ack, byId, closeComposed, fly, photoOrigin]);
 
-  const restore = useCallback(async (): Promise<CanvasAck> => {
+  /** Remote tab clicked while a scene is open: close the scene and open that tab of its job — a manual action. */
+  const openSceneTab = useCallback((projectId: string, next: ProjectContext) => {
+    closeComposed();
+    if (enteredJob()?.id === projectId) {
+      navTicket.current += 1;
+      contextRef.current = next;
+      setContext(next);
+      return;
+    }
+    void focus(projectId, next, 'manual');
+  }, [closeComposed, focus]);
+  const openSceneTabNoted = useCallback((projectId: string, next: ProjectContext) => {
+    openSceneTab(projectId, next);
+    emitOwnerAction(`The owner switched to the ${TAB_NAME[next]} tab for ${byId.get(projectId)?.name ?? 'the job'}.`);
+  }, [byId, openSceneTab]);
+
+  /** `owner`: the ticket of a navigation that restores as its first step (switchLens) — newer commands cancel both. */
+  const restore = useCallback(async (owner?: number): Promise<CanvasAck> => {
+    const ticket = owner ?? ++navTicket.current;
+    closeComposed();
     if (discoverRef.current) setDiscover(null);
     const current = openRef.current;
     if (current) {
-      setOpen({ ...current, origin: photoOrigin(current.id), phase: 'exit' }); // collapse back into the bubble
+      const exiting = { ...current, origin: photoOrigin(current.id), phase: 'exit' as const };
+      // The ref changes NOW (not on the next render): a command arriving in the same tick must already see a closing
+      // job, not an open one (VB-067 — a lens change landed on the closing job's Crew tab).
+      openRef.current = exiting;
+      setOpen(exiting); // collapse back into the bubble
       await waitFor(exitWaiter, 900);
+      if (navTicket.current !== ticket) return ack('cancelled'); // a newer command owns the canvas now
+      openRef.current = null;
       setOpen(null);
     }
     selectedRef.current = null;
@@ -481,6 +614,7 @@ export function JobsMap({ world, photos, voice }: Props) {
 
   /** Show a project's supplier options on the map (from the Materials tab, or Tim: reveal suppliers / compare quotes). */
   const enterDiscover = useCallback(async (projectId: string, highlight: string[] = []): Promise<CanvasAck> => {
+    closeComposed();
     const p = byId.get(projectId);
     const comparison = p ? compareSupplierOptions(world, projectId) : null;
     if (!p || !comparison) return ack('rejected', 'NO_SUPPLIER_OPTIONS');
@@ -623,14 +757,22 @@ export function JobsMap({ world, photos, voice }: Props) {
       : root.current?.querySelector(`.mcl-wrap[data-lens="${l}"]`) ?? null;
 
   const switchLens = useCallback(async (next: Lens): Promise<CanvasAck> => {
-    if (openRef.current) {
+    closeComposed();
+    if (enteredJob()) {
+      navTicket.current += 1;
       const view = LENS_CONTEXT[next];
       contextRef.current = view;
       setContext(view);
       revision.current += 1;
       return ack('applied');
     }
-    if (selectedRef.current) await restore();
+    // A job that is still closing is finished first, then the lens changes (never the closing job's tab — VB-067).
+    // The ticket is taken BEFORE that restore: a command issued later (e.g. focus) cancels the whole lens change.
+    const ticket = ++navTicket.current;
+    if (selectedRef.current || openRef.current) {
+      await restore(ticket);
+      if (navTicket.current !== ticket) return ack('cancelled');
+    }
     const from = lensRef.current;
     if (from === next) return ack('applied');
     const base = root.current?.getBoundingClientRect();
@@ -642,6 +784,7 @@ export function JobsMap({ world, photos, voice }: Props) {
     if (!fromRects.length || !base) return ack('applied');
     // Let the next lens render and settle its first frame, then measure the real targets.
     await new Promise((r) => window.setTimeout(r, 140));
+    if (navTicket.current !== ticket) return ack('applied'); // lens already set; a newer command owns the motion
     const targets = collectMorphTargets(lensScope(next));
     const planned: Flight[] = [];
     for (const [id, rect] of fromRects) {
@@ -734,9 +877,11 @@ export function JobsMap({ world, photos, voice }: Props) {
 
   /** Show one project detail (voice: reveal / compare / present_evidence) — opens the project if needed. */
   const showContext = useCallback(async (projectId: string | null, next: ProjectContext): Promise<CanvasAck> => {
-    const target = projectId ?? openRef.current?.id ?? selectedRef.current;
+    closeComposed();
+    const target = projectId ?? enteredJob()?.id ?? selectedRef.current;
     if (!target) return ack('rejected', 'NO_PROJECT_OPEN');
-    if (openRef.current?.id !== target) return focus(target, next);
+    if (enteredJob()?.id !== target) return focus(target, next, 'guided');
+    navTicket.current += 1;
     contextRef.current = next;
     setContext(next);
     revision.current += 1;
@@ -746,48 +891,47 @@ export function JobsMap({ world, photos, voice }: Props) {
   // ── Canvas bridge: the same operations, driven by voice ────────────────
   useEffect(() => {
     if (mode === 'loading') return;
-    const dispatch = async (command: CanvasCommand): Promise<CanvasAck> => {
-      switch (command.action) {
-        case 'focus':
-        case 'camera_focus': {
-          if (!command.layer) return focus(command.targetId);
-          if (command.layer === 'suppliers') return byId.has(command.targetId) ? enterDiscover(command.targetId) : ack('rejected', 'UNKNOWN_TARGET');
-          const at = LAYER_CONTEXT[command.layer];
-          return at ? showContext(command.targetId, at) : ack('rejected', 'LAYER_NOT_AVAILABLE_YET');
+    const state = (): GuidedState => ({
+      openId: enteredJob()?.id ?? null,
+      selectedId: selectedRef.current,
+      composedProjectId: composedRef.current?.request.projectId ?? null,
+      composed: !!composedRef.current,
+    });
+    /** Execute a guided route (decided by the pure router the visual benchmark also scores). */
+    const run = async (route: GuidedRoute): Promise<CanvasAck> => {
+      switch (route.kind) {
+        case 'compose': return showComposed(route.request) ?? run(route.fallback); // gate refused → the approved view
+        case 'open': return focus(route.projectId, 'overview', 'guided');
+        case 'context': return showContext(route.projectId, route.context);
+        case 'suppliers': return enterDiscover(route.projectId, route.highlight);
+        case 'lens': return switchLens(route.lens);
+        case 'highlight': return highlight(route.targetId);
+        case 'close_scene': closeComposed(); return ack('applied'); // one step back: the exact prior view
+        case 'next_beat': {
+          // Tim's gesture: the open recipe moves to its next beat (component) on the same stage.
+          const cur = composedRef.current;
+          if (!cur) return ack('rejected', 'NO_SCENE_OPEN');
+          const next = { ...cur, beat: cur.beat + 1 };
+          composedRef.current = next;
+          setComposed(next);
+          revision.current += 1;
+          return ack('applied');
         }
-        case 'highlight': return highlight(command.targetId);
-        case 'restore_view':
-        case 'cancel': return restore();
-        case 'set_lens': return switchLens(command.lens);
-        case 'reveal': {
-          if (command.targetId && !byId.has(command.targetId)) return ack('rejected', 'UNKNOWN_TARGET');
-          if (command.layer === 'suppliers') {
-            const target = command.targetId ?? openRef.current?.id ?? selectedRef.current
-              ?? world.orders.find((o) => o.status === 'delayed')?.projectId ?? null;
-            return target ? enterDiscover(target) : ack('rejected', 'NO_PROJECT_OPEN');
-          }
-          const layer = LAYER_CONTEXT[command.layer];
-          return layer ? showContext(command.targetId ?? null, layer) : ack('rejected', 'LAYER_NOT_AVAILABLE_YET');
-        }
-        case 'compare': {
-          const quotes = world.quotes.filter((q) => command.targetIds.includes(q.id));
-          if (quotes.length !== command.targetIds.length) return ack('rejected', 'COMPARE_SUPPORTS_QUOTES_ONLY');
-          return enterDiscover(quotes[0].projectId, quotes.map((q) => q.id));
-        }
-        case 'present_evidence': {
-          const ev = world.evidence.find((e) => command.evidenceIds.includes(e.id));
-          if (!ev) return ack('rejected', 'UNKNOWN_EVIDENCE');
-          const owner = byId.has(ev.subjectId) ? ev.subjectId
-            : world.orders.find((o) => o.id === ev.subjectId)?.projectId ?? world.quotes.find((q) => q.id === ev.subjectId)?.projectId ?? null;
-          return owner ? showContext(owner, 'files') : ack('rejected', 'UNKNOWN_EVIDENCE');
-        }
-        default: return ack('rejected', 'NOT_SUPPORTED_YET');
+        case 'restore': return restore();
+        case 'reject': return ack('rejected', route.code);
       }
     };
+    const dispatch = (command: CanvasCommand): Promise<CanvasAck> => run(routeGuidedCommand(world, command, state()));
     return registerCanvasBridge({
+      compose: (signal) => run(routeSceneSignal(world, signal)),
+      // Proactive Tim: the agenda item he opens with — a gated composed scene, or the job itself.
+      lead: (scene) => (scene.intent === 'open' || !byId.has(scene.projectId)
+        ? run(byId.has(scene.projectId) ? { kind: 'open', projectId: scene.projectId } : { kind: 'reject', code: 'UNKNOWN_TARGET' })
+        : run({ kind: 'compose', request: { intent: scene.intent, projectId: scene.projectId } as SceneRequest, fallback: { kind: 'open', projectId: scene.projectId } })),
       context: async () => ({
         status: 'ok',
-        view: discoverRef.current ? 'supplier_options' : openRef.current ? 'project' : modeRef.current === 'map' ? '3d_map' : 'offline_schematic',
+        view: composedRef.current ? 'composed_scene' : discoverRef.current ? 'supplier_options' : openRef.current ? 'project' : modeRef.current === 'map' ? '3d_map' : 'offline_schematic',
+        scene: composedRef.current ? { intent: composedRef.current.plan.intent, subjectId: composedRef.current.plan.subjectId, headline: composedRef.current.plan.headline.join(' ') } : null,
         subjectId: selectedRef.current,
         lens: lensRef.current,
         projectDetail: openRef.current ? contextRef.current : null,
@@ -796,22 +940,24 @@ export function JobsMap({ world, photos, voice }: Props) {
       }),
       dispatch,
     });
-  }, [ack, byId, enterDiscover, focus, highlight, mode, restore, showContext, switchLens, visible, world]);
+  }, [ack, byId, closeComposed, enterDiscover, focus, highlight, mode, restore, showComposed, showContext, switchLens, visible, world]);
 
   const selected = selectedId ? byId.get(selectedId) ?? null : null;
   const mappedCount = visible.filter(isMapped).length;
   const openProject = open ? byId.get(open.id) ?? null : null;
   const insight = openProject
-    ? projectInsight(openProject, { schedule: world.schedule, crews: world.crews, orders: world.orders, timezone: world.timezone })
+    ? projectInsight(openProject, { schedule: world.schedule, crews: world.crews, orders: world.orders, timezone: world.timezone, budgets: world.budgets })
     : null;
   const comparison = discover ? compareSupplierOptions(world, discover.projectId) : null;
   const discoverProject = discover ? byId.get(discover.projectId) ?? null : null;
 
   return (
     <div ref={root} className="mcm" data-mode={mode} data-steady={steady} data-open={!!open} data-lens={lens} data-discover={!!discover}>
-      <div ref={host} className="mcm-host" aria-hidden={mode !== 'map'} />
+      {operationsReview
+        ? <OperationsOverview world={world} projects={visible} lens={lens} onOpen={id => { void focus(id); }} />
+        : <div ref={host} className="mcm-host" aria-hidden={mode !== 'map'} />}
 
-      {mode === 'schematic' && (
+      {!operationsReview && mode === 'schematic' && (
         <div className="mcm-schematic" role="img" aria-label="Offline map of job sites, approximate positions">
           {visible.map((p) => (
             <SchematicBubble
@@ -839,7 +985,17 @@ export function JobsMap({ world, photos, voice }: Props) {
           onEntered={() => enterWaiter.current?.()}
           onExited={() => exitWaiter.current?.()}
           onCompareSuppliers={(id) => { void enterDiscover(id); }}
+          atmosphere={open.atmosphere}
+          entrance={open.entrance}
+          strip={visible.filter((v) => v.id !== open.id).map((v) => photos[v.heroAssetId]).filter((u): u is string => !!u)}
         />
+      )}
+
+      {/* Guided only: during a Tim session the map's real loading phases show; manual keeps today's quiet fade. */}
+      {voice && voice.state !== 'idle' && mode !== 'schematic' && !(mode === 'map' && steady) && (
+        <div className="mcm-loader">
+          <ProgressiveFluxLoader phases={MAP_PHASES} current={mode === 'loading' ? 0 : 1} label="Getting your jobs ready" />
+        </div>
       )}
 
       <AnimatePresence>
@@ -867,25 +1023,45 @@ export function JobsMap({ world, photos, voice }: Props) {
         )}
       </AnimatePresence>
 
-      {discover
+      <AnimatePresence>
+        {composed && (
+          <motion.div key="composed" className="mcm-composed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.28 }}>
+            {/* One opaque stage under every scene: a scene swap cross-fades content only, never the map behind it. */}
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={`${composed.plan.intent}:${composed.plan.subjectId}:${composed.plan.headline.join(' ')}`}
+                className="mcm-composed-scene"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }}
+              >
+                <SceneComposer plan={composed.plan} photos={photos} onBack={backFromScene} titleEffect={composed.titleEffect} titleKey={composed.titleKey} presentation={composed.presentation}
+                  recipe={composed.recipe.length ? composed.recipe : undefined} beat={composed.recipe.length ? composed.beat : undefined} />
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {composed
+        ? <FloatingRemote mode="project" value={SCENE_TAB[composed.request.intent]} onChange={(next) => { openSceneTabNoted(composed.request.projectId, next); }} voice={voice} />
+        : discover
         ? <FloatingRemote mode="project" value="materials" onChange={(next) => { void exitDiscover(next); }} voice={voice} />
         : open && open.phase === 'enter'
-        ? <FloatingRemote mode="project" value={context} onChange={setContext} voice={voice} />
-        : !selected && <FloatingRemote mode="portal" value={lens} onChange={(next) => { void switchLens(next); }} voice={voice} />}
+        ? <FloatingRemote mode="project" value={context} onChange={(next) => { closeComposed(); setContext(next); emitOwnerAction(`The owner switched to the ${TAB_NAME[next]} tab for ${byId.get(open.id)?.name ?? 'the job'}.`); }} voice={voice} />
+        : !selected && <FloatingRemote mode="portal" value={lens} onChange={(next) => { void switchLens(next); emitOwnerAction(`The owner switched to the ${LENS_NAME[next]} view.`); }} voice={voice} />}
 
-      {selected && (
+      {selected && !composed && (
         <div className="mcm-back">
           <GlassButton size="small" appearance="dark" tint="rgba(204,85,0,0.18)"
-            onClick={() => { void (discover ? exitDiscover() : restore()); }}
+            onClick={() => { void (discover ? exitDiscover() : restore()); emitOwnerAction('The owner went back to all jobs.'); }}
             aria-label={discover && discoverProject ? `Back to ${discoverProject.name}` : 'Back to all jobs'}>
-            <svg slot="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {/* Text only, same glass button (founder, 2026-12-01: "All jobs without the arrow"). */}
             {discover && discoverProject ? discoverProject.name : 'All jobs'}
           </GlassButton>
         </div>
       )}
 
       {/* Keyboard and screen-reader list of every visible job (the map is pointer-first). */}
-      <nav className="mcm-list" aria-label="Jobs on the map">
+      {!operationsReview && <nav className="mcm-list" aria-label="Jobs on the map">
         <ul>
           {visible.map((p) => (
             <li key={p.id}>
@@ -895,7 +1071,7 @@ export function JobsMap({ world, photos, voice }: Props) {
             </li>
           ))}
         </ul>
-      </nav>
+      </nav>}
       <p className="mcs-sr" aria-live="polite">
         {discover && comparison && discoverProject
           ? `Supplier options for ${discoverProject.name}: ${comparison.options.length} ways to get the ${comparison.material.toLowerCase()}. Press Escape to go back.`

@@ -98,7 +98,11 @@ describe('material delay (verified P-03 regression)', () => {
     expect(byId['Q-01'].priceDeltaCents).toBe(23000); // premium $230
     expect(byId['Q-01'].profitCents).toBe(2977000); // replace $29,770
     expect(p.bestAlternative).toEqual({ id: 'Q-01', premiumCents: 23000, netAvoidedCents: 157000 }); // $1,570
-    expect(byId['Q-02'].profitCents).toBe(2856000);
+    // Pine Belt (Sat, Dec 5) arrives after your own order: the crew waits Thu, Dec 3 AND Fri, Dec 4 — two working
+    // days ($3,600), not one. $30,000 + $360 cheaper − $3,600 = $26,760 (founder fix, 2026-12-01).
+    expect(byId['Q-02'].idleDays).toBe(2);
+    expect(byId['Q-02'].profitCents).toBe(2676000);
+    expect(byId['O-03'].idleDays).toBe(1);
     expect(byId['Q-02'].profitIsUpperBound).toBe(true);
     expect(p.bestId).toBe('Q-01');
     const sc = fixture.delayScenario;
@@ -109,7 +113,7 @@ describe('material delay (verified P-03 regression)', () => {
     expect(result.status).toBe('conditional');
     expect(result.calculationVersion).toBe(CALCULATION_VERSION);
     expect(result.provenance.sourceIds).toEqual(expect.arrayContaining(['P-03', 'O-03', 'S-03', 'Q-01', 'Q-02']));
-    expect(result.paths.find((p) => p.id === 'Q-01')!.assumptions).toContain('Stock, spec and price are not confirmed yet');
+    expect(result.paths.find((p) => p.id === 'Q-01')!.assumptions).toContain('Stock, the right material and the price are not confirmed yet');
     expect(Object.isFrozen(result)).toBe(true);
   });
   it('data mutation (8 → 16 idle hours) recomputes and changes the scenario identity', () => {
@@ -167,7 +171,7 @@ describe('crew transfer what-if (both projects, non-linear)', () => {
   it('blocks a cross-trade move (shingles crew onto membrane work)', () => {
     const r = run({ fromProjectId: 'P-01', toProjectId: 'P-03', workers: 1 });
     expect(r.status).toBe('blocked');
-    expect(r.paths[0].blockers.join(' ')).toMatch(/not qualified/);
+    expect(r.paths[0].blockers.join(' ')).toMatch(/can't do/);
     expect(value(r.outcomes, 'days_saved_P-03')).toBeNull();
   });
   it('blocks emptying the source crew', () => {

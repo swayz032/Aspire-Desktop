@@ -10,6 +10,8 @@ export const jobsMapStyles = `
 .mcm { position: absolute; inset: 0; }
 .mcm-host { position: absolute; inset: 0; opacity: 0; transition: opacity 480ms cubic-bezier(0.23,1,0.32,1); }
 .mcm[data-mode="map"][data-steady="true"] .mcm-host { opacity: 1; }
+/* Progressive Flux Loader (#14831): the map's real loading phases, centred on the stage until the map is steady. */
+.mcm-loader { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; }
 .mcm-host > .mcm-map { display: block; width: 100%; height: 100%; }
 
 /* ── Spatial Bubble ─────────────────────────────────────────────── */
@@ -101,7 +103,11 @@ export const jobsMapStyles = `
 .mcm-offline { position: absolute; left: 16px; bottom: 14px; color: #8e8e93; font-size: 11.5px; }
 
 /* ── Controls ───────────────────────────────────────────────────── */
-.mcm-back { position: absolute; top: 16px; left: 16px; z-index: 3; }
+/* Top right (founder, 2026-12-01): the job's own text column starts at the top left. */
+.mcm-back { position: absolute; top: 16px; right: 16px; z-index: 3; }
+/* Guided composed scene (Visual Direction Kit): above the job view and lenses (2) and back button (3), below the remote (5). */
+.mcm-composed { position: absolute; inset: 0; z-index: 4; border-radius: inherit; overflow: hidden; background: #1b1b1d; }
+.mcm-composed-scene { position: absolute; inset: 0; }
 
 /* Keyboard / screen-reader job list: hidden until it holds focus, then shown as a glass list. */
 .mcm-list { position: absolute; left: 16px; bottom: 16px; z-index: 3; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

@@ -1,0 +1,8 @@
+{
+  "approvedBy": "founder — in chat, 2026-12-01 (\"fix all this and make sure tim scores at the required rate 60/60\"); earlier: 2026-11-30 \"execute\" on the first practice run",
+  "approvedAt": "2026-12-01",
+  "maxCredits": 4500,
+  "scope": "dev",
+  "repeat": 1,
+  "note": "Cap applies per run. Raised from 3,000 to 4,500 for the full 60-question confirmation because the v2/v3 prompt measured 65.9 credits/run (cold cache) → ≈3,950 estimated. Spent so far on 2026-12-01: targeted v2 (11) 725 credits, targeted v3 (2) 96 credits. Holdout stays sealed."
+}

@@ -1,0 +1,28 @@
+{
+  "summary": {
+    "runs": 1,
+    "passed": 0,
+    "plainEnglish": 1,
+    "credits": 37,
+    "perRun": 37,
+    "spentUnderApproval": 599,
+    "cap": 760,
+    "testsDeleted": 1
+  },
+  "results": [
+    {
+      "id": "ALLGOOD-01",
+      "what": "Nothing needs the owner: good news plainly, one look ahead",
+      "status": "failed",
+      "evaluator": "failure",
+      "why": "The agent failed to provide a concrete look ahead and instead asked an open-ended question about what the user wants to see, which violates the acceptance criteria.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "Glad to hear it. If you want, I can check the next job or pull up the schedule view."
+      ],
+      "calls": [],
+      "credits": 37
+    }
+  ]
+}

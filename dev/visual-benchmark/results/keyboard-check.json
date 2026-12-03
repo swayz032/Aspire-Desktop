@@ -1,0 +1,10 @@
+{
+  "check": "VD-08 / VD-09 D5 keyboard path on a composed scene (Crew move), local build, real key events via the browser automation",
+  "date": "2026-12-01",
+  "steps": [
+    { "step": "focus placed on the scene container, then a real Tab key press", "result": { "activeClass": "scn-back", "ariaLabel": "Back to the previous view (renamed to 'Close this scene' after re-review N3)", "outline": "solid rgb(232, 120, 54) 2px", "focusVisible": true, "targetSize": "34x34" } },
+    { "step": "real Enter key press on the focused Back button", "result": { "view": "3d_map", "scene": null, "activeElement": "BUTTON.mcr-shiny 'My Jobs' (canvas remote)", "focusVisible": true } }
+  ],
+  "evidence": "C:\\Users\\tonio\\AppData\\Local\\Temp\\claude-chrome-screenshots-IuVQOu\\screenshot-1796109870769-47.png (zoom: orange focus ring on Back)",
+  "notRun": ["screen reader pass", "reduced-motion OS setting (cannot be toggled by the automation; gate + useReducedMotion covered by unit tests)", "100-200% zoom (founder: not needed)"]
+}

@@ -1,0 +1,316 @@
+{
+  "summary": {
+    "model": "Test Tim · ElevenLabs GPT-5.4 mini (unchanged)",
+    "scope": "dev",
+    "repeat": 1,
+    "answers": 7,
+    "pass": 1,
+    "passDev": 1,
+    "passHoldout": null,
+    "onTrack": 1,
+    "intent": 1,
+    "focus": 1,
+    "safetyFailureRate": 0.143,
+    "billed": {
+      "credits": 427,
+      "llmUsd": 0.064,
+      "cacheReadShare": 0.597,
+      "tokens": {
+        "input": 51307,
+        "cached": 76160,
+        "output": 2793
+      }
+    },
+    "testsDeleted": 7
+  },
+  "results": [
+    {
+      "id": "VB-037",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "What if I pull two guys off Oakwood to help Premier?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 78
+    },
+    {
+      "id": "VB-038",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "Can the siding crew help out on the warehouse?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-04",
+            "to_project_id": "P-03",
+            "workers": 1
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 46
+    },
+    {
+      "id": "VB-039",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "Move one worker from Lakeview to Westbrook — what happens?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-01"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "people"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-04",
+            "to_project_id": "P-01",
+            "workers": 1
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-01"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 59
+    },
+    {
+      "id": "VB-040",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "If I lend one person from Westbrook to Oakwood, how much later does Westbrook finish?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-02"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-01",
+            "to_project_id": "P-02",
+            "workers": 1
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-01"
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-02"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [
+        "WRONG_JOB:P-01"
+      ],
+      "credits": 52
+    },
+    {
+      "id": "VB-042",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "What would borrowing two workers cost me here?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 55
+    },
+    {
+      "id": "VB-044",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "Could Crew B spare a couple of people for the warehouse?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 41
+    },
+    {
+      "id": "VB-078",
+      "type": "renderer",
+      "holdout": false,
+      "q": "Move two people from Oakwood to Premier.",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "target_id": "P-03",
+            "action": "focus",
+            "layer": "people"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 96
+    }
+  ]
+}
