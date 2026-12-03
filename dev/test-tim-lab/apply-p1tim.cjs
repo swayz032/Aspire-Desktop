@@ -10,18 +10,15 @@ const p = agent.prompt;
 p.prompt = fs.readFileSync(path.join(__dirname, 'prompt.md'), 'utf8');
 agent.first_message = '{{greeting}}';
 const dv = (agent.dynamic_variables ??= {}).dynamic_variable_placeholders ??= {};
-Object.assign(dv, {
-  greeting: "Morning! How's the day treating you?",
-  orient_line: 'Three things need you today, and the rest is on track. The roofing membrane for Premier Warehouse is running two days late.',
-  directory: '{"jobs":["P-03 Premier Warehouse"],"crews":["C-03 Crew C · Warehouse (membrane) on P-03"],"records":["E-07 supplier update for O-03"]}',
-});
+// Placeholders = a real session's values, generated from the records (dev/visual-benchmark/tim-placeholders.ts).
+Object.assign(dv, JSON.parse(fs.readFileSync(path.join(__dirname, 'placeholders.json'), 'utf8')));
 
 const tool = (name) => p.tools.find((t) => t.name === name);
 const cc = tool('canvas_control');
 // Typed navigation lives with the tool (spec §3.4: visual command sequences outside the persona prompt).
 cc.description = [
   "Moves the owner's screen. Call it in the same turn, BEFORE describing a job, material, supplier option, crew, schedule or money. One move per answer.",
-  'Which move: open a job with no detail asked → {action: focus, target_id}. Its money/profit → focus + layer budget. Orders/materials → layer materials. Who works on it → layer people. Its dates, or who is stuck waiting on a late delivery → layer schedule. Checking ONE record (a quote, a supplier update, a field report) → {action: present_evidence, target_ids: "<record id>"}. Choosing between alternative quotes for the job that has them → {action: compare, target_ids: "<quote id>,<quote id>"}. Where suppliers are → {action: reveal, layer: suppliers}. Every job by day → {action: set_lens, lens: schedule}; all crews → set_lens workforce; back to all jobs → {action: restore_view}.',
+  'Which move: open a job with no detail asked → {action: focus, target_id}. Its money/profit → focus + layer budget. Orders/materials → layer materials. Who works on it → layer people. Its dates, or who is stuck waiting on a late delivery → layer schedule. Is a quote confirmed, in stock or still good, how old is a price, where did a date come from, proof of a late order → present_evidence with that one record ({action: present_evidence, target_ids: "<record id>"}; each quote has its record listed next to it in the directory). Options, switch or wait, which supplier is better → compare the quotes of that job right away ({action: compare, target_ids: "<quote id>,<quote id>"}). Where suppliers are → {action: reveal, layer: suppliers}. Every job by day → {action: set_lens, lens: schedule}; all crews → set_lens workforce; back to all jobs → {action: restore_view}.',
   'Guided scenes have beats: after you have explained the current beat, {action: next_beat} moves to the next one. Never skip beats.',
   'IDs come from the directory and agenda you were given. Result status "applied" means it is on screen; anything else, say so and continue by voice.',
 ].join(' ');

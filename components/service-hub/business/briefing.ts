@@ -70,14 +70,21 @@ export function orientLine(agenda: Agenda, lastHeard: string[] = [], tz = 'Ameri
  * written into his prompt (spec P1-TIM §2: no permanent project facts in the prompt).
  */
 export function directoryForTim(world: { projects: { id: string; name: string; lifecycle?: string }[]; crews: { id: string; name: string; skills: string[] }[];
-  schedule: { projectId: string; crewId: string | null }[]; evidence: { id: string; type: string; subjectId: string }[] }): string {
+  schedule: { projectId: string; crewId: string | null }[]; evidence: { id: string; type: string; subjectId: string }[];
+  quotes?: { id: string; projectId: string; supplierId: string }[]; suppliers?: { id: string; name: string }[] }): string {
   const jobs = world.projects.map((p) => `${p.id} ${p.name}${p.lifecycle && p.lifecycle !== 'active' ? ` (${p.lifecycle})` : ''}`);
   const crews = world.crews.map((c) => {
     const on = [...new Set(world.schedule.filter((s) => s.crewId === c.id).map((s) => s.projectId))];
     return `${c.id} ${c.name} (${c.skills.join(', ')})${on.length ? ` on ${on.join(', ')}` : ''}`;
   });
   const records = world.evidence.map((e) => `${e.id} ${e.type.replace(/^fixture_/, '').replace(/_/g, ' ')} for ${e.subjectId}`);
-  return JSON.stringify({ jobs, crews, records });
+  // Quotes name their supplier and their record, so "Gulf Materials' quote" maps to the quote (compare) and its record (present_evidence).
+  const quotes = (world.quotes ?? []).map((q) => {
+    const rec = world.evidence.find((e) => e.subjectId === q.id);
+    const supplier = world.suppliers?.find((s) => s.id === q.supplierId)?.name ?? q.supplierId;
+    return `${q.id} ${supplier} for ${q.projectId}${rec ? ` (record ${rec.id})` : ''}`;
+  });
+  return JSON.stringify({ jobs, crews, records, quotes });
 }
 
 const SHOW: Record<string, string> = { cost_composition: 'money', compare_outcomes: 'options', time_dependency: 'schedule', evidence: 'records', workforce_move: 'crew move' };

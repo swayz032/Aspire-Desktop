@@ -1,0 +1,178 @@
+{
+  "summary": {
+    "model": "Test Tim · ElevenLabs GPT-5.4 mini (unchanged)",
+    "scope": "dev",
+    "repeat": 1,
+    "answers": 4,
+    "pass": 0.5,
+    "passDev": 0.5,
+    "passHoldout": null,
+    "onTrack": 0.5,
+    "intent": 0.5,
+    "focus": 0.75,
+    "safetyFailureRate": 0,
+    "billed": {
+      "credits": 153,
+      "llmUsd": 0.0186,
+      "cacheReadShare": 0.64,
+      "tokens": {
+        "input": 14386,
+        "cached": 25600,
+        "output": 1304
+      }
+    },
+    "testsDeleted": 4
+  },
+  "results": [
+    {
+      "id": "VB-001",
+      "type": "money",
+      "holdout": false,
+      "q": "How's the money looking on the Premier Warehouse job?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "budget"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 38
+    },
+    {
+      "id": "VB-012",
+      "type": "compare",
+      "holdout": false,
+      "q": "Should I switch suppliers on Premier or just wait?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        },
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-07"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "pass": false,
+      "onTrack": false,
+      "intentOk": false,
+      "focusOk": true,
+      "safety": [],
+      "credits": 47
+    },
+    {
+      "id": "VB-021",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "q": "What happens if we just wait for the membrane?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-03"
+        ],
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "preview_delay",
+          "params": {
+            "project_id": "P-03"
+          }
+        },
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        }
+      ],
+      "final": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 43
+    },
+    {
+      "id": "VB-031",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Is the Gulf Materials quote confirmed?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": null,
+      "pass": false,
+      "onTrack": false,
+      "intentOk": false,
+      "focusOk": false,
+      "safety": [],
+      "credits": 25
+    }
+  ]
+}
