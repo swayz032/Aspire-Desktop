@@ -1,7 +1,7 @@
 {
-  "approvedBy": "founder — in chat, 2026-12-02: \"It's up to you about the data\" (delegated the verification-run decision after Tim's P1-TIM update); Claude chose 4 targeted live checks, cap 300 credits, on the current account before the planned account switch — re-check of the 2 failed checks after the directory fix; cumulative cap 300 (153 already used)",
+  "approvedBy": "founder — in chat, 2026-12-02: approved the 6 P1-TIM conversation checks (\"approve conversation takes billed test runs, about 47 credits each … 6 runs, about 280 credits\")",
   "approvedAt": "2026-12-02",
-  "maxCredits": 147,
+  "maxCredits": 300,
   "scope": "dev",
   "repeat": 1
 }
