@@ -111,7 +111,7 @@ export function JobProfileCanvas({ story, session, onDecision, assets, mode, onO
         {beat.chapter === 'profile' && <ProfileCard story={story} reduce={reduce} photo={site.kind === 'photo' ? site.asset.src : null} />}
         {beat.chapter === 'progress' && (
           <>
-            <div className="jpc-ring"><RadialProgress value={story.progress} name={story.name} caption={J.progressCaption} size={200} /></div>
+            <div className="jpc-ring"><RadialProgress value={story.progress} name={story.name} caption={J.progressCaption} size={200} fillAfter={reduce ? undefined : 1.2} /></div>
             <div className="jpc-track"><GrowthStory v={story.milestones} reduce={reduce} photos={NO_PHOTOS} /></div>
           </>
         )}
