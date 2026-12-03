@@ -10,7 +10,8 @@
  * Nothing executes here — actions go to the host (Tim; approval + receipt in the app).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CUT_MS, SceneCut, cutFor, cutOrigin, cutStyles, glitchFilter, type Cut } from './cuts.web';
+import { CUT_MS, SceneCut, cutStyles, glitchFilter, type Cut } from '../../stagekit/SceneCut.web';
+import { cutFor, cutOrigin } from './moneyCuts';
 import { useReducedMotion } from 'motion/react';
 import { chooseImagery, projectPhotoProvider, stockProviderPlaceholder, type AssetSubject, type VisualAsset } from '@/lib/magicCanvas/assets';
 import { moneyStoryCopy } from '../../copy';

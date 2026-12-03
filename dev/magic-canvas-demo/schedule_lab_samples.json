@@ -1,0 +1,12 @@
+{
+  "basis": "LAB SAMPLE DATA (Creative Lab only, never on the map, tabs or production). Extra scheduled work so the Schedule story can show two real working weeks. The schedule engine computes every move, conflict and deadline check from these inputs.",
+  "tasks": [
+    { "id": "L-A1", "projectId": "P-01", "crewId": "C-01", "task": "Ridge caps and trim", "start": "2026-12-02T08:00:00-05:00", "end": "2026-12-03T16:00:00-05:00", "status": "scheduled", "dependsOn": ["S-01"] },
+    { "id": "L-B1", "projectId": "P-02", "crewId": "C-02", "task": "Deck repairs", "start": "2026-12-03T08:00:00-05:00", "end": "2026-12-04T16:00:00-05:00", "status": "scheduled", "dependsOn": ["S-02"] },
+    { "id": "L-B2", "projectId": "P-02", "crewId": "C-02", "task": "Membrane installation", "start": "2026-12-07T08:00:00-05:00", "end": "2026-12-11T16:00:00-05:00", "status": "scheduled", "dependsOn": ["L-B1"] },
+    { "id": "L-C0", "projectId": "P-03", "crewId": "C-03", "task": "Tear-off and insulation", "start": "2026-11-30T08:00:00-05:00", "end": "2026-12-02T16:00:00-05:00", "status": "in_progress", "dependsOn": [] },
+    { "id": "L-C2", "projectId": "P-03", "crewId": "C-03", "task": "Seams, flashing and edge metal", "start": "2026-12-07T08:00:00-05:00", "end": "2026-12-08T16:00:00-05:00", "status": "scheduled", "dependsOn": ["S-03"] },
+    { "id": "L-D1", "projectId": "P-04", "crewId": "C-04", "task": "Trim repairs", "start": "2026-12-03T08:00:00-05:00", "end": "2026-12-04T16:00:00-05:00", "status": "scheduled", "dependsOn": ["S-04"] },
+    { "id": "L-D2", "projectId": "P-04", "crewId": "C-04", "task": "Siding installation", "start": "2026-12-07T08:00:00-05:00", "end": "2026-12-10T16:00:00-05:00", "status": "scheduled", "dependsOn": ["L-D1"] }
+  ]
+}

@@ -1,5 +1,5 @@
 /**
- * Money canvas — SCENE CUTS (founder 2026-12-02: "we have real components for transition… you keep ignoring it";
+ * Stage kit — SCENE CUTS (shared by every guided scene; first used by Money) (founder 2026-12-02: "we have real components for transition… you keep ignoring it";
  * "movies bring surprises"). One whole scene replaces the next through a real library transition — nothing flies:
  *   Ink Blot Reveal (21st.dev #36224, entrances/InkBlotEntrance)   calm, organic — the story moving on
  *   Circular Reveal (21st.dev #35718, entrances/CircularReveal…)    focus — opens from the thing that leads there
@@ -12,10 +12,9 @@
  */
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { animate } from 'motion/react';
-import type { Beat } from '../story';
-import { inkDrops } from '../../entrances/InkBlotEntrance.web';
-import { CIRCULAR_MS } from '../../entrances/CircularRevealEntrance.web';
-import { EASE, reach } from '../../entrances/entranceRuntime';
+import { inkDrops } from '../entrances/InkBlotEntrance.web';
+import { CIRCULAR_MS } from '../entrances/CircularRevealEntrance.web';
+import { EASE, reach } from '../entrances/entranceRuntime';
 import { GlitchBands, glitchAmp, glitchFilter, rgbGlitchStyles, useGlitchClock } from '@/components/ui/RgbGlitch.web';
 
 export type CutKind = 'ink' | 'circle' | 'glitch';
@@ -26,34 +25,6 @@ export const CUT_MS: Record<CutKind, { cover: number; reveal: number }> = {
   circle: { cover: 200, reveal: CIRCULAR_MS },
   glitch: { cover: 350, reveal: 350 }, // the swap lands at the midpoint (showsNext)
 };
-
-/** Which cut carries the story from one beat to the next (null = no cut: the scene itself moves). */
-export function cutFor(from: Beat, to: Beat): CutKind | null {
-  if (from.id === to.id) return null;
-  const a = from.chapter;
-  const b = to.chapter;
-  if (a === 'option' && b === 'option') return null; // the spotlight glides along the same timeline
-  if (b === 'answer' || a === 'answer') return 'ink';
-  if ((a === 'profit' && b === 'problem') || (a === 'job' && b === 'drift')) return 'glitch';
-  if ((a === 'split' && b === 'profit') || b === 'decide') return 'circle';
-  return 'ink';
-}
-
-/** Where the cut starts (stage px): the element that leads into the next scene, else right of centre. */
-export function cutOrigin(root: HTMLElement | null, kind: CutKind, from: Beat, to: Beat): { x: number; y: number } {
-  const R = root?.getBoundingClientRect();
-  const W = R?.width ?? 1600;
-  const H = R?.height ?? 700;
-  const fallback = { x: W * 0.62, y: H * 0.46 };
-  if (!root || !R || kind === 'glitch') return fallback;
-  const sel = from.chapter === 'split' && to.chapter === 'profit' ? '[data-stream="profit"]'
-    : to.chapter === 'decide' ? (from.chapter === 'option' ? '.mm-opt[data-on="true"], .mm-opt[data-rec="true"]' : '.mm-step:last-of-type .mm-step-bar')
-      : null;
-  const el = sel ? root.querySelector(sel) : null;
-  if (!el) return fallback;
-  const r = el.getBoundingClientRect();
-  return { x: r.left - R.left + r.width / 2, y: r.top - R.top + r.height / 2 };
-}
 
 const FILL = '#131315';
 

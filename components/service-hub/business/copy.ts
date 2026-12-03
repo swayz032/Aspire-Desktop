@@ -763,3 +763,39 @@ export const historyCopy = {
     ? 'The right-hand picture is an illustration of the planned work, not a photo of the site.'
     : 'The right-hand picture is an illustration of another finish, not a photo of the site.'),
 } as const;
+
+// ── Schedule story (guided Schedule canvas, Creative Lab) ─────────────────────────────────────────────────────────
+const dayPart = (iso: string) => {
+  const h = Number(iso.slice(11, 13));
+  return Number.isFinite(h) && h >= 12 ? 'afternoon' : 'morning';
+};
+export const scheduleStoryCopy = {
+  chapters: { week: 'Your week', risk: 'What changed', ripple: 'If you wait', option: 'Your options', decide: 'Decide', watch: "What's next" } as const,
+  weekLine: (crews: number, jobs: number) => `Your ${countOf(crews, 'crew is', 'crews are')} booked on ${countOf(jobs, 'job', 'jobs')} over the next two weeks.`,
+  weekSupport: (crew: string, job: string, dayIso: string, tz: string) => `${crew} is set to put the membrane on ${job} on ${dayFull(dayIso, tz)}.`,
+  riskLine: (crew: string, material: string, needIso: string, arrivesIso: string, tz: string) =>
+    `${crew} needs the ${lowerFirst(materialShort(material))} on ${dayFull(needIso, tz)}, but it now comes on the ${dayPart(arrivesIso)} of ${dayFull(arrivesIso, tz)}.`,
+  rippleLine: (task: string, toIso: string, next: { task: string; toIso: string } | null, tz: string) =>
+    `If you wait, ${lowerFirst(task)} moves to ${dayFull(toIso, tz)}${next ? `, and ${lowerFirst(next.task)} moves to ${dayFull(next.toIso, tz)}` : ''}.`,
+  spare: (after: number, before: number, deadlineIso: string, tz: string) =>
+    after <= 0
+      ? `That leaves you no spare days before your ${dayFull(deadlineIso, tz)} deadline, down from ${numberWord(before)}.`
+      : `That leaves you ${countOf(after, 'spare day', 'spare days')} before your ${dayFull(deadlineIso, tz)} deadline, down from ${numberWord(before)}.`,
+  optionHolds: (supplier: string) => `If you switch to ${supplier}, your week stays exactly as planned.`,
+  optionMoves: (supplier: string | null, task: string, toIso: string, tz: string) =>
+    supplier ? `If you switch to ${supplier}, ${lowerFirst(task)} still moves to ${dayFull(toIso, tz)}.` : `If you wait for your order, ${lowerFirst(task)} moves to ${dayFull(toIso, tz)}.`,
+  watchLine: 'Nothing on your schedule is waiting on a late delivery.',
+  watchSupport: (job: string, deadlineIso: string, spare: number, tz: string) =>
+    spare > 0
+      ? `Your next deadline on ${job} is ${dayFull(deadlineIso, tz)}, and you have ${countOf(spare, 'spare day', 'spare days')} before it.`
+      : `Your next deadline on ${job} is ${dayFull(deadlineIso, tz)}, and the work runs right up to it.`,
+  people: (n: number) => countOf(n, 'person', 'people'),
+  deadlineTag: 'Your deadline',
+  todayTag: 'Today',
+  arrivesTag: (material: string, iso: string, tz: string) => `${materialShort(material)} arrives ${dayPart(iso)}`,
+  neededTag: 'Needed',
+  waitCost: (cents: number) => `You pay ${usd(cents)} if they wait.`,
+  spareTag: (n: number) => (n <= 0 ? 'No spare days' : `${countOf(n, 'spare day', 'spare days')}`),
+  spareBefore: (n: number) => (n <= 0 ? 'No spare days before your deadline' : `${cap(countOf(n, 'spare day', 'spare days'))} before your deadline`),
+  boardLabel: (job: string) => `Your crews' next two weeks, with ${job} in orange.`,
+} as const;

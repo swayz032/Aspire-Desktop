@@ -42,7 +42,9 @@ import { storyVisuals } from './money/visuals';
 import { MoneyStage, moneyStageStyles } from './money/MoneyStage.web';
 import { MoneyCanvas, moneyCanvasStyles } from './money/canvas/MoneyCanvas.web';
 import { labOnlyProjectIds, projectPhotoAssets, withMoneyLabSamples, type CostCategory } from './money/labSamples';
-import { applyCanvasCommand, applyDecision, followUp, timPhase, type DecisionStatus, type MoneySession } from './money/timSync';
+import { applyCanvasCommand, applyDecision, followUp, startSession, timPhase, type DecisionStatus, type MoneySession } from './money/timSync';
+import { buildScheduleStory } from './schedule/story';
+import { ScheduleCanvas, scheduleCanvasStyles } from './schedule/ScheduleCanvas.web';
 import { SceneRise } from './composition/SceneRise.web';
 import type { CanvasCommand } from '@/lib/magicCanvas/canvasBridge';
 
@@ -243,6 +245,10 @@ export function CreativeLab() {
   const moneyStory = useMemo(() => (moneyWorld && scene === 'money' ? buildMoneyStory(moneyWorld, projectId) : null), [moneyWorld, scene, projectId]);
   const moneyVisuals = useMemo(() => (moneyWorld && moneyStory ? storyVisuals(moneyWorld, moneyStory) : null), [moneyWorld, moneyStory]);
   const moneyAssets = useMemo(() => (moneyWorld ? projectPhotoAssets(moneyWorld, photos) : []), [moneyWorld, photos]);
+  // Guided Schedule (lab): the story Tim tells on the schedule; manual keeps the approved Schedule lens.
+  const schedStory = useMemo(() => (world && project ? buildScheduleStory(world, project.id) : null), [world, project]);
+  const [schedSession, setSchedSession] = useState<MoneySession>(startSession(0));
+  useEffect(() => { setSchedSession(startSession(0)); }, [project?.id]);
   const ask = (text: string) => {
     const r = moneyStory ? readQuestion(text) : null;
     if (!r || !moneyStory) { setAskNote("In the lab Tim only understands questions about materials, labor, equipment, subcontractors, the late delivery or switching."); return; }
@@ -313,7 +319,7 @@ export function CreativeLab() {
 
   return (
     <div className="cdl">
-      <style>{magicStageStyles}{projectFocusStyles}{canvasControlsStyles}{sceneComposerStyles}{presentationStyles}{entranceLabStyles}{moneyStageStyles}{moneyCanvasStyles}{labStyles}{`.cdl-entrances { position: absolute; left: 16px; bottom: 16px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(20,20,22,.82); }`}</style>
+      <style>{magicStageStyles}{projectFocusStyles}{canvasControlsStyles}{sceneComposerStyles}{presentationStyles}{entranceLabStyles}{moneyStageStyles}{moneyCanvasStyles}{scheduleCanvasStyles}{labStyles}{`.cdl-entrances { position: absolute; left: 16px; bottom: 16px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(20,20,22,.82); }`}</style>
       <div className="cdl-bar" role="toolbar" aria-label="Creative Director Lab controls">
         <span className="cdl-tag">Creative Director Lab · dev only</span>
         <div className="cdl-group" role="group" aria-label="Mode">
@@ -574,7 +580,17 @@ export function CreativeLab() {
           <>
             {mode === 'guided' && <div className="cdl-atmo" style={atmosphereStyle(guided, photos[project.heroAssetId])} aria-hidden="true" />}
             <div className="mcl-wrap" data-lens={scene}>
-              {scene === 'schedule'
+              {scene === 'schedule' && mode === 'guided' && schedStory
+                ? (
+                  <SceneRise key={`sched:${schedStory.projectId}:${replay}`} reduce={reduce}>
+                    <div className="scn" data-lab="schedule">
+                      <ScheduleCanvas story={schedStory} session={schedSession} assets={moneyAssets} mode={mode}
+                        onDecision={(o) => setSchedSession((cur) => (schedStory.money ? applyDecision(schedStory.money, cur, o, 'owner-click').session : cur))}
+                        onOwnerJump={(n) => setSchedSession((cur) => ({ ...cur, beatIndex: n }))} />
+                    </div>
+                  </SceneRise>
+                )
+                : scene === 'schedule'
                 ? <ScheduleLens world={world} projects={visible} photos={photos} onOpen={() => setScene('living-project')} />
                 : <WorkforceLens world={world} projects={visible} photos={photos} onOpen={() => setScene('living-project')} />}
             </div>
