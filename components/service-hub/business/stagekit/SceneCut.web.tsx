@@ -21,14 +21,14 @@ import { GlyphPortal, glyphPortalStyles } from '@/components/ui/GlyphPortal.web'
 import { GlitchBands, glitchAmp, glitchFilter, rgbGlitchStyles, useGlitchClock } from '@/components/ui/RgbGlitch.web';
 
 export type CutKind = 'ink' | 'circle' | 'glitch' | 'glyph';
-/** `word` is the glyph cut's word (a name; falls back to the circle when missing). */
-export type Cut = { kind: CutKind; phase: 'cover' | 'reveal'; x: number; y: number; run: number; word?: string };
+/** `word` is the glyph cut's word (a name; falls back to the circle when missing); `image` fills its letters. */
+export type Cut = { kind: CutKind; phase: 'cover' | 'reveal'; x: number; y: number; run: number; word?: string; image?: string };
 
 export const CUT_MS: Record<CutKind, { cover: number; reveal: number }> = {
   ink: { cover: 440, reveal: 720 },
   circle: { cover: 200, reveal: CIRCULAR_MS },
   glitch: { cover: 350, reveal: 350 }, // the swap lands at the midpoint (showsNext)
-  glyph: { cover: 260, reveal: 1900 }, // dark falls, then the word holds a beat and the camera dives through it
+  glyph: { cover: 420, reveal: 2200 }, // the scene dims into the name; it holds a beat, the camera dives, the photo dissolves
 };
 
 const FILL = '#131315';
@@ -74,6 +74,16 @@ export function SceneCut({ cut, stage, onAmp }: { cut: Cut | null; stage: { w: n
 
   if (!cut) return null;
   if (cut.kind === 'glitch') return <div className="mc-cut" aria-hidden="true"><GlitchBands amp={amp} seed={cut.run} /></div>;
+  if (cut.kind === 'glyph' && cut.word && cut.image) {
+    // One shot, no seams: the scene dims into the name holding the job's photo (cover), then the camera flies in (reveal).
+    return (
+      <div className="mc-cut" aria-hidden="true">
+        <motion.div className="mc-cut-fill" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: CUT_MS.glyph.cover / 1000, ease: [...EASE] }}>
+          <GlyphPortal word={cut.word} image={cut.image} stage={stage} ms={CUT_MS.glyph.reveal} runKey={cut.run} playing={cut.phase === 'reveal'} fill={FILL} />
+        </motion.div>
+      </div>
+    );
+  }
   if (cut.kind === 'glyph' && cut.word) {
     return (
       <div className="mc-cut" aria-hidden="true">
@@ -114,6 +124,7 @@ export const cutStyles = `
 .scn .mc-scene { position: absolute; inset: 0; z-index: 1; }
 .scn .mc-cut { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .scn .mc-cut-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scn .mc-cut-fill { position: absolute; inset: 0; }
 .scn .mc-cut-veil { position: absolute; inset: 0; background: ${FILL}; }
 ${rgbGlitchStyles.replace(/\.rgl-/g, '.scn .rgl-')}
 ${glyphPortalStyles}

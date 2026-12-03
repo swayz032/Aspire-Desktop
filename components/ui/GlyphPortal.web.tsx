@@ -74,54 +74,81 @@ export function measureGlyph(word: string, weight = 900, family = GLYPH_FONT): G
   return { bounds, center, target };
 }
 
+const TYPE: React.CSSProperties = { fontFamily: GLYPH_FONT, fontSize: 100, fontKerning: 'none', letterSpacing: 0 };
+
 /**
- * The portal overlay: the stage's dark with the WORD cut out of it; the camera flies through the chosen letter until
- * the scene behind fills the screen. `ms` is the whole flight; it plays once per `runKey`.
+ * The portal overlay. With `image` (the job's own photo — the original's way): the screen is the stage's dark and the
+ * photo lives INSIDE the word; the camera flies into the letter until the photo fills the screen, then the photo
+ * dissolves into the next scene. Without an image: the word is a hole straight into the next scene, with a hairline edge
+ * so it still reads on dark. `playing=false` holds the opening frame (the cut's cover); it flies once per `runKey`.
  */
-export function GlyphPortal({ word, stage, ms, runKey, fill = '#131315', edgeColor = '#CC5500', weight = 900, onDone }: {
-  word: string; stage: { w: number; h: number }; ms: number; runKey: number; fill?: string; edgeColor?: string; weight?: number; onDone?: () => void;
+export function GlyphPortal({ word, stage, ms, runKey, playing = true, image, fill = '#131315', edgeColor = 'rgba(245,245,247,.55)', weight = 900, onDone }: {
+  word: string; stage: { w: number; h: number }; ms: number; runKey: number; playing?: boolean; image?: string;
+  fill?: string; edgeColor?: string; weight?: number; onDone?: () => void;
 }) {
   const id = `gp${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const svg = useRef<SVGSVGElement | null>(null);
   const text = useRef<SVGTextElement | null>(null);
   const edge = useRef<SVGTextElement | null>(null);
+  const photo = useRef<SVGGElement | null>(null);
   const geo = useMemo(() => measureGlyph(word, weight), [word, weight]);
   const { w: W, h: H } = stage;
   useEffect(() => {
-    if (!geo || !text.current) { onDone?.(); return undefined; }
+    if (!geo || !text.current) { if (playing) onDone?.(); return undefined; }
     const { bounds, center, target } = geo;
     const startScale = Math.min((W * 0.84) / bounds.width, (H * 0.38) / bounds.height);
     const endScale = target ? Math.max(startScale, Math.hypot(W, H) / (target.radius * 1.35)) : startScale * 12;
     const place = (p: number) => {
-      // A beat of stillness so the owner reads the word, then the camera dives (the original's easing).
-      const t = clamp((p - 0.16) / 0.84);
+      // Hold so the owner reads the name, dive (the original's easing), then — with a photo — dissolve into the scene.
+      const t = image ? clamp((p - 0.14) / 0.64) : clamp((p - 0.16) / 0.84);
       const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
       const scale = Math.exp(Math.log(startScale) + Math.log(endScale / startScale) * eased);
       const blend = endScale === startScale ? 0 : (1 / scale - 1 / startScale) / (1 / endScale - 1 / startScale);
       const cx = center.x + ((target?.x ?? center.x) - center.x) * blend;
       const cy = center.y + ((target?.y ?? center.y) - center.y) * blend;
-      const roll = -4 * smooth(0.06, 0.5, t) * (1 - smooth(0.62, 0.92, t));
+      const roll = -2.5 * smooth(0.06, 0.5, t) * (1 - smooth(0.62, 0.92, t));
       const tf = `translate(${W / 2} ${H * 0.46 + H * 0.04 * eased}) scale(${scale}) rotate(${roll}) translate(${-cx} ${-cy})`;
       text.current?.setAttribute('transform', tf);
-      // The word's edge, so it reads even when the scene behind it is dark; it lets go as the camera goes in.
-      if (edge.current) { edge.current.setAttribute('transform', tf); edge.current.style.opacity = String(0.95 * (1 - smooth(0.12, 0.42, t))); }
+      if (edge.current) { edge.current.setAttribute('transform', tf); edge.current.style.opacity = String(1 - smooth(0.1, 0.4, t)); }
+      if (photo.current) {
+        // The photo drifts in slowly behind the letters (depth). At the end it sinks into the stage's dark first, and only
+        // then does the portal let go — so the next scene's words never sit on the photo (no words on images).
+        const k = 1.12 - 0.12 * eased;
+        photo.current.setAttribute('transform', `translate(${W / 2} ${H / 2}) scale(${k}) translate(${-W / 2} ${-H / 2})`);
+        photo.current.style.opacity = String(1 - smooth(0.78, 0.9, p));
+        if (svg.current) svg.current.style.opacity = String(1 - smooth(0.9, 1, p));
+      }
     };
     place(0);
+    if (!playing) return undefined;
     const c = animate(0, 1, { duration: ms / 1000, ease: 'linear', onUpdate: place, onComplete: () => onDone?.() });
     return () => c.stop();
     // One flight per run.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runKey, geo, W, H]);
+  }, [runKey, playing, geo, W, H, image]);
   return (
-    <svg className="gpt-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <svg ref={svg} className="gpt-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
-          <rect width={W} height={H} fill="white" />
-          <text ref={text} x={0} y={0} fill="black" style={{ fontFamily: GLYPH_FONT, fontWeight: weight, fontSize: 100, fontKerning: 'none', letterSpacing: 0 }}>{word}</text>
+          <rect width={W} height={H} fill={image ? 'black' : 'white'} />
+          <text ref={text} x={0} y={0} fill={image ? 'white' : 'black'} style={{ ...TYPE, fontWeight: weight }}>{word}</text>
         </mask>
       </defs>
-      <rect width={W} height={H} fill={fill} mask={`url(#${id}m)`} />
-      <text ref={edge} x={0} y={0} fill="none" stroke={edgeColor} strokeWidth={1.5} vectorEffect="non-scaling-stroke"
-        style={{ fontFamily: GLYPH_FONT, fontWeight: weight, fontSize: 100, fontKerning: 'none', letterSpacing: 0 }}>{word}</text>
+      {image ? (
+        <>
+          <rect width={W} height={H} fill={fill} />
+          <g mask={`url(#${id}m)`}>
+            <g ref={photo}><image href={image} x={0} y={0} width={W} height={H} preserveAspectRatio="xMidYMid slice" /></g>
+            {/* The stage's grade over the photo, so the letters sit in the scene instead of glowing out of it. */}
+            <rect width={W} height={H} fill="#000" opacity={0.18} />
+          </g>
+        </>
+      ) : (
+        <>
+          <rect width={W} height={H} fill={fill} mask={`url(#${id}m)`} />
+          <text ref={edge} x={0} y={0} fill="none" stroke={edgeColor} strokeWidth={1} vectorEffect="non-scaling-stroke" style={{ ...TYPE, fontWeight: weight }}>{word}</text>
+        </>
+      )}
     </svg>
   );
 }

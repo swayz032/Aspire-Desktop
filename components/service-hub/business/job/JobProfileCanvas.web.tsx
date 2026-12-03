@@ -68,13 +68,17 @@ export function JobProfileCanvas({ story, session, onDecision, assets, mode, onO
   const [glitch, setGlitch] = useState(0);
   const [shotGen, setShotGen] = useState(0);
   const runs = useRef(0);
+  const providers = useMemo(() => [projectPhotoProvider(assets)], [assets]);
+  const site = chooseImagery({ subject: 'site', projectId: story.projectId }, providers);
+  // The job's own photo fills the letters of its name on the way in (the same picture as the opening shot).
+  const siteSrc = site.kind === 'photo' ? site.asset.src : null;
   useEffect(() => {
     if (shown === wanted) return undefined;
     const kind = reduce ? null : jobCutFor(story, story.beats[shown], story.beats[wanted]);
     if (!kind) { setShown(wanted); return undefined; }
     runs.current += 1;
     const R = root.current?.getBoundingClientRect();
-    setCut({ kind, phase: 'cover', x: (R?.width ?? 1600) * 0.62, y: (R?.height ?? 700) * 0.5, run: runs.current, word: portalWord(story.name) ?? undefined });
+    setCut({ kind, phase: 'cover', x: (R?.width ?? 1600) * 0.62, y: (R?.height ?? 700) * 0.5, run: runs.current, word: portalWord(story.name) ?? undefined, image: siteSrc ?? undefined });
     const t1 = window.setTimeout(() => { setShown(wanted); setShotGen((g) => g + 1); setCut((c) => (c ? { ...c, phase: 'reveal' } : c)); }, CUT_MS[kind].cover);
     const t2 = window.setTimeout(() => setCut(null), CUT_MS[kind].cover + CUT_MS[kind].reveal + 40);
     return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
@@ -93,8 +97,6 @@ export function JobProfileCanvas({ story, session, onDecision, assets, mode, onO
     return () => window.clearInterval(id);
   }, [beat.chapter, shotGen, reduce, story.folder]);
 
-  const providers = useMemo(() => [projectPhotoProvider(assets)], [assets]);
-  const site = chooseImagery({ subject: 'site', projectId: story.projectId }, providers);
   const money = story.money;
   const moneyDecide = money?.beats.find((b) => b.chapter === 'decide') ?? null;
   const moneyShot = money && moneyDecide ? composeShot(money, moneyDecide, (subject) => chooseImagery({ subject, projectId: story.projectId }, providers)) : null;
