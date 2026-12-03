@@ -2,15 +2,16 @@
  * Glyph Portal © 2026 Christian Katzmann. MIT. (21st.dev "glyph-portal"; origin UsefulPortal.astro on https://ktzm.dk.)
  * "A scroll-driven camera through live type. Keep this notice with copies."
  *
- * Adapted for Aspire as a SCENE CUT (Magic Canvas, founder 2026-12-02: "this a good transition too"):
- *   Kept: the word as a live SVG text shape; `interior` — the largest solid patch of ink in a letter, found in linear
- *   time, so the camera can fly THROUGH a letter (works in O, S, Ø); the exponential zoom with the camera centre
- *   blending from the word to that letter; the small camera bank (roll) on the way in.
- *   Changed: no scroll — Tim's beat drives it (guided is hands-free), so the camera runs on a timer `progress` 0→1;
- *   no letter picker, captions, caption links, fonts fetched or default green field; the word is a HOLE in the stage's
- *   own dark, and the next scene shows through it (an SVG mask, so it works on any HTML scene); reduced motion → none.
+ * Adapted for Aspire as a SCENE CUT (Magic Canvas; founder 2026-12-03: "the camera is supposed to fly through the
+ * Premier Warehouse title on the screen as a transition"; "on the component preview they use no see-through"):
+ *   Kept: `interior` — the largest solid patch of ink in a letter, found in linear time — so the camera flies INTO a
+ *   letter's solid body; the exponential zoom with the camera centre blending onto that letter (the original's easing
+ *   and blend); solid letters, nothing seen through them (as in the original's preview).
+ *   Changed: no scroll and no word of its own — the camera flies through the title ALREADY ON SCREEN (its real font,
+ *   size and place, measured from the DOM), carrying the whole shot with it; nothing dims. Only once the letter is
+ *   bigger than the screen does its white ease into the stage's ground, so the next scene rises out of the letter with
+ *   no white flash. Timed by Tim's beat (guided is hands-free). Reduced motion → the host skips the cut.
  */
-import React, { useEffect, useId, useMemo, useRef } from 'react';
 import { animate } from 'motion/react';
 
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
@@ -50,13 +51,17 @@ function interior(context: CanvasRenderingContext2D, char: string, font: string)
 
 export type GlyphGeometry = { bounds: { x: number; y: number; width: number; height: number }; center: { x: number; y: number }; target: Ink | null };
 
-/** Measures the word at 100px and picks the letter with the largest solid patch (the way through). */
-export function measureGlyph(word: string, weight = 900, family = GLYPH_FONT): GlyphGeometry | null {
+/**
+ * Measures `word` at 100px in the given font (and letter spacing, in px at 100px) and picks the letter with the largest
+ * solid patch — the way through. Coordinates: text origin at (0, 0) on the baseline.
+ */
+export function measureGlyph(word: string, weight: string | number = 900, family = GLYPH_FONT, spacing100 = 0): GlyphGeometry | null {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
   context.font = `${weight} 100px ${family}`;
+  (context as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${spacing100}px`;
   const metrics = context.measureText(word);
   const bounds = { x: -metrics.actualBoundingBoxLeft, y: -metrics.actualBoundingBoxAscent,
     width: metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight, height: metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent };
@@ -66,7 +71,7 @@ export function measureGlyph(word: string, weight = 900, family = GLYPH_FONT): G
   const candidates: Ink[] = [];
   let offset = 0;
   for (const char of Array.from(word)) {
-    const found = interior(context, char, `${weight} 300px ${family}`);
+    const found = char.trim() ? interior(context, char, `${weight} 300px ${family}`) : null;
     if (found) candidates.push({ ...found, x: found.x + advances[offset], index: offset });
     offset += char.length;
   }
@@ -74,85 +79,82 @@ export function measureGlyph(word: string, weight = 900, family = GLYPH_FONT): G
   return { bounds, center, target };
 }
 
-const TYPE: React.CSSProperties = { fontFamily: GLYPH_FONT, fontSize: 100, fontKerning: 'none', letterSpacing: 0 };
+const rgb = (c: string): [number, number, number] => {
+  const hex = c.trim().match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (hex) return [parseInt(hex[1], 16), parseInt(hex[2], 16), parseInt(hex[3], 16)];
+  const m = c.match(/\d+(\.\d+)?/g);
+  return m && m.length >= 3 ? [+m[0], +m[1], +m[2]] : [245, 245, 247];
+};
+
+/** Where the camera goes: the title's text node, its scene layer and the letter to fly into (scene coordinates). */
+export type TitleFlight = { text: HTMLElement; scene: HTMLElement; point: { x: number; y: number }; radius: number; from: [number, number, number] };
 
 /**
- * The portal overlay. With `image` (the job's own photo — the original's way): the screen is the stage's dark and the
- * photo lives INSIDE the word; the camera flies into the letter until the photo fills the screen, then the photo
- * dissolves into the next scene. Without an image: the word is a hole straight into the next scene, with a hairline edge
- * so it still reads on dark. `playing=false` holds the opening frame (the cut's cover); it flies once per `runKey`.
+ * Finds the title on screen and the solid spot inside its best letter. `titleSelector` holds the title text; `scene` is
+ * the layer that moves (the whole shot). Null when there is no title to fly through.
  */
-export function GlyphPortal({ word, stage, ms, runKey, playing = true, image, fill = '#131315', edgeColor = 'rgba(245,245,247,.55)', weight = 900, onDone }: {
-  word: string; stage: { w: number; h: number }; ms: number; runKey: number; playing?: boolean; image?: string;
-  fill?: string; edgeColor?: string; weight?: number; onDone?: () => void;
-}) {
-  const id = `gp${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const svg = useRef<SVGSVGElement | null>(null);
-  const text = useRef<SVGTextElement | null>(null);
-  const edge = useRef<SVGTextElement | null>(null);
-  const photo = useRef<SVGGElement | null>(null);
-  const geo = useMemo(() => measureGlyph(word, weight), [word, weight]);
-  const { w: W, h: H } = stage;
-  useEffect(() => {
-    if (!geo || !text.current) { if (playing) onDone?.(); return undefined; }
-    const { bounds, center, target } = geo;
-    const startScale = Math.min((W * 0.84) / bounds.width, (H * 0.38) / bounds.height);
-    const endScale = target ? Math.max(startScale, Math.hypot(W, H) / (target.radius * 1.35)) : startScale * 12;
-    const place = (p: number) => {
-      // Hold so the owner reads the name, dive (the original's easing), then — with a photo — dissolve into the scene.
-      const t = image ? clamp((p - 0.14) / 0.64) : clamp((p - 0.16) / 0.84);
-      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-      const scale = Math.exp(Math.log(startScale) + Math.log(endScale / startScale) * eased);
-      const blend = endScale === startScale ? 0 : (1 / scale - 1 / startScale) / (1 / endScale - 1 / startScale);
-      const cx = center.x + ((target?.x ?? center.x) - center.x) * blend;
-      const cy = center.y + ((target?.y ?? center.y) - center.y) * blend;
-      const roll = -2.5 * smooth(0.06, 0.5, t) * (1 - smooth(0.62, 0.92, t));
-      const tf = `translate(${W / 2} ${H * 0.46 + H * 0.04 * eased}) scale(${scale}) rotate(${roll}) translate(${-cx} ${-cy})`;
-      text.current?.setAttribute('transform', tf);
-      if (edge.current) { edge.current.setAttribute('transform', tf); edge.current.style.opacity = String(1 - smooth(0.1, 0.4, t)); }
-      if (photo.current) {
-        // The photo drifts in slowly behind the letters (depth). At the end it sinks into the stage's dark first, and only
-        // then does the portal let go — so the next scene's words never sit on the photo (no words on images).
-        const k = 1.12 - 0.12 * eased;
-        photo.current.setAttribute('transform', `translate(${W / 2} ${H / 2}) scale(${k}) translate(${-W / 2} ${-H / 2})`);
-        photo.current.style.opacity = String(1 - smooth(0.78, 0.9, p));
-        if (svg.current) svg.current.style.opacity = String(1 - smooth(0.9, 1, p));
-      }
-    };
-    place(0);
-    if (!playing) return undefined;
-    const c = animate(0, 1, { duration: ms / 1000, ease: 'linear', onUpdate: place, onComplete: () => onDone?.() });
-    return () => c.stop();
-    // One flight per run.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runKey, playing, geo, W, H, image]);
-  return (
-    <svg ref={svg} className="gpt-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
-          <rect width={W} height={H} fill={image ? 'black' : 'white'} />
-          <text ref={text} x={0} y={0} fill={image ? 'white' : 'black'} style={{ ...TYPE, fontWeight: weight }}>{word}</text>
-        </mask>
-      </defs>
-      {image ? (
-        <>
-          <rect width={W} height={H} fill={fill} />
-          <g mask={`url(#${id}m)`}>
-            <g ref={photo}><image href={image} x={0} y={0} width={W} height={H} preserveAspectRatio="xMidYMid slice" /></g>
-            {/* The stage's grade over the photo, so the letters sit in the scene instead of glowing out of it. */}
-            <rect width={W} height={H} fill="#000" opacity={0.18} />
-          </g>
-        </>
-      ) : (
-        <>
-          <rect width={W} height={H} fill={fill} mask={`url(#${id}m)`} />
-          <text ref={edge} x={0} y={0} fill="none" stroke={edgeColor} strokeWidth={1} vectorEffect="non-scaling-stroke" style={{ ...TYPE, fontWeight: weight }}>{word}</text>
-        </>
-      )}
-    </svg>
-  );
+export function aimAtTitle(scene: HTMLElement, titleSelector: string): TitleFlight | null {
+  const holder = scene.querySelector(titleSelector);
+  if (!holder || typeof document === 'undefined') return null;
+  const walker = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT);
+  let node: Node | null = walker.nextNode();
+  while (node && !node.textContent?.trim()) node = walker.nextNode();
+  const text = node?.parentElement;
+  if (!node || !text) return null;
+  const cs = getComputedStyle(text);
+  const size = parseFloat(cs.fontSize);
+  const spacing = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
+  const word = node.textContent ?? '';
+  const geo = measureGlyph(word, cs.fontWeight, cs.fontFamily, (spacing * 100) / size);
+  if (!geo?.target || !size) return null;
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const r = range.getBoundingClientRect();
+  const S = scene.getBoundingClientRect();
+  const probe = document.createElement('canvas').getContext('2d');
+  if (!probe) return null;
+  probe.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+  const ascent = probe.measureText(word).fontBoundingBoxAscent;
+  const k = size / 100;
+  const origin = { x: r.left - S.left, y: r.top - S.top + ascent };
+  return { text, scene, point: { x: origin.x + geo.target.x * k, y: origin.y + geo.target.y * k }, radius: geo.target.radius * k, from: rgb(cs.color) };
 }
 
-export const glyphPortalStyles = `
-.scn .gpt-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-`;
+/**
+ * The flight: the whole shot pushes into the title's letter (nothing dims, nothing shows through) until the letter's
+ * solid body fills the screen; as it outgrows the screen its colour eases into `ground`. Returns a stop that puts the
+ * scene back exactly as it was (call it in a layout effect, before the next scene paints).
+ */
+/** `chrome`: on-screen controls (chapter rail, chips) that step aside during the flight and come back on landing. */
+export function flyThroughTitle(f: TitleFlight, ms: number, ground: string, chrome: readonly HTMLElement[] = []): () => void {
+  const { scene, text, point: P, radius } = f;
+  const W = scene.clientWidth;
+  const H = scene.clientHeight;
+  const reach = Math.hypot(W, H) / 2;
+  const end = Math.max(2, (reach * 1.1) / radius);
+  const d = { x: W / 2 - P.x, y: H / 2 - P.y };
+  const to = rgb(ground);
+  scene.style.transformOrigin = `${P.x}px ${P.y}px`;
+  const place = (p: number) => {
+    const t = clamp((p - 0.06) / 0.94);
+    // Accelerating, like flying in: an easy push while the title is readable, then fast through the letter — the flight
+    // ends the moment the letter covers the screen (no crawling inside it).
+    const eased = t ** 1.8;
+    const s = Math.exp(Math.log(end) * eased);
+    const k = (1 - 1 / s) / (1 - 1 / end);
+    scene.style.transform = `translate(${(d.x * k).toFixed(2)}px, ${(d.y * k).toFixed(2)}px) scale(${s.toFixed(4)})`;
+    // The letter keeps its own white while it can still be read; it takes the stage's ground only as it fills the screen.
+    const c = smooth(0.75, 1.1, (radius * s) / reach);
+    text.style.color = `rgb(${f.from.map((v, i) => Math.round(v + (to[i] - v) * c)).join(',')})`;
+  };
+  place(0);
+  for (const el of chrome) { el.style.transition = 'opacity 220ms ease'; el.style.opacity = '0'; }
+  const run = animate(0, 1, { duration: ms / 1000, ease: 'linear', onUpdate: place });
+  return () => {
+    run.stop();
+    scene.style.transform = '';
+    scene.style.transformOrigin = '';
+    text.style.color = '';
+    for (const el of chrome) { el.style.transition = 'opacity 420ms ease 200ms'; el.style.opacity = ''; }
+  };
+}

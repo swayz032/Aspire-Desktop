@@ -2,7 +2,7 @@
  * Job profile canvas — the guided way into a job (the approved manual job view never changes). Tim performs every
  * gesture; the owner never has to touch anything:
  *   open      the job's own photo as the opening shot + its name gathering out of dust (Particle Title)
- *             → profile through the Glyph Portal: the job's name is cut out of the dark and the camera flies through it
+ *             → profile through the Glyph Portal: the camera flies into the job's name on the opening shot itself
  *   profile   the job's glass profile card (Glassmorphism Portfolio technique, as in Glass Crews): what it is on the
  *             left, who and what's next on the right — no picture behind any words
  *   progress  Radial Progress fills to the reported percent; the Growth Story Timeline walks to the deadline
@@ -37,19 +37,14 @@ import type { JobBeat, JobProfileStory } from './story';
 
 const NO_PHOTOS: Record<string, string> = {};
 
-/** The word the camera flies through: the job's first name word ("Maple Court" → "MAPLE"), short enough to read. */
-export function portalWord(name: string): string | null {
-  const w = name.trim().split(/\s+/)[0]?.replace(/[^A-Za-z0-9&]/g, '') ?? '';
-  return w.length >= 2 && w.length <= 10 ? w.toUpperCase() : null;
-}
-
 export function jobCutFor(story: JobProfileStory, from: JobBeat, to: JobBeat): CutKind | null {
   if (from.id === to.id) return null;
   if (from.chapter === 'journal' && to.chapter === 'journal') {
     // Turning a page is the carousel's own move — except the page that brings the bad news, which glitches in.
     return story.journal.items[to.inner ?? 0]?.highlighted ? 'glitch' : null;
   }
-  if (from.chapter === 'open' && to.chapter === 'profile') return portalWord(story.name) ? 'glyph' : 'ink';
+  // The camera flies through the job's name on the opening shot (only when that title is on screen).
+  if (from.chapter === 'open' && to.chapter === 'profile') return story.money ? 'glyph' : 'ink';
   if (to.chapter === 'record' || to.chapter === 'decide') return 'circle';
   return 'ink';
 }
@@ -70,15 +65,13 @@ export function JobProfileCanvas({ story, session, onDecision, assets, mode, onO
   const runs = useRef(0);
   const providers = useMemo(() => [projectPhotoProvider(assets)], [assets]);
   const site = chooseImagery({ subject: 'site', projectId: story.projectId }, providers);
-  // The job's own photo fills the letters of its name on the way in (the same picture as the opening shot).
-  const siteSrc = site.kind === 'photo' ? site.asset.src : null;
   useEffect(() => {
     if (shown === wanted) return undefined;
     const kind = reduce ? null : jobCutFor(story, story.beats[shown], story.beats[wanted]);
     if (!kind) { setShown(wanted); return undefined; }
     runs.current += 1;
     const R = root.current?.getBoundingClientRect();
-    setCut({ kind, phase: 'cover', x: (R?.width ?? 1600) * 0.62, y: (R?.height ?? 700) * 0.5, run: runs.current, word: portalWord(story.name) ?? undefined, image: siteSrc ?? undefined });
+    setCut({ kind, phase: 'cover', x: (R?.width ?? 1600) * 0.62, y: (R?.height ?? 700) * 0.5, run: runs.current });
     const t1 = window.setTimeout(() => { setShown(wanted); setShotGen((g) => g + 1); setCut((c) => (c ? { ...c, phase: 'reveal' } : c)); }, CUT_MS[kind].cover);
     const t2 = window.setTimeout(() => setCut(null), CUT_MS[kind].cover + CUT_MS[kind].reveal + 40);
     return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
@@ -138,10 +131,9 @@ export function JobProfileCanvas({ story, session, onDecision, assets, mode, onO
         {beat.chapter === 'needs' || beat.chapter === 'calm'
           ? null
           : beat.chapter === 'journal' ? <p className="mny-sr" aria-live="polite">{beat.line}</p>
-          : cut?.kind === 'glyph' && cut.phase === 'reveal' ? null // Tim's line waits until the camera is through the name (no words seen through letters)
           : <Say key={`say${shotGen}`} beat={{ ...beat, chapter: 'job' } as never} reduce={reduce} place={say} rolling hideSupport={beat.chapter === 'decide'} quietLine={beat.chapter === 'open'} />}
       </div>
-      <SceneCut cut={cut} stage={stage} onAmp={setGlitch} />
+      <SceneCut cut={cut} stage={stage} onAmp={setGlitch} scene={root} />
       <StoryRail beats={story.beats.map((b) => ({ chapter: b.chapter }))} beatIndex={wanted}
         chapterLabel={(c) => J.chapters[c as keyof typeof J.chapters] ?? c} onJump={onOwnerJump} ariaLabel="Job story chapters" />
       {story.demo && <span className="mny-chip">Sample data</span>}
