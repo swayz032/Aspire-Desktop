@@ -21,24 +21,35 @@ import { pathToFileURL } from 'node:url';
 import { logger } from '../logger';
 import { createEngineTools } from './testTimEngineTools';
 import { buildAgenda } from '../../components/service-hub/business/agenda';
-import { agendaForTim, briefingLine, leadItem } from '../../components/service-hub/business/briefing';
+import { agendaForTim, briefingLine, directoryForTim, greetingLine, leadItem, orientLine } from '../../components/service-hub/business/briefing';
 import type { BusinessWorld } from '../../components/service-hub/business/businessWorld';
 
 /**
  * Proactive Tim (spec §4.2): the opening briefing and the agenda Tim leads from, built from the same lab world his tools
  * read. `lastHeard` = agenda item ids the owner already heard (so Tim leads with what is new). Pure, no provider call.
  */
-export function sessionBriefing(world: BusinessWorld, lastHeard: string[]) {
+export function sessionBriefing(world: BusinessWorld, lastHeard: string[], recentGreetings: string[] = []) {
   const agenda = buildAgenda(world);
   const lead = leadItem(agenda, lastHeard);
   return {
-    dynamicVariables: { briefing_line: briefingLine(agenda, lastHeard, world.timezone), agenda: agendaForTim(agenda) },
+    // P1-TIM §3.2: greet and wait (greeting), THEN orient (orient_line); facts come from the records at runtime (§2).
+    dynamicVariables: {
+      greeting: greetingLine(agenda.asOf, world.timezone, { returning: lastHeard.length > 0, recent: recentGreetings }),
+      orient_line: orientLine(agenda, lastHeard, world.timezone),
+      briefing_line: briefingLine(agenda, lastHeard, world.timezone),
+      agenda: agendaForTim(agenda),
+      directory: directoryForTim(world as unknown as Parameters<typeof directoryForTim>[0]),
+    },
     lead: lead ? { itemId: lead.id, scene: lead.scene, jobId: lead.subjectId } : null,
     agendaIds: agenda.items.map((i) => i.id),
   };
 }
 
 /** Accepts only a short list of agenda-id-shaped strings; anything else is ignored (never trusted, never echoed). */
+const readRecentGreetings = (body: unknown): string[] => {
+  const raw = (body as { recentGreetings?: unknown } | null)?.recentGreetings;
+  return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string' && x.length <= 120).slice(0, 6) : [];
+};
 const readLastHeard = (body: unknown): string[] => {
   const raw = (body as { lastHeard?: unknown } | null)?.lastHeard;
   return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string' && /^[a-z_]+:[A-Za-z0-9:_|-]{1,80}$/.test(x)).slice(0, 20) : [];
@@ -205,11 +216,11 @@ export function createTestTimRouter(
       res.setHeader('Cache-Control', 'no-store');
       let briefing: ReturnType<typeof sessionBriefing>;
       try {
-        briefing = sessionBriefing(JSON.parse(readFileSync(join(LAB_DIR, 'demo_world.json'), 'utf8')) as BusinessWorld, readLastHeard(req.body));
+        briefing = sessionBriefing(JSON.parse(readFileSync(join(LAB_DIR, 'demo_world.json'), 'utf8')) as BusinessWorld, readLastHeard(req.body), readRecentGreetings(req.body));
       } catch (err) {
         // The session still works; Tim says plainly that he is catching up instead of inventing a briefing.
         logger.warn('[TestTim] briefing unavailable', { correlationId, error: err instanceof Error ? err.message : 'unknown' });
-        briefing = { dynamicVariables: { briefing_line: "Hi! Give me a second — I'm still pulling up today's picture.", agenda: '{"items":[],"onTrack":[],"allGood":false}' }, lead: null, agendaIds: [] };
+        briefing = { dynamicVariables: { greeting: 'Hi! Give me a second.', orient_line: "I'm still pulling up today's picture.", briefing_line: "Hi! Give me a second — I'm still pulling up today's picture.", agenda: '{"items":[],"onTrack":[],"allGood":false}', directory: '{"jobs":[],"crews":[],"records":[]}' }, lead: null, agendaIds: [] };
       }
       return res.json({ signedUrl: data.signed_url, maxSeconds: TEST_TIM_MAX_SECONDS, ...briefing });
     } catch {

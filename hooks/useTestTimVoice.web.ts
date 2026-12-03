@@ -29,19 +29,30 @@ const cleanIds = (value: unknown): string[] =>
 function readLastHeard(): string[] {
   try { return cleanIds(JSON.parse(window.localStorage.getItem(LAST_HEARD_KEY) ?? '[]')); } catch { return []; }
 }
+/** Greetings Tim used lately on this browser, so the next one is fresh (spec P1-TIM §3.2). Never sent anywhere else. */
+const GREETINGS_KEY = 'aspire.testTim.greetings.v1';
+function readRecentGreetings(): string[] {
+  try { const v = JSON.parse(window.localStorage.getItem(GREETINGS_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length <= 120).slice(-6) : []; } catch { return []; }
+}
+function rememberGreeting(g: string): void {
+  try { window.localStorage.setItem(GREETINGS_KEY, JSON.stringify([...readRecentGreetings(), g].slice(-6))); } catch { /* storage blocked: greetings may repeat */ }
+}
 function saveLastHeard(ids: string[]): void {
   try { window.localStorage.setItem(LAST_HEARD_KEY, JSON.stringify(cleanIds(ids))); } catch { /* storage blocked: Tim simply re-reads the full agenda next time */ }
 }
 
 /** Same words the server uses when it can't build the agenda — Tim still opens warmly, never with a question. */
 const FALLBACK_BRIEFING = {
+  greeting: 'Hi! Give me a second.',
+  orient_line: 'I’m still pulling up today’s picture.',
   briefing_line: 'Hi! Give me a second — I’m still pulling up today’s picture.',
   agenda: '{"items":[],"onTrack":[],"allGood":false}',
+  directory: '{"jobs":[],"crews":[],"records":[]}',
 };
 type LeadScene = { intent: string; projectId: string };
 type SessionResponse = {
   signedUrl?: string; maxSeconds?: number; error?: string;
-  dynamicVariables?: { briefing_line?: unknown; agenda?: unknown };
+  dynamicVariables?: { greeting?: unknown; orient_line?: unknown; briefing_line?: unknown; agenda?: unknown; directory?: unknown };
   lead?: { itemId?: string; scene?: LeadScene | null; jobId?: string } | null;
   agendaIds?: unknown;
 };
@@ -107,7 +118,7 @@ export function useTestTimVoice(active: boolean) {
       const response = await authenticatedFetch('/api/dev/test-tim/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lastHeard: readLastHeard() }),
+        body: JSON.stringify({ lastHeard: readLastHeard(), recentGreetings: readRecentGreetings() }),
         signal: controller.signal,
       });
       const data = (await response.json().catch(() => null)) as SessionResponse | null;
@@ -129,10 +140,15 @@ export function useTestTimVoice(active: boolean) {
       let conversation: ConversationSession | null = null;
       const isCurrent = () => conversation !== null && session.current === conversation;
       const dv = data.dynamicVariables;
+      const str = (v: unknown, fallback: string) => (typeof v === 'string' && v ? v : fallback);
       const dynamicVariables = {
-        briefing_line: typeof dv?.briefing_line === 'string' && dv.briefing_line ? dv.briefing_line : FALLBACK_BRIEFING.briefing_line,
-        agenda: typeof dv?.agenda === 'string' && dv.agenda ? dv.agenda : FALLBACK_BRIEFING.agenda,
+        greeting: str(dv?.greeting, FALLBACK_BRIEFING.greeting),
+        orient_line: str(dv?.orient_line, FALLBACK_BRIEFING.orient_line),
+        briefing_line: str(dv?.briefing_line, FALLBACK_BRIEFING.briefing_line),
+        agenda: str(dv?.agenda, FALLBACK_BRIEFING.agenda),
+        directory: str(dv?.directory, FALLBACK_BRIEFING.directory),
       };
+      rememberGreeting(dynamicVariables.greeting);
       conversation = await Conversation.startSession({
         signedUrl: data.signedUrl,
         connectionType: 'websocket',

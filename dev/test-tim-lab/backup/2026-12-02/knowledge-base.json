@@ -1,0 +1,38 @@
+[
+  {
+    "type": "text",
+    "name": "Test Tim (dev) 01-company-projects",
+    "id": "XL9ZJX3xdhoJsNeNxyaH",
+    "usage_mode": "auto"
+  },
+  {
+    "type": "text",
+    "name": "Test Tim (dev) 02-workforce-schedule-equipment",
+    "id": "dZvZWmU730Q3PxtSgwYb",
+    "usage_mode": "auto"
+  },
+  {
+    "type": "text",
+    "name": "Test Tim (dev) 03-project-budgets",
+    "id": "CxuCr5QNMZS0fzkRZn36",
+    "usage_mode": "auto"
+  },
+  {
+    "type": "text",
+    "name": "Test Tim (dev) 04-materials-and-research",
+    "id": "hqswey8vV0pXRv1YOOpW",
+    "usage_mode": "auto"
+  },
+  {
+    "type": "text",
+    "name": "Test Tim (dev) 05-suppliers-and-scenario",
+    "id": "MELjG9gvfK246SD5k1cg",
+    "usage_mode": "auto"
+  },
+  {
+    "type": "text",
+    "name": "Test Tim (dev) 06-canvas-operations",
+    "id": "EwjAbScGGeco4GMYIkmE",
+    "usage_mode": "auto"
+  }
+]
