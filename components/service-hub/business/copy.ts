@@ -849,3 +849,44 @@ export const workforceStoryCopy = {
   watchLine: 'Every crew has work it can do this week.',
   watchSupport: (crew: string, job: string) => `${crew} is on ${job}.`,
 } as const;
+
+// ── Job profile story (guided Job profile canvas, Creative Lab) ───────────────────────────────────────────────────
+const monthDay = (iso: string, tz: string) => fmt(iso, tz, { month: 'short', day: 'numeric' });
+export const jobProfileCopy = {
+  chapters: { open: 'The job', profile: 'Who and what', progress: 'Where it stands', journal: 'What happened', record: 'The record', needs: 'What needs you', decide: 'Decide', calm: 'All clear' } as const,
+  openLine: (name: string, kind: string, cents: number) => `${name} is a ${kind.trim().includes(' ') ? kind : `${kind} job`} worth ${usd(cents)}.`,
+  openSupport: (pct: number) => `Your crew reports this job is ${pct}% done.`,
+  profileLine: (crew: string, people: number, next: string, dueIso: string, tz: string) =>
+    `${crew} has ${countOf(people, 'person', 'people')} on this job, and ${lowerFirst(next)} is due by ${dayFull(dueIso, tz)}.`,
+  progressLine: (pct: number, next: string) => `The job is ${pct}% done, and the next big step is ${lowerFirst(next)}.`,
+  eyebrow: 'Job profile',
+  rows: { crew: 'Crew', worth: 'Worth', next: 'Next', latest: 'Latest update' },
+  crewRow: (crew: string, people: number) => `${crew}, ${countOf(people, 'person', 'people')}`,
+  nextRow: (next: string, dueIso: string, tz: string) => `${next} by ${dayFull(dueIso, tz)}`,
+  progressCaption: "From the crew's last update",
+  milestones: {
+    started: (task: string) => `${task} started`,
+    today: (pct: number) => `Today, ${pct}% done`,
+    keyDay: (task: string) => task,
+    deadline: (name: string) => `Deadline for ${lowerFirst(name)}`,
+  },
+  milestoneSub: { done: 'Done', inProgress: 'In progress', today: 'Where the job is now', atRisk: 'At risk', due: 'Due' },
+  pages: {
+    started: (task: string, iso: string, tz: string) => `${task} started on ${dayFull(iso, tz)}.`,
+    // Field reports record what the crew is doing as a task name ("Shingle installation") or a state ("Waiting for…").
+    report: (claim: string) => {
+      const c = lowerFirst(claim.replace(/\.$/, ''));
+      return /^waiting\b/.test(c) ? `Your crew's last update says the crew is ${c}.` : `Your crew's last update says the crew is working on ${c}.`;
+    },
+    supplier: (from: string, to: string) => `Your supplier moved the membrane delivery from ${from} to ${to}.`,
+    quote: (supplier: string, claim: string) => `${supplier} says: “${claim.replace(/\.$/, '')}.”`,
+  },
+  pageTag: { started: 'Schedule', report: 'Field report', supplier: 'Supplier update', quote: 'Quote' },
+  recordLine: (iso: string, tz: string, from: string, to: string) => `Your supplier's update on ${dayFull(iso, tz)} moved the delivery from ${from} to ${to}.`,
+  recordSent: (iso: string, tz: string) => `Your supplier sent this on ${dayFull(iso, tz)}.`,
+  recordSay: 'This is the record behind the late membrane.',
+  needsLine: 'One thing needs you on this job.',
+  needsSupport: (material: string) => `Your ${lowerFirst(materialShort(material))} is late, and Tim has a way to keep the week on track.`,
+  calmLine: 'Nothing on this job needs you today.',
+  monthDay,
+} as const;

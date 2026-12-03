@@ -47,6 +47,8 @@ import { buildScheduleStory } from './schedule/story';
 import { ScheduleCanvas, scheduleCanvasStyles } from './schedule/ScheduleCanvas.web';
 import { answerLoan, buildWorkforceStory, loanFollowUp } from './workforce/story';
 import { WorkforceCanvas, workforceCanvasStyles, type WorkSession } from './workforce/WorkforceCanvas.web';
+import { buildJobProfileStory } from './job/story';
+import { JobProfileCanvas, jobProfileCanvasStyles } from './job/JobProfileCanvas.web';
 import { SceneRise } from './composition/SceneRise.web';
 import type { CanvasCommand } from '@/lib/magicCanvas/canvasBridge';
 
@@ -254,6 +256,11 @@ export function CreativeLab() {
   // Guided Workforce (lab): Tim moves the crews; a loan needs the owner's explicit answer; manual keeps the Workforce lens.
   const workStory = useMemo(() => (world && project ? buildWorkforceStory(world, project.id) : null), [world, project]);
   const [workSession, setWorkSession] = useState<WorkSession>({ beatIndex: 0, decision: 'pending', workStep: 0 });
+  // Guided Job profile (lab): the story Tim tells when he opens a job; the entrance lab stays one click away.
+  const jobStory = useMemo(() => (world && project ? buildJobProfileStory(world, project.id) : null), [world, project]);
+  const [jobSession, setJobSession] = useState<MoneySession>(startSession(0));
+  const [jobView, setJobView] = useState<'story' | 'entrances'>('story');
+  useEffect(() => { setJobSession(startSession(0)); }, [project?.id]);
   useEffect(() => { setWorkSession({ beatIndex: 0, decision: 'pending', workStep: 0 }); }, [project?.id]);
   useEffect(() => {
     if (!workStory || workSession.decision !== 'approved' || workSession.workStep >= loanFollowUp(workStory).length - 1) return undefined;
@@ -330,7 +337,7 @@ export function CreativeLab() {
 
   return (
     <div className="cdl">
-      <style>{magicStageStyles}{projectFocusStyles}{canvasControlsStyles}{sceneComposerStyles}{presentationStyles}{entranceLabStyles}{moneyStageStyles}{moneyCanvasStyles}{scheduleCanvasStyles}{workforceCanvasStyles}{labStyles}{`.cdl-entrances { position: absolute; left: 16px; bottom: 16px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(20,20,22,.82); }`}</style>
+      <style>{magicStageStyles}{projectFocusStyles}{canvasControlsStyles}{sceneComposerStyles}{presentationStyles}{entranceLabStyles}{moneyStageStyles}{moneyCanvasStyles}{scheduleCanvasStyles}{workforceCanvasStyles}{jobProfileCanvasStyles}{labStyles}{`.cdl-entrances { position: absolute; left: 16px; bottom: 16px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(20,20,22,.82); }`}</style>
       <div className="cdl-bar" role="toolbar" aria-label="Creative Director Lab controls">
         <span className="cdl-tag">Creative Director Lab · dev only</span>
         <div className="cdl-group" role="group" aria-label="Mode">
@@ -567,8 +574,27 @@ export function CreativeLab() {
               </div>
             </div>
           </div>
+        ) : scene === 'living-project' && mode === 'guided' && jobView === 'story' && jobStory ? (
+          <>
+            <SceneRise key={`job:${jobStory.projectId}:${replay}`} reduce={reduce}>
+              <div className="scn" data-lab="job">
+                <JobProfileCanvas story={jobStory} session={jobSession} assets={moneyAssets} mode={mode}
+                  onDecision={(o) => setJobSession((cur) => (jobStory.money ? applyDecision(jobStory.money, cur, o, 'owner-click').session : cur))}
+                  onOwnerJump={(n) => setJobSession((cur) => ({ ...cur, beatIndex: n }))} />
+              </div>
+            </SceneRise>
+            <div className="cdl-entrances" role="group" aria-label="Job profile view">
+              <button type="button" className="cdl-chip" aria-pressed onClick={() => setJobView('story')}>Job story</button>
+              <button type="button" className="cdl-chip" aria-pressed={false} onClick={() => setJobView('entrances')}>Entrances</button>
+            </div>
+          </>
         ) : scene === 'living-project' ? (
           <>
+            {mode === 'guided' && (
+              <div className="cdl-entrances" style={{ bottom: 64 }} role="group" aria-label="Job profile view">
+                <button type="button" className="cdl-chip" aria-pressed={false} onClick={() => setJobView('story')}>Job story</button>
+              </div>
+            )}
             <ProjectFocus key={`${project.id}:${mode}:${entrance}:${entranceRun}`} project={project} world={world} context={tab} photo={photos[project.heroAssetId]} insight={insight}
               origin={null} phase="enter" onEntered={() => undefined} onExited={() => undefined} atmosphere={mode === 'manual' ? 'photo' : guided}
               entrance={mode === 'guided' ? entrance : 'flip'} strip={(world.projects ?? []).filter((p) => p.id !== project.id).map((p) => photos[p.heroAssetId]).filter((u): u is string => !!u)} />
