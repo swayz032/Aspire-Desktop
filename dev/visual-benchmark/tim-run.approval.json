@@ -1,7 +1,7 @@
 {
-  "approvedBy": "founder — in chat, 2026-12-02: approved the 6 P1-TIM conversation checks (\"approve conversation takes billed test runs, about 47 credits each … 6 runs, about 280 credits\")",
+  "approvedBy": "founder — in chat, 2026-12-02: \"execute\" the re-run of conversation checks 1 and 6 (~94 credits) after the busy/close prompt fix",
   "approvedAt": "2026-12-02",
-  "maxCredits": 300,
+  "maxCredits": 120,
   "scope": "dev",
   "repeat": 1
 }

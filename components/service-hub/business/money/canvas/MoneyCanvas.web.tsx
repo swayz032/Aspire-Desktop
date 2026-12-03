@@ -12,6 +12,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CUT_MS, SceneCut, cutStyles, glitchFilter, type Cut } from '../../stagekit/SceneCut.web';
 import { cutFor, cutOrigin } from './moneyCuts';
+import { StageRing, stageRingStyles } from '../../stagekit/StageRing.web';
 import { useReducedMotion } from 'motion/react';
 import { chooseImagery, projectPhotoProvider, stockProviderPlaceholder, type AssetSubject, type VisualAsset } from '@/lib/magicCanvas/assets';
 import { moneyStoryCopy } from '../../copy';
@@ -29,7 +30,7 @@ import { rollingTitleStyles } from '@/components/ui/titles/RollingTitle.web';
 import { wipeTitleStyles } from '@/components/ui/titles/WipeTitle.web';
 import { workshopLightStyles } from '../../atmospheres/WorkshopLight.web';
 
-export const moneyCanvasStyles = [rollingTitleStyles, wipeTitleStyles, workshopLightStyles, glowingShadowStyles, progressiveFluxLoaderStyles, sceneRiseStyles, partsStyles, stageStyles, momentStyles, cutStyles].join('\n');
+export const moneyCanvasStyles = [rollingTitleStyles, wipeTitleStyles, workshopLightStyles, glowingShadowStyles, progressiveFluxLoaderStyles, sceneRiseStyles, partsStyles, stageStyles, momentStyles, cutStyles, stageRingStyles].join('\n');
 
 export type MoneyCanvasProps = {
   story: MoneyStory;
@@ -130,7 +131,10 @@ export function MoneyCanvas({ story, session, onDecision, assets, mode, onOwnerJ
           session={session} onDecision={(o) => onDecision?.(o)} />
         {/* What the stage already shows is not said twice (option vs minimum, a category's remaining spend, the decision's caveat,
             an answer's biggest line — it heads the list beside it). */}
-        <Say key={`say${shotGen}`} beat={beat} reduce={reduce} place={shot.say} rolling hideSupport={beat.chapter === 'decide' || beat.chapter === 'answer'} hideCaveat={beat.chapter === 'option' || beat.chapter === 'answer'}
+        {beat.chapter === 'job' && story.progressPercent !== null && (
+          <StageRing key={`ring${shotGen}`} value={story.progressPercent} name={story.name} stageHeight={stage.h} reduce={reduce} place={{ left: '5%', bottom: '6%' }} delay={1.6} />
+        )}
+        <Say key={`say${shotGen}`} beat={beat} reduce={reduce} place={shot.say} rolling hideSupport={beat.chapter === 'decide' || beat.chapter === 'answer' || (beat.chapter === 'job' && story.progressPercent !== null)} hideCaveat={beat.chapter === 'option' || beat.chapter === 'answer'}
           quietLine={beat.chapter === 'job'} />
         <InspectSheet story={story} target={inspect} reduce={reduce} onClose={() => setInspect(null)}
           onAsk={() => act('ask', inspect?.kind === 'piece' ? inspect.piece.sentence : inspect?.kind === 'option' ? inspect.option.line : inspect?.kind === 'record' ? inspect.line : story.problem?.headline ?? beat.line)} />

@@ -21,11 +21,11 @@ import { composeShot } from '../money/canvas/compose';
 import type { MoneySession } from '../money/timSync';
 import { CUT_MS, SceneCut, cutStyles, glitchFilter, type Cut, type CutKind } from '../stagekit/SceneCut.web';
 import { StoryRail } from '../stagekit/StoryRail.web';
+import { StageRing, stageRingStyles } from '../stagekit/StageRing.web';
 import { GrowthStory } from '../presentations/GrowthStory.web';
 import { JournalCarousel } from '../presentations/JournalCarousel.web';
 import { FrostedFolder, frostedFolderBeats } from '../presentations/FrostedFolder.web';
 import { presentationStyles } from '../presentations/index.web';
-import { RadialProgress } from '@/components/ui/RadialProgress.web';
 import { RevealTitle, revealTitleStyles } from '@/components/ui/titles/RevealTitle.web';
 import { rollingTitleStyles } from '@/components/ui/titles/RollingTitle.web';
 import { wipeTitleStyles } from '@/components/ui/titles/WipeTitle.web';
@@ -111,7 +111,7 @@ export function JobProfileCanvas({ story, session, onDecision, assets, mode, onO
         {beat.chapter === 'profile' && <ProfileCard story={story} reduce={reduce} photo={site.kind === 'photo' ? site.asset.src : null} />}
         {beat.chapter === 'progress' && (
           <>
-            <div className="jpc-ring"><RadialProgress value={story.progress} name={story.name} caption={J.progressCaption} size={200} fillAfter={reduce ? undefined : 1.2} /></div>
+            <StageRing key={`ring${shotGen}`} value={story.progress} name={story.name} stageHeight={stage.h} reduce={reduce} place={{ left: '5%', bottom: '10%' }} />
             <div className="jpc-track"><GrowthStory v={story.milestones} reduce={reduce} photos={NO_PHOTOS} /></div>
           </>
         )}
@@ -199,4 +199,4 @@ const ownStyles = scopeMoney(`
 }
 `);
 
-export const jobProfileCanvasStyles = [canvasTypeCss, presentationStyles, revealTitleStyles, rollingTitleStyles, wipeTitleStyles, glowingShadowStyles, progressiveFluxLoaderStyles, partsStyles, stageStyles, momentStyles, cutStyles, ownStyles].join('\n');
+export const jobProfileCanvasStyles = [canvasTypeCss, presentationStyles, stageRingStyles, revealTitleStyles, rollingTitleStyles, wipeTitleStyles, glowingShadowStyles, progressiveFluxLoaderStyles, partsStyles, stageStyles, momentStyles, cutStyles, ownStyles].join('\n');

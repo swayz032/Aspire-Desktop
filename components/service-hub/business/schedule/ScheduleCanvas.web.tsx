@@ -19,6 +19,7 @@ import { composeShot } from '../money/canvas/compose';
 import type { MoneySession } from '../money/timSync';
 import { CUT_MS, SceneCut, cutStyles, glitchFilter, type Cut, type CutKind } from '../stagekit/SceneCut.web';
 import { StoryRail } from '../stagekit/StoryRail.web';
+import { StageRing, stageRingStyles } from '../stagekit/StageRing.web';
 import { rollingTitleStyles } from '@/components/ui/titles/RollingTitle.web';
 import { glowingShadowStyles } from '@/components/ui/GlowingShadow.web';
 import { progressiveFluxLoaderStyles } from '@/components/ui/ProgressiveFluxLoader.web';
@@ -90,7 +91,7 @@ export function ScheduleCanvas({ story, session, onDecision, assets, mode, onOwn
     ? (pictured ? { left: '56%', top: '9%', width: '39%' } : { left: '5%', top: '12%', width: '50%' })
     : beat.chapter === 'decide' ? (moneyShot?.say ?? { left: '5%', top: '8%', width: '58%' })
       // On the board, Tim's line gets the full width (short, one or two lines) and the board sits under it.
-      : { left: '5%', top: '8%', width: '86%' };
+      : beat.chapter === 'week' ? { left: '5%', top: '8%', width: '64%' } : { left: '5%', top: '8%', width: '86%' };
 
   return (
     <section ref={root} className="mny mc sch" data-qa="schedule" data-beat={beat.id} data-chapter={beat.chapter} data-mode={mode}
@@ -107,6 +108,9 @@ export function ScheduleCanvas({ story, session, onDecision, assets, mode, onOwn
           <p className="mc-corner">{story.name}</p>
         </React.Fragment>
         {/* The board stays mounted while it's on stage, so a new arrangement GLIDES (if you wait → each option). */}
+        {beat.chapter === 'week' && story.money?.progressPercent != null && (
+          <StageRing key={`ring${shotGen}`} value={story.money.progressPercent} name={story.name} stageHeight={stage.h} reduce={reduce} place={{ right: '5%', top: '8%' }} />
+        )}
         {onBoard && (
           <WeekBoard story={story} board={board} reduce={reduce} ghosts={showGhosts} spare={spare ?? null}
             focusTask={story.problem?.taskId ?? null} />
@@ -260,4 +264,4 @@ const boardStyles = scopeMoney(`
 }
 `);
 
-export const scheduleCanvasStyles = [rollingTitleStyles, glowingShadowStyles, progressiveFluxLoaderStyles, sceneRiseStyles, partsStyles, stageStyles, momentStyles, cutStyles, boardStyles].join('\n');
+export const scheduleCanvasStyles = [rollingTitleStyles, glowingShadowStyles, progressiveFluxLoaderStyles, sceneRiseStyles, partsStyles, stageStyles, momentStyles, cutStyles, stageRingStyles, boardStyles].join('\n');

@@ -19,6 +19,7 @@ import { Photo, StageLight, stageStyles, useStageSize } from '../money/canvas/st
 import type { DecisionStatus } from '../money/timSync';
 import { CUT_MS, SceneCut, cutStyles, glitchFilter, type Cut, type CutKind } from '../stagekit/SceneCut.web';
 import { StoryRail } from '../stagekit/StoryRail.web';
+import { StageRing, stageRingStyles } from '../stagekit/StageRing.web';
 import { DragCards } from '../presentations/DragCards.web';
 import { GlassCrews } from '../presentations/GlassCrews.web';
 import { WorksWheel } from '../presentations/WorksWheel.web';
@@ -99,6 +100,9 @@ export function WorkforceCanvas({ story, session, onDecision, assets, mode, onOw
           {pictured && crewPhoto.kind === 'photo' && <Photo shot={{ mode: 'closeup', subject: 'crew', side }} imagery={crewPhoto} stage={stage} reduce={reduce} firstOpen={false} />}
           <p className="mc-corner">{story.name}</p>
         </React.Fragment>
+        {beat.chapter === 'people' && story.schedule?.money?.progressPercent != null && (
+          <StageRing key={`ring${shotGen}`} value={story.schedule.money.progressPercent} name={story.name} stageHeight={stage.h} reduce={reduce} place={{ left: '5%', bottom: '9%' }} />
+        )}
         {(beat.chapter === 'people' || beat.chapter === 'watch') && (
           <div className="wfc-right"><DragCards v={story.crews} reduce={reduce} beat={pick} photos={NO_PHOTOS} /></div>
         )}
@@ -182,4 +186,4 @@ const ownStyles = scopeMoney(`
 }
 `);
 
-export const workforceCanvasStyles = [canvasTypeCss, presentationStyles, scheduleCanvasStyles, glowingShadowStyles, progressiveFluxLoaderStyles, partsStyles, stageStyles, cutStyles, ownStyles].join('\n');
+export const workforceCanvasStyles = [canvasTypeCss, presentationStyles, scheduleCanvasStyles, glowingShadowStyles, progressiveFluxLoaderStyles, partsStyles, stageStyles, cutStyles, stageRingStyles, ownStyles].join('\n');
