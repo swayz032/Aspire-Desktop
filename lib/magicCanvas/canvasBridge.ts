@@ -53,6 +53,20 @@ export function registerCanvasBridge(bridge: CanvasBridge): () => void {
   return () => { if (active === bridge) active = null; };
 }
 
+/**
+ * A scene that takes Tim's commands ahead of the registered engine (the app's guided stage). It returns null to let the
+ * command fall through to the engine (the manual map), so the manual experience is untouched while no guided scene is open.
+ */
+export interface CanvasInterceptor {
+  lead(scene: LeadScene): CanvasAck | null;
+  dispatch(command: CanvasCommand): CanvasAck | null;
+}
+let interceptor: CanvasInterceptor | null = null;
+export function setCanvasInterceptor(next: CanvasInterceptor): () => void {
+  interceptor = next;
+  return () => { if (interceptor === next) interceptor = null; };
+}
+
 export function getCanvasBridge(): CanvasBridge | null {
   return active;
 }
@@ -99,10 +113,12 @@ export async function readCanvasContext(): Promise<unknown | CanvasFailure> {
 }
 
 export async function dispatchCanvasCommand(params: Record<string, unknown>): Promise<CanvasAck | CanvasFailure> {
-  const bridge = active;
-  if (!bridge) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
   const command = toCanvasCommand(params);
   if (!command) return { status: 'error', code: 'INVALID_COMMAND' };
+  const taken = interceptor?.dispatch(command);
+  if (taken) return taken;
+  const bridge = active;
+  if (!bridge) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
   try { return await bridge.dispatch(command); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
 }
 
@@ -125,12 +141,14 @@ const LEAD_INTENTS: readonly LeadScene['intent'][] = ['cost_composition', 'compa
 
 /** Show the agenda item Tim opens with (validated; the canvas still runs the Director + quality gate). */
 export async function leadCanvasScene(scene: unknown): Promise<CanvasAck | CanvasFailure> {
-  const bridge = active;
-  if (!bridge?.lead) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
   const s = scene as Partial<LeadScene> | null;
   if (!s || !LEAD_INTENTS.includes(s.intent as LeadScene['intent']) || typeof s.projectId !== 'string' || !/^P-\d{2}$/.test(s.projectId)) {
     return { status: 'error', code: 'INVALID_COMMAND' };
   }
+  const opened = interceptor?.lead(s as LeadScene);
+  if (opened) return opened;
+  const bridge = active;
+  if (!bridge?.lead) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
   try { return await bridge.lead(s as LeadScene); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
 }
 
