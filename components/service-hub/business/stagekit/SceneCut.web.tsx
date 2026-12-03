@@ -6,24 +6,29 @@
  *                                                                    (the profit stream → your profit; the option you'd
  *                                                                    choose → the decision)
  *   RGB Glitch (21st.dev rgb-glitch-carousel, components/ui/RgbGlitch) the plan just broke — used only on bad news
+ *   Glyph Portal (21st.dev glyph-portal, components/ui/GlyphPortal) a NAME opens the next scene: the word is cut out of
+ *                                                                    the dark and the camera flies through its biggest letter
  *   Image Reveal (21st.dev #2522) opens a close-up photo (stage.web.tsx), so a question needs no cut of its own.
  * Every cut COVERS the old scene, the story swaps underneath, then the cut REVEALS the new scene (the glitch swaps at its
  * midpoint, like the original). The technique code is the entrance components' own (inkDrops, reach, CIRCULAR_MS).
  */
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { animate } from 'motion/react';
+import { animate, motion } from 'motion/react';
 import { inkDrops } from '../entrances/InkBlotEntrance.web';
 import { CIRCULAR_MS } from '../entrances/CircularRevealEntrance.web';
 import { EASE, reach } from '../entrances/entranceRuntime';
+import { GlyphPortal, glyphPortalStyles } from '@/components/ui/GlyphPortal.web';
 import { GlitchBands, glitchAmp, glitchFilter, rgbGlitchStyles, useGlitchClock } from '@/components/ui/RgbGlitch.web';
 
-export type CutKind = 'ink' | 'circle' | 'glitch';
-export type Cut = { kind: CutKind; phase: 'cover' | 'reveal'; x: number; y: number; run: number };
+export type CutKind = 'ink' | 'circle' | 'glitch' | 'glyph';
+/** `word` is the glyph cut's word (a name; falls back to the circle when missing). */
+export type Cut = { kind: CutKind; phase: 'cover' | 'reveal'; x: number; y: number; run: number; word?: string };
 
 export const CUT_MS: Record<CutKind, { cover: number; reveal: number }> = {
   ink: { cover: 440, reveal: 720 },
   circle: { cover: 200, reveal: CIRCULAR_MS },
   glitch: { cover: 350, reveal: 350 }, // the swap lands at the midpoint (showsNext)
+  glyph: { cover: 260, reveal: 1900 }, // dark falls, then the word holds a beat and the camera dives through it
 };
 
 const FILL = '#131315';
@@ -47,9 +52,9 @@ export function SceneCut({ cut, stage, onAmp }: { cut: Cut | null; stage: { w: n
 
   // Ink + circle: grow the shapes for this phase (one shot per run+phase).
   useEffect(() => {
-    if (!cut || cut.kind === 'glitch') return undefined;
+    if (!cut || cut.kind === 'glitch' || (cut.kind === 'glyph' && cut.word)) return undefined;
     const ms = cut.phase === 'cover' ? CUT_MS[cut.kind].cover : CUT_MS[cut.kind].reveal;
-    if (cut.kind === 'circle' && cut.phase === 'cover') {
+    if (cut.kind !== 'ink' && cut.phase === 'cover') {
       // Circle: the old scene dims away quickly; the new one then opens from the origin.
       const c = animate(0, 1, { duration: ms / 1000, ease: [...EASE], onUpdate: (v) => { if (veil.current) veil.current.style.opacity = String(v); } });
       return () => c.stop();
@@ -69,9 +74,18 @@ export function SceneCut({ cut, stage, onAmp }: { cut: Cut | null; stage: { w: n
 
   if (!cut) return null;
   if (cut.kind === 'glitch') return <div className="mc-cut" aria-hidden="true"><GlitchBands amp={amp} seed={cut.run} /></div>;
-  if (cut.kind === 'circle' && cut.phase === 'cover') return <div className="mc-cut" aria-hidden="true"><div ref={veil} className="mc-cut-veil" style={{ opacity: 0 }} /></div>;
+  if (cut.kind === 'glyph' && cut.word) {
+    return (
+      <div className="mc-cut" aria-hidden="true">
+        {cut.phase === 'cover'
+          ? <motion.div className="mc-cut-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: CUT_MS.glyph.cover / 1000, ease: [...EASE] }} />
+          : <GlyphPortal word={cut.word} stage={stage} ms={CUT_MS.glyph.reveal} runKey={cut.run} fill={FILL} />}
+      </div>
+    );
+  }
+  if ((cut.kind === 'circle' || cut.kind === 'glyph') && cut.phase === 'cover') return <div className="mc-cut" aria-hidden="true"><div ref={veil} className="mc-cut-veil" style={{ opacity: 0 }} /></div>;
   const reveal = cut.phase === 'reveal';
-  const shapes = (cut.kind === 'circle' ? parts.slice(0, 1) : parts).map((p, i) => (
+  const shapes = (cut.kind !== 'ink' ? parts.slice(0, 1) : parts).map((p, i) => (
     <circle key={`${cut.run}-${cut.phase}-${i}`} ref={(el) => { circles.current[i] = el; }} cx={cut.x + (cut.kind === 'ink' ? p[0] : 0)} cy={cut.y + (cut.kind === 'ink' ? p[1] : 0)} r={0} fill={reveal ? 'black' : 'white'} />
   ));
   return (
@@ -102,4 +116,5 @@ export const cutStyles = `
 .scn .mc-cut-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .scn .mc-cut-veil { position: absolute; inset: 0; background: ${FILL}; }
 ${rgbGlitchStyles.replace(/\.rgl-/g, '.scn .rgl-')}
+${glyphPortalStyles}
 `;

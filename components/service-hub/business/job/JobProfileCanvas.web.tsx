@@ -2,12 +2,13 @@
  * Job profile canvas — the guided way into a job (the approved manual job view never changes). Tim performs every
  * gesture; the owner never has to touch anything:
  *   open      the job's own photo as the opening shot + its name gathering out of dust (Particle Title)
+ *             → profile through the Glyph Portal: the job's name is cut out of the dark and the camera flies through it
  *   profile   the job's glass profile card (Glassmorphism Portfolio technique, as in Glass Crews): what it is on the
  *             left, who and what's next on the right — no picture behind any words
  *   progress  Radial Progress fills to the reported percent; the Growth Story Timeline walks to the deadline
  *   journal   the 3D Journal Page Carousel: Tim turns the job's real pages; the bad-news page arrives with the glitch
  *   record    the Frosted Folder: Tim opens it and lifts the supplier's update
- *   needs     one closing line (Reveal Title — the Parallax Scroll section slots in here when its code is supplied)
+ *   needs     one closing line (Parallax Reveal — the Parallax Scroll section's layers, timed by Tim, not scrolled)
  *   decide    the Money story's own decision (one decision, one approval path)
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -26,7 +27,7 @@ import { GrowthStory } from '../presentations/GrowthStory.web';
 import { JournalCarousel } from '../presentations/JournalCarousel.web';
 import { FrostedFolder, frostedFolderBeats } from '../presentations/FrostedFolder.web';
 import { presentationStyles } from '../presentations/index.web';
-import { RevealTitle, revealTitleStyles } from '@/components/ui/titles/RevealTitle.web';
+import { ParallaxReveal, parallaxRevealStyles } from '@/components/ui/ParallaxReveal.web';
 import { rollingTitleStyles } from '@/components/ui/titles/RollingTitle.web';
 import { wipeTitleStyles } from '@/components/ui/titles/WipeTitle.web';
 import { glowingShadowStyles } from '@/components/ui/GlowingShadow.web';
@@ -36,12 +37,19 @@ import type { JobBeat, JobProfileStory } from './story';
 
 const NO_PHOTOS: Record<string, string> = {};
 
+/** The word the camera flies through: the job's first name word ("Maple Court" → "MAPLE"), short enough to read. */
+export function portalWord(name: string): string | null {
+  const w = name.trim().split(/\s+/)[0]?.replace(/[^A-Za-z0-9&]/g, '') ?? '';
+  return w.length >= 2 && w.length <= 10 ? w.toUpperCase() : null;
+}
+
 export function jobCutFor(story: JobProfileStory, from: JobBeat, to: JobBeat): CutKind | null {
   if (from.id === to.id) return null;
   if (from.chapter === 'journal' && to.chapter === 'journal') {
     // Turning a page is the carousel's own move — except the page that brings the bad news, which glitches in.
     return story.journal.items[to.inner ?? 0]?.highlighted ? 'glitch' : null;
   }
+  if (from.chapter === 'open' && to.chapter === 'profile') return portalWord(story.name) ? 'glyph' : 'ink';
   if (to.chapter === 'record' || to.chapter === 'decide') return 'circle';
   return 'ink';
 }
@@ -66,7 +74,7 @@ export function JobProfileCanvas({ story, session, onDecision, assets, mode, onO
     if (!kind) { setShown(wanted); return undefined; }
     runs.current += 1;
     const R = root.current?.getBoundingClientRect();
-    setCut({ kind, phase: 'cover', x: (R?.width ?? 1600) * 0.62, y: (R?.height ?? 700) * 0.5, run: runs.current });
+    setCut({ kind, phase: 'cover', x: (R?.width ?? 1600) * 0.62, y: (R?.height ?? 700) * 0.5, run: runs.current, word: portalWord(story.name) ?? undefined });
     const t1 = window.setTimeout(() => { setShown(wanted); setShotGen((g) => g + 1); setCut((c) => (c ? { ...c, phase: 'reveal' } : c)); }, CUT_MS[kind].cover);
     const t2 = window.setTimeout(() => setCut(null), CUT_MS[kind].cover + CUT_MS[kind].reveal + 40);
     return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
@@ -118,9 +126,7 @@ export function JobProfileCanvas({ story, session, onDecision, assets, mode, onO
         {beat.chapter === 'journal' && <div className="jpc-center"><JournalCarousel v={story.journal} reduce={reduce} beat={beat.inner ?? 0} photos={NO_PHOTOS} /></div>}
         {beat.chapter === 'record' && story.folder && <div className="jpc-right"><FrostedFolder v={story.folder} reduce={reduce} beat={lift} photos={NO_PHOTOS} /></div>}
         {(beat.chapter === 'needs' || beat.chapter === 'calm') && (
-          <motion.h2 className="jpc-close" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={fade(reduce, 0.2)}>
-            <RevealTitle lines={[beat.line]} reduce={reduce} />
-          </motion.h2>
+          <ParallaxReveal key={`plx${shotGen}`} title={beat.line} support={beat.support} reduce={reduce} />
         )}
         {beat.chapter === 'decide' && money && moneyShot && (
           <MomentLayer story={money} shot={moneyShot} reduce={reduce} onPick={() => undefined} onInspect={() => undefined} onAction={() => undefined} notice={null}
@@ -128,8 +134,9 @@ export function JobProfileCanvas({ story, session, onDecision, assets, mode, onO
         )}
         {/* The closing line IS the big title; Tim's words underneath carry only the support. */}
         {beat.chapter === 'needs' || beat.chapter === 'calm'
-          ? (beat.support ? <p className="jpc-close-s">{beat.support}</p> : null)
+          ? null
           : beat.chapter === 'journal' ? <p className="mny-sr" aria-live="polite">{beat.line}</p>
+          : cut?.kind === 'glyph' && cut.phase === 'reveal' ? null // Tim's line waits until the camera is through the name (no words seen through letters)
           : <Say key={`say${shotGen}`} beat={{ ...beat, chapter: 'job' } as never} reduce={reduce} place={say} rolling hideSupport={beat.chapter === 'decide'} quietLine={beat.chapter === 'open'} />}
       </div>
       <SceneCut cut={cut} stage={stage} onAmp={setGlitch} />
@@ -190,8 +197,6 @@ const ownStyles = scopeMoney(`
 .jpc-row { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 14px; padding-top: clamp(8px, 1.4cqh, 14px); border-top: 1px solid rgba(255,255,255,.1); }
 .jpc-row dt { font-size: clamp(14px, 1.05cqw, 16px); color: #a1a1a6; }
 .jpc-row dd { margin: 0; font-size: clamp(15px, 1.2cqw, 19px); color: #f5f5f7; font-weight: 500; line-height: 1.3; }
-.jpc-close { position: absolute; z-index: 3; left: 5%; right: 8%; top: 30%; margin: 0; font-size: clamp(36px, min(5cqw, 10cqh), 88px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; color: #f5f5f7; }
-.jpc-close-s { position: absolute; z-index: 3; left: 5%; width: 60%; top: 62%; margin: 0; font-size: clamp(17px, min(1.5cqw, 3.6cqh), 24px); color: #d1d1d6; line-height: 1.4; }
 @container scn (max-height: 520px) {
   .jpc-row dt { font-size: 13px; }
   .jpc-rows { gap: 6px; }
@@ -199,4 +204,4 @@ const ownStyles = scopeMoney(`
 }
 `);
 
-export const jobProfileCanvasStyles = [canvasTypeCss, presentationStyles, stageRingStyles, revealTitleStyles, rollingTitleStyles, wipeTitleStyles, glowingShadowStyles, progressiveFluxLoaderStyles, partsStyles, stageStyles, momentStyles, cutStyles, ownStyles].join('\n');
+export const jobProfileCanvasStyles = [canvasTypeCss, presentationStyles, stageRingStyles, parallaxRevealStyles, rollingTitleStyles, wipeTitleStyles, glowingShadowStyles, progressiveFluxLoaderStyles, partsStyles, stageStyles, momentStyles, cutStyles, ownStyles].join('\n');

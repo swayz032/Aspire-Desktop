@@ -325,8 +325,8 @@ export const stageStyles = scopeMoney(`
 .mc-loss-r { position: absolute; right: 0; top: 62px; margin: 0; font-size: clamp(15px, 1.2cqw, 19px); font-weight: 600; color: #ff6b61; white-space: nowrap; }
 .mc-name { position: absolute; left: 5%; top: 9%; z-index: 3; font-size: clamp(28px, min(4cqw, 8cqh), 70px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.02; white-space: nowrap; }
 .mc-corner { position: absolute; left: 5%; top: 4.5%; margin: 0; z-index: 3; font-size: clamp(16px, 1.3cqw, 21px); font-weight: 600; color: #d1d1d6; }
-.mc-worth { position: absolute; left: 5%; top: 24%; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
-.mc-worth-n { font-size: clamp(72px, min(11cqw, 20cqh), 200px); }
+.mc-worth { position: absolute; left: 5%; top: 25.5%; /* clear air under the job name (the $ never kisses it) */  z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+.mc-worth-n { font-size: clamp(72px, min(11cqw, 18cqh), 190px); }
 .mc-worth-p { font-size: clamp(30px, min(3.6cqw, 7cqh), 64px); display: flex; align-items: baseline; gap: 14px; }
 .mc-worth-p small { font-size: clamp(16px, 1.3cqw, 21px); font-weight: 500; color: #e5e5ea; letter-spacing: 0; }
 .mc-worth-p[data-tone="accent"] { color: #e87836; } .mc-worth-p[data-tone="risk"] { color: #ff6b61; }
@@ -358,6 +358,11 @@ export const stageStyles = scopeMoney(`
 .mc-cushion[data-mode="side"] .mc-room { top: 30px; font-size: clamp(22px, min(2cqw, 4cqh), 34px); }
 .mc-cushion[data-mode="side"] .mc-risk-t { top: 70px; }
 .mc .mny-rail { top: 12px; bottom: auto; }
+@container scn (max-width: 1180px) {
+  .mc .mny-rail-ch:not([data-on="true"]) .mny-rail-btn { font-size: 0; width: 8px; height: 8px; padding: 0; margin: 0 6px; background: rgba(255,255,255,.28); }
+  .mc .mny-rail-ch:not([data-on="true"]) .mny-rail-steps { display: none; }
+  .mc .mny-rail { padding: 5px 8px; align-items: center; }
+}
 @container scn (max-height: 620px) {
   .mc-room { top: 26px; }
   .mc-risk-t { top: 62px; }

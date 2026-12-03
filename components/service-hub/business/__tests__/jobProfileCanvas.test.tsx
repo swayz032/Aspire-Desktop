@@ -6,7 +6,7 @@
 import React from 'react';
 import { demoWorld } from './_fixtures/screenCopy';
 import { buildJobProfileStory } from '../job/story';
-import { JobProfileCanvas, jobCutFor } from '../job/JobProfileCanvas.web';
+import { JobProfileCanvas, jobCutFor, portalWord } from '../job/JobProfileCanvas.web';
 import { copyProblems } from '../copy';
 import { projectPhotoAssets, withMoneyLabSamples } from '../money/labSamples';
 import { startSession } from '../money/timSync';
@@ -71,6 +71,23 @@ describe('Job profile cuts and render', () => {
     expect(jobCutFor(s, at('journal:2'), at('record'))).toBe('circle');
     const kinds = s.beats.slice(1).map((b, i) => jobCutFor(s, s.beats[i], b));
     expect(kinds.filter((k) => k === 'glitch')).toHaveLength(1);
+  });
+  it("the job's name opens the profile through the Glyph Portal (once), and only a readable word qualifies", () => {
+    expect([s.name, portalWord(s.name), jobCutFor(s, at('open'), at('profile'))]).toEqual([s.name, expect.any(String), 'glyph']);
+    const kinds = s.beats.slice(1).map((b, i) => jobCutFor(s, s.beats[i], b));
+    expect(kinds.filter((k) => k === 'glyph')).toHaveLength(1);
+    expect(portalWord('Maple Court kitchen')).toBe('MAPLE');
+    expect(portalWord('  O\'Neil Bath ')).toBe('ONEIL');
+    expect(portalWord('X')).toBeNull();
+    expect(portalWord('Supercalifragilistic Hall')).toBeNull();
+    expect(jobCutFor({ ...s, name: 'X' }, at('open'), at('profile'))).toBe('ink');
+  });
+  it('the closing line is the Parallax Reveal, with its support line once', () => {
+    const i = s.beats.findIndex((b) => b.chapter === 'needs' || b.chapter === 'calm');
+    const html = renderToStaticMarkup(<JobProfileCanvas story={s} session={startSession(i)} assets={assets} mode="guided" onOwnerJump={() => undefined} reducedMotion />);
+    expect(html).toContain('plx-title');
+    const support = s.beats[i].support;
+    if (support) expect(html.split(support.replace(/'/g, '&#x27;')).length - 1).toBe(1);
   });
   it('every beat renders with real values', () => {
     s.beats.forEach((b, i) => {
