@@ -799,3 +799,53 @@ export const scheduleStoryCopy = {
   spareBefore: (n: number) => (n <= 0 ? 'No spare days before your deadline' : `${cap(countOf(n, 'spare day', 'spare days'))} before your deadline`),
   boardLabel: (job: string) => `Your crews' next two weeks, with ${job} in orange.`,
 } as const;
+
+// ── Workforce story (guided Workforce canvas, Creative Lab) ───────────────────────────────────────────────────────
+export const workforceStoryCopy = {
+  chapters: { people: 'Your people', free: 'Thursday', lend: 'If you lend them', ways: 'Your options', board: 'Your week', decide: 'Decide', watch: "What's next" } as const,
+  peopleLine: (crews: number, people: number) => `You have ${countOf(crews, 'crew', 'crews')} and ${countOf(people, 'person', 'people')} working this week.`,
+  peopleSupport: (crew: string, job: string) => `${crew} is on ${job}.`,
+  crewTitle: (people: number, job: string) => `${cap(countOf(people, 'person', 'people'))} on ${job}`,
+  crewSkills: (skills: readonly string[]) => `${cap(skills.join(' and '))} work.`,
+  freeLine: (crew: string, people: number, dayIso: string, tz: string) =>
+    `On ${dayFull(dayIso, tz)}, ${crew} can't put the membrane down, so ${countOf(people, 'person', 'people')} would be paid to wait.`,
+  freeSupport: (cents: number) => `That's ${usd(cents)} for a day with no work done.`,
+  lendLine: (people: number, to: string, dayIso: string, cents: number, tz: string) =>
+    `If you lend all ${numberWord(people)} to ${to} on ${dayFull(dayIso, tz)}, the ${usd(cents)} buys a day of work instead of a wait.`,
+  lendSupport: (to: string, after: number, before: number) => `${to} would have ${after} days of work left instead of ${before}.`,
+  fromDetail: (crew: string, dayIso: string, tz: string) => `${crew} can't work here on ${dayFull(dayIso, tz)}.`,
+  toDetail: (people: number) => `With ${countOf(people, 'more person', 'more people')} for a day, there's less work left.`,
+  toTag: 'Gets the help',
+  optWait: { title: 'Let them wait', detail: (cents: number) => `You pay ${usd(cents)} for a day with no work done.` },
+  optLend: { title: (to: string) => `Lend them to ${to}`, detail: (cents: number) => `The same ${usd(cents)} buys a day of work there.` },
+  optSwitch: { title: (supplier: string) => `Switch to ${supplier}`, detail: (crew: string, job: string) => `The membrane comes in time, so ${crew} works on ${job}.` },
+  optionTag: 'Option',
+  waysLine: {
+    wait: (crew: string) => `If you do nothing, ${crew} waits and the day is lost.`,
+    lend: (to: string) => `Lending them to ${to} keeps everyone working.`,
+    switch: (supplier: string) => `If you switch to ${supplier}, nobody needs to move at all.`,
+  },
+  boardLine: (crew: string, to: string, mondayIso: string, tz: string) => `${crew} would spend Thursday on ${to}, then start your membrane on ${dayFull(mondayIso, tz)}.`,
+  loanBlock: (to: string) => `Helping on ${to.split(" ")[0]}`,
+  decideLine: (crew: string, to: string) => `Lending ${crew} to ${to} turns a wasted day into a day of work.`,
+  decideCaveat: (supplier: string, crew: string, job: string) => `If you switch to ${supplier} instead, ${crew} works on ${job} that day and this isn't needed.`,
+  decideTitle: (crew: string, to: string) => `Lend ${crew} to ${to} on Thursday`,
+  primary: 'Ask Tim to set it up',
+  secondary: 'Keep them where they are',
+  status: {
+    pending: 'Tim is waiting for your answer.',
+    approved: (crew: string) => `You've approved lending ${crew} in the demo. Nobody has been told yet.`,
+    rejected: (crew: string) => `You've said no, so ${crew} stays where they are.`,
+    deferred: 'You\'ve put this off for now. Tim will bring it back before Thursday.',
+  },
+  followUp: (crew: string, to: string) => [
+    `Check ${to}'s lead can take ${crew} for the day`,
+    `Tell ${crew} where to go on Thursday`,
+    `Confirm the start time with ${to}`,
+  ],
+  followUpTitle: 'What Tim is doing (demo)',
+  waiting: (to: string) => `Waiting for ${to}'s lead to confirm. Nobody moves until they do and you say so.`,
+  changeAnswer: 'Change my answer',
+  watchLine: 'Every crew has work it can do this week.',
+  watchSupport: (crew: string, job: string) => `${crew} is on ${job}.`,
+} as const;

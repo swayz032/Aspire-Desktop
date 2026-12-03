@@ -45,6 +45,8 @@ import { labOnlyProjectIds, projectPhotoAssets, withMoneyLabSamples, type CostCa
 import { applyCanvasCommand, applyDecision, followUp, startSession, timPhase, type DecisionStatus, type MoneySession } from './money/timSync';
 import { buildScheduleStory } from './schedule/story';
 import { ScheduleCanvas, scheduleCanvasStyles } from './schedule/ScheduleCanvas.web';
+import { answerLoan, buildWorkforceStory, loanFollowUp } from './workforce/story';
+import { WorkforceCanvas, workforceCanvasStyles, type WorkSession } from './workforce/WorkforceCanvas.web';
 import { SceneRise } from './composition/SceneRise.web';
 import type { CanvasCommand } from '@/lib/magicCanvas/canvasBridge';
 
@@ -249,6 +251,15 @@ export function CreativeLab() {
   const schedStory = useMemo(() => (world && project ? buildScheduleStory(world, project.id) : null), [world, project]);
   const [schedSession, setSchedSession] = useState<MoneySession>(startSession(0));
   useEffect(() => { setSchedSession(startSession(0)); }, [project?.id]);
+  // Guided Workforce (lab): Tim moves the crews; a loan needs the owner's explicit answer; manual keeps the Workforce lens.
+  const workStory = useMemo(() => (world && project ? buildWorkforceStory(world, project.id) : null), [world, project]);
+  const [workSession, setWorkSession] = useState<WorkSession>({ beatIndex: 0, decision: 'pending', workStep: 0 });
+  useEffect(() => { setWorkSession({ beatIndex: 0, decision: 'pending', workStep: 0 }); }, [project?.id]);
+  useEffect(() => {
+    if (!workStory || workSession.decision !== 'approved' || workSession.workStep >= loanFollowUp(workStory).length - 1) return undefined;
+    const id = window.setTimeout(() => setWorkSession((cur) => ({ ...cur, workStep: cur.workStep + 1 })), 1700);
+    return () => window.clearTimeout(id);
+  }, [workStory, workSession.decision, workSession.workStep]);
   const ask = (text: string) => {
     const r = moneyStory ? readQuestion(text) : null;
     if (!r || !moneyStory) { setAskNote("In the lab Tim only understands questions about materials, labor, equipment, subcontractors, the late delivery or switching."); return; }
@@ -319,7 +330,7 @@ export function CreativeLab() {
 
   return (
     <div className="cdl">
-      <style>{magicStageStyles}{projectFocusStyles}{canvasControlsStyles}{sceneComposerStyles}{presentationStyles}{entranceLabStyles}{moneyStageStyles}{moneyCanvasStyles}{scheduleCanvasStyles}{labStyles}{`.cdl-entrances { position: absolute; left: 16px; bottom: 16px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(20,20,22,.82); }`}</style>
+      <style>{magicStageStyles}{projectFocusStyles}{canvasControlsStyles}{sceneComposerStyles}{presentationStyles}{entranceLabStyles}{moneyStageStyles}{moneyCanvasStyles}{scheduleCanvasStyles}{workforceCanvasStyles}{labStyles}{`.cdl-entrances { position: absolute; left: 16px; bottom: 16px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(20,20,22,.82); }`}</style>
       <div className="cdl-bar" role="toolbar" aria-label="Creative Director Lab controls">
         <span className="cdl-tag">Creative Director Lab · dev only</span>
         <div className="cdl-group" role="group" aria-label="Mode">
@@ -592,6 +603,16 @@ export function CreativeLab() {
                 )
                 : scene === 'schedule'
                 ? <ScheduleLens world={world} projects={visible} photos={photos} onOpen={() => setScene('living-project')} />
+                : scene === 'workforce' && mode === 'guided' && workStory
+                ? (
+                  <SceneRise key={`work:${workStory.projectId}:${replay}`} reduce={reduce}>
+                    <div className="scn" data-lab="workforce">
+                      <WorkforceCanvas story={workStory} session={workSession} assets={moneyAssets} mode={mode}
+                        onDecision={(o) => setWorkSession((cur) => ({ ...cur, decision: answerLoan(cur.decision, o), workStep: o === 'reconsider' ? 0 : cur.workStep }))}
+                        onOwnerJump={(n) => setWorkSession((cur) => ({ ...cur, beatIndex: n }))} />
+                    </div>
+                  </SceneRise>
+                )
                 : <WorkforceLens world={world} projects={visible} photos={photos} onOpen={() => setScene('living-project')} />}
             </div>
           </>

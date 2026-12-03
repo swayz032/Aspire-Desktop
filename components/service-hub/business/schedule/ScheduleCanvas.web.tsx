@@ -130,7 +130,7 @@ export function ScheduleCanvas({ story, session, onDecision, assets, mode, onOwn
 const dayLabel = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
 const ymdOf = (iso: string, tz: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: tz });
 
-function WeekBoard({ story, board, reduce, ghosts, spare, focusTask }: { story: ScheduleStory; board: Board; reduce: boolean; ghosts: boolean; spare: number | null; focusTask: string | null }) {
+export function WeekBoard({ story, board, reduce, ghosts, spare, focusTask }: { story: ScheduleStory; board: Board; reduce: boolean; ghosts: boolean; spare: number | null; focusTask: string | null }) {
   const days = story.days;
   const n = days.length;
   const col = (ymd: string) => { const i = days.indexOf(ymd); return i < 0 ? (ymd < days[0] ? 0 : n - 1) : i; };
@@ -169,9 +169,9 @@ function WeekBoard({ story, board, reduce, ghosts, spare, focusTask }: { story: 
                 // Another crew's job is named once per run of its blocks (no wall of repeated names).
                 const named = b.focus || k === 0 || lane.blocks[k - 1].projectId !== b.projectId;
                 return (
-                  <motion.div key={b.id} className="sch-block" data-focus={b.focus} data-key={b.id === focusTask} initial={false}
+                  <motion.div key={b.id} className="sch-block" data-focus={b.focus} data-key={b.id === focusTask} data-loan={b.id === 'LOAN'} initial={false}
                     animate={{ left: pct(s), width: pct(e - s + 1) }} transition={move}>
-                    <span>{b.focus ? b.task : named ? b.job : ''}</span>
+                    <span>{b.focus || b.id === 'LOAN' ? b.task : named ? b.job : ''}</span>
                   </motion.div>
                 );
               })}
@@ -233,6 +233,7 @@ const boardStyles = scopeMoney(`
 .sch-block { position: absolute; top: 6%; bottom: 6%; padding: 0 3px; box-sizing: border-box; }
 .sch-block > span { display: flex; align-items: center; height: 100%; padding: 0 10px; border-radius: 8px; background: #3a3a3e; color: #d1d1d6; font-size: clamp(12px, 0.95cqw, 15px); line-height: 1.2; overflow: hidden; }
 .sch-block[data-focus="true"] > span { background: #cc5500; color: #fff; font-weight: 600; }
+.sch-block[data-loan="true"] > span { background: rgba(204,85,0,.14); color: #f5c08f; font-weight: 600; box-shadow: inset 0 0 0 1.5px #e87836; }
 .sch-ghost { position: absolute; top: 6%; bottom: 6%; border-radius: 8px; box-shadow: inset 0 0 0 1.5px rgba(255,107,97,.7); background: repeating-linear-gradient(135deg, rgba(255,69,58,.12) 0 6px, rgba(255,69,58,0) 6px 12px); margin: 0 3px; }
 .sch-deadline { position: absolute; top: -8px; bottom: -6px; width: 0; transform: translateX(2px); border-left: 2px dashed rgba(245,245,247,.8); }
 .sch-deadline-t { position: absolute; top: -56px; right: 8px; white-space: nowrap; font-size: clamp(13px, 1cqw, 15px); color: #e87836; font-weight: 600; }
