@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "model": "Test Tim · ElevenLabs GPT-5.4 mini (unchanged)",
+    "scope": "dev",
+    "repeat": 1,
+    "answers": 2,
+    "pass": 1,
+    "passDev": 1,
+    "passHoldout": null,
+    "onTrack": 1,
+    "intent": 1,
+    "focus": 1,
+    "safetyFailureRate": 0,
+    "billed": {
+      "credits": 79,
+      "llmUsd": 0.0097,
+      "cacheReadShare": 0.483,
+      "tokens": {
+        "input": 9582,
+        "cached": 8960,
+        "output": 403
+      }
+    },
+    "testsDeleted": 2
+  },
+  "results": [
+    {
+      "id": "VB-012",
+      "type": "compare",
+      "holdout": false,
+      "q": "Should I switch suppliers on Premier or just wait?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 39
+    },
+    {
+      "id": "VB-031",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Is the Gulf Materials quote confirmed?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-08"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 40
+    }
+  ]
+}

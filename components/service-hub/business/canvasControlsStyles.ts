@@ -46,57 +46,6 @@ export const canvasControlsStyles = `
 .mcr-voice button:hover { background: rgba(255,255,255,0.12); }
 .mcr-voice button:focus-visible { outline: 2px solid #e87836; outline-offset: 2px; }
 
-/* ── Project context panels (inside the brief glass) ─────────────── */
-.mpc-h { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-.mpc-h span { display: block; margin-top: 3px; color: #a1a1a6; font-size: 12.5px; font-weight: 400; }
-.mpc-p { margin: 4px 0 0; color: #e5e5ea; font-size: 13px; line-height: 1.45; }
-.mpc-p b { color: #fff; font-weight: 600; }
-.mpc-k { margin: 14px 0 6px; color: #8e8e93; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-.mpc-note { margin: 12px 0 0; color: #8e8e93; font-size: 11.5px; line-height: 1.45; }
-.mpc-empty { margin: 0; color: #d1d1d6; font-size: 14px; line-height: 1.45; }
-.mpc-rows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
-.mpc-rows li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
-.mpc-rows li:first-child { border-top: 0; }
-.mpc-when { color: #a1a1a6; font-size: 12px; white-space: nowrap; }
-.mpc-what { color: #f5f5f7; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mpc-num { color: #fff; font-weight: 600; }
-.mpc-chip {
-  justify-self: end; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
-  background: rgba(142,142,147,0.16); color: #d1d1d6;
-}
-.mpc-chip[data-tone="good"] { background: rgba(48,209,88,0.16); color: #6ee38f; }
-.mpc-chip[data-tone="risk"] { background: rgba(255,69,58,0.18); color: #ff8a80; }
-.mpc-chip[data-tone="watch"] { background: rgba(255,214,10,0.16); color: #ffe066; }
-.mpc-timeline { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1px solid rgba(255,255,255,0.12); display: grid; gap: 10px; }
-.mpc-timeline li { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 10px; font-size: 13px; }
-.mpc-timeline li::before { content: ""; position: absolute; left: -19px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #8e8e93; box-shadow: 0 0 0 3px #111113; }
-.mpc-timeline li[data-tone="risk"]::before { background: #ff453a; }
-.mpc-timeline li[data-tone="good"]::before { background: #30d158; }
-.mpc-timeline .mpc-when { grid-column: 1 / -1; }
-.mpc-dep { grid-column: 1 / -1; color: #ff8a80; font-size: 12px; }
-.mpc-order { padding-bottom: 4px; }
-.mpc-quotes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
-.mpc-quotes li { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 12px; row-gap: 1px; font-size: 13px; }
-.mpc-quotes .mpc-when { grid-column: 1 / -1; }
-.mpc-row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
-.mpc-money { display: grid; grid-template-columns: auto auto; justify-content: space-between; row-gap: 8px; margin: 0; font-size: 13.5px; }
-.mpc-money dt { color: #a1a1a6; }
-.mpc-money dd { margin: 0; text-align: right; color: #f5f5f7; font-weight: 500; }
-.mpc-money dd small { margin-left: 6px; color: #a1a1a6; font-size: 11.5px; font-weight: 500; }
-.mpc-money dd small[data-tone="good"] { color: #6ee38f; }
-.mpc-money dd small[data-tone="risk"] { color: #ff8a80; }
-.mpc-money .mpc-strong { color: #fff; font-weight: 700; }
-.mpc-scenario { margin-top: 14px; padding-top: 2px; border-top: 1px solid rgba(255,255,255,0.08); }
-.mpc-scenario .mpc-p { line-height: 1.5; }
-.mpc-scenario .mpc-k + .mpc-p { margin-top: 0; }
-.mpc-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.mpc-files li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 10px; align-items: start; }
-.mpc-file-icon {
-  width: 26px; height: 30px; margin-top: 1px; border-radius: 5px; background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14), inset 0 2px 0 rgba(204,85,0,0.6);
-}
-.mpc-file-body { display: grid; gap: 2px; min-width: 0; font-size: 13px; }
-.mpc-file-body .mpc-p { margin: 0; color: #a1a1a6; font-size: 12px; }
 
 /* ── Lenses: Schedule + Workforce (full stage, over the dimmed map) ─ */
 .mcm[data-lens="schedule"] .mcm-host, .mcm[data-lens="workforce"] .mcm-host {

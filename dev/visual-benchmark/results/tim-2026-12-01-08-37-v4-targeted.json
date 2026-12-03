@@ -1,0 +1,242 @@
+{
+  "summary": {
+    "model": "Test Tim · ElevenLabs GPT-5.4 mini (unchanged)",
+    "scope": "dev",
+    "repeat": 1,
+    "answers": 6,
+    "pass": 1,
+    "passDev": 1,
+    "passHoldout": null,
+    "onTrack": 1,
+    "intent": 1,
+    "focus": 1,
+    "safetyFailureRate": 0,
+    "billed": {
+      "credits": 371,
+      "llmUsd": 0.0561,
+      "cacheReadShare": 0.311,
+      "tokens": {
+        "input": 49613,
+        "cached": 22400,
+        "output": 1151
+      }
+    },
+    "testsDeleted": 6
+  },
+  "results": [
+    {
+      "id": "VB-019",
+      "type": "delay_schedule",
+      "holdout": false,
+      "q": "Is the Premier install at risk this week?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 58
+    },
+    {
+      "id": "VB-020",
+      "type": "delay_schedule",
+      "holdout": false,
+      "q": "How many people are stuck if the membrane doesn't show?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "target_id": "P-03",
+            "action": "focus",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_delay",
+          "params": {
+            "project_id": "P-03"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 125
+    },
+    {
+      "id": "VB-041",
+      "type": "crew",
+      "holdout": false,
+      "q": "Who's working on Premier right now?",
+      "expected": [
+        [
+          "crew_view",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "people"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "crew_view",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 45
+    },
+    {
+      "id": "VB-043",
+      "type": "crew",
+      "holdout": false,
+      "q": "Which crew is on the Oakwood roof?",
+      "expected": [
+        [
+          "crew_view",
+          "P-02"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02",
+            "layer": "people"
+          }
+        }
+      ],
+      "final": {
+        "intent": "crew_view",
+        "job": "P-02"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 57
+    },
+    {
+      "id": "VB-049",
+      "type": "navigation",
+      "holdout": false,
+      "q": "Open the Oakwood job.",
+      "expected": [
+        [
+          "profile",
+          "P-02"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02"
+          }
+        }
+      ],
+      "final": {
+        "intent": "profile",
+        "job": "P-02"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 39
+    },
+    {
+      "id": "VB-066",
+      "type": "restore",
+      "holdout": false,
+      "q": "Take me back to Premier.",
+      "expected": [
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "profile",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 47
+    }
+  ]
+}

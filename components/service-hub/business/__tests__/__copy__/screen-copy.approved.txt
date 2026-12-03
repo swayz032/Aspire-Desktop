@@ -1,0 +1,1050 @@
+SCREEN COPY — every line on every screen (job tabs, Overview, Tim's scenes), for all six demo jobs plus odd cases.
+Status: WAITING FOR FOUNDER REVIEW (written 2026-12-01, after the "9/10" wording pass).
+How it works: any wording change makes __tests__/screenCopy.test.ts fail and writes screen-copy.received.txt next to
+this file. The founder reads the new text; only after their OK is the received text copied over this file.
+The voice rules are at the top of components/service-hub/business/copy.ts.
+
+════ The six demo jobs ════
+
+## Westbrook Roof Renewal › Overview
+brief: This job is on schedule, and none of your materials are late.
+next: Final inspection due Fri, Dec 4
+
+## Westbrook Roof Renewal › Crew › Who's on it
+headline: Crew A is on this job, / and nothing is holding them up.
+  (4 person icons)
+line: All four of them are on shingle installation today.
+card: [Fri, Dec 4] Final inspection — It can go ahead once Crew A finishes shingle installation.
+card: [Equipment] Work truck A
+
+## Westbrook Roof Renewal › Schedule › Schedule
+headline: Your final inspection is Friday, Dec 4.
+line: There's no room to spare — if shingle installation runs late, your final inspection moves too.
+timeline: Dec 1 Shingle installation (Crew A)  →  Dec 4 Final inspection (Deadline)*
+
+## Westbrook Roof Renewal › Materials › What you ordered
+headline: Everything you ordered for this job is here.
+card: [Your order] Shingles and underlayment from Gulf Materials — This order arrived Monday, Nov 30.
+
+## Westbrook Roof Renewal › Money › Today's plan
+headline: You should make $11,000 on this job.
+  ($11,000 drawn large inside the headline)
+under it: That's what's left of the $48,000 after this job's costs.
+line: The least you wanted to make was $6,000, so you're $5,000 ahead.   [orange: $5,000 ahead]
+small print: Office costs and taxes still come out of that $11,000.
+ring: 22.9% is your profit · Where the $48,000 goes:
+  • You've already spent $18,000 on this job.
+  • You've agreed to pay $10,000 more but haven't paid it yet.
+  • You expect to spend $9,000 more to finish the job.
+  • That leaves you $11,000 — your profit.
+
+## Westbrook Roof Renewal › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+## Westbrook Roof Renewal › Tim · supplier research
+headline: Your shingles and underlayment / arrived Monday, Nov 30.
+card (orange): [Update on your order] Your order from Gulf Materials — It cost $6,400.
+
+## Westbrook Roof Renewal › Tim · borrow 1 from Lakeview
+headline: That move won't work, and here's why.
+line: None of your other crews has the skills this job needs.
+small print: This is just a preview, so nobody has been moved.
+table: From Lakeview Exterior Renewal to Westbrook Roof Renewal | Reason: Crew D works on siding and trim, not shingles — so they can't do shingle installation.
+
+## Oakwood Commercial Roof › Overview
+brief: This job is on schedule, but you haven't ordered any materials yet.
+next: Membrane installation due Fri, Dec 11
+
+## Oakwood Commercial Roof › Crew › Who's on it
+headline: Crew B is on this job, / and nothing is holding them up.
+  (4 person icons)
+card: [Wed, Dec 2] Deck preparation
+
+## Oakwood Commercial Roof › Schedule › Schedule
+headline: Your membrane installation / is Friday, Dec 11.
+line: You have 7 working days to spare, but you haven't ordered any materials for this job yet.   [orange: 7 working days]
+timeline: Dec 2 Deck preparation (Crew B)  →  Dec 11 Membrane installation (Deadline)*
+
+## Oakwood Commercial Roof › Materials › Materials
+headline: You haven't ordered any materials yet.
+line: You'd need them in before your membrane installation on Friday, Dec 11.
+
+## Oakwood Commercial Roof › Money › Today's plan
+headline: You should make $22,000 on this job.
+  ($22,000 drawn large inside the headline)
+under it: That's what's left of the $86,000 after this job's costs.
+line: The least you wanted to make was $12,000, so you're $10,000 ahead.   [orange: $10,000 ahead]
+small print: Office costs and taxes still come out of that $22,000.
+ring: 25.6% is your profit · Where the $86,000 goes:
+  • You've already spent $17,000 on this job.
+  • You've agreed to pay $24,000 more but haven't paid it yet.
+  • You expect to spend $23,000 more to finish the job.
+  • That leaves you $22,000 — your profit.
+
+## Oakwood Commercial Roof › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+## Premier Warehouse › Overview
+brief: Your membrane now comes Friday, Dec 4 — a day after Crew C needs it.
+next: Roof membrane installation due Thu, Dec 10
+
+## Premier Warehouse › Crew › Who's on it
+headline: Your membrane now comes Friday, Dec 4 — / a day after Crew C needs it.
+  (5 person icons)
+line: If they can't work Thursday, you still pay all five of them — $1,800.   [orange: $1,800]
+card (orange): [Thu, Dec 3] Roof membrane installation
+card: [Equipment] Membrane welder and scissor lift rental
+
+## Premier Warehouse › Schedule › Schedule
+headline: Your delayed roofing membrane puts / the work on Thursday, Dec 3 at risk.
+  (5 person icons)
+line: If Crew C can't work, you still pay $1,800 — that's five people for 8 hours at $45 an hour.   [orange: $1,800]
+small print: Your deadline for this work is Thursday, Dec 10, six days after the membrane arrives.
+timeline: Dec 2 Membrane was due (Original date)  →  Dec 3 Crew C's work day (At risk)*  →  Dec 4 Membrane arrives (New date)
+
+## Premier Warehouse › Materials › What you ordered
+headline: Your roofing membrane is running late — / it now comes Friday, Dec 4.
+small print: The prices from other suppliers are only quotes. Nothing changes until you decide.
+card (orange): [Your order] Roofing membrane from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, but it's coming two days late.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Materials › Wait or switch?
+headline: Switching to Gulf Materials would / leave you $1,570 better off.
+line: Each bar is the profit you'd make, out of the $30,000 you planned on.
+small print: Before you switch, make sure their price holds, they have the right material in stock, and your first order can be cancelled. Check the delivery date too.
+option: Wait for your order · $28,200 · You'd pay your crew $1,800 to wait. · Your order arrives Friday, Dec 4.
+option (orange): [More profit] Switch to Gulf Materials · $29,770 · You'd pay $230 more for the roofing membrane. · It could arrive Wednesday, Dec 2, if they confirm.
+
+## Premier Warehouse › Money › Today's plan
+headline: You should make $30,000 on this job.
+  ($30,000 drawn large inside the headline)
+under it: That's what's left of the $180,000 after this job's costs. If the late roofing membrane leaves your crew waiting, that drops to $28,200.
+line: The least you wanted to make was $28,000, so you're $2,000 ahead.   [orange: $2,000 ahead]
+small print: Office costs and taxes still come out of that $30,000.
+ring: 16.7% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • That leaves you $30,000 — your profit.
+
+## Premier Warehouse › Money › If you wait
+headline: If you wait for the delivery, / you'd make $28,200.
+  ($28,200 drawn large inside the headline)
+under it: That's $1,800 less, because you'd still pay your crew while they wait.
+line: The least you wanted to make was $28,000, so you'd still be $200 ahead.   [orange: $200 ahead]
+small print: This assumes your crew has no other work they could do on Thursday.
+ring: 15.7% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • You'd pay your crew $1,800 to wait.
+  • That would leave you $28,200 — your profit.
+
+## Premier Warehouse › Money › If you switch
+headline: If you switch to Gulf Materials, / you'd make $29,770.
+  ($29,770 drawn large inside the headline)
+under it: You'd pay $230 more, but your crew would keep working.
+line: The least you wanted to make was $28,000, so you'd be $1,770 ahead.   [orange: $1,770 ahead]
+small print: This only works if Gulf Materials' price holds, they have the right roofing membrane in stock, and you can cancel your first order for free.
+ring: 16.5% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • You'd pay Gulf Materials $230 more for the roofing membrane than your first order costs.
+  • That would leave you $29,770 — your profit.
+
+## Premier Warehouse › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+card: [Tue, Dec 1] Update on your order — Capital Roofing Supply moved your delivery from Wednesday, Dec 2 to Friday, Dec 4.
+card: [Tue, Dec 1] Quote from Gulf Materials — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Tue, Dec 1] Quote from Pine Belt Building Supply — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · supplier research
+headline: Gulf Materials could beat your order by / two days, but hasn't confirmed stock.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card (orange): [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · the Pine Belt quote
+headline: Pine Belt Building Supply is $360 cheaper, / but would deliver a day after your order.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card (orange): [Quote] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · borrow 2 from Oakwood
+headline: This job would finish 1.8 working days / sooner, and Oakwood 11 working days later.
+line: This move would cost you about $627 extra while they learn the site, and $800 of their pay would move to this job.   [orange: $627]
+small print: This is just a preview, so nobody has been moved. The days are your planning estimates of all the work left on each job. Borrowed workers are usually a bit slower at first.
+option (orange): [Gets two workers] Premier Warehouse · 5.2 days of work left · That's down from 7 days of work.
+option: [Gives two workers] Oakwood Commercial Roof · 22 days of work left · That's up from 11 days of work.
+
+## Premier Warehouse › Tim · borrow 2 from Lakeview
+headline: That move won't work, and here's why.
+line: Crew B, on Oakwood Commercial Roof, has the membrane skills this job needs.   [orange: Crew B]
+small print: This is just a preview, so nobody has been moved.
+table: From Lakeview Exterior Renewal to Premier Warehouse | Reason: Crew D works on siding and trim, not membrane — so they can't do roof membrane installation.
+
+## Lakeview Exterior Renewal › Overview
+brief: Crew D flagged this job to keep an eye on but didn't say why, so ask them.
+next: Siding installation due Fri, Dec 11
+
+## Lakeview Exterior Renewal › Crew › Who's on it
+headline: Crew D is on this job.
+  (3 person icons)
+card: [Wed, Dec 2] Trim and siding preparation
+card: [Equipment] Work truck D
+
+## Lakeview Exterior Renewal › Schedule › Schedule
+headline: Your siding installation is Friday, Dec 11.
+line: You have 7 working days to spare, but you haven't ordered any materials for this job yet.   [orange: 7 working days]
+timeline: Dec 2 Trim and siding preparation (Crew D)  →  Dec 11 Siding installation (Deadline)*
+
+## Lakeview Exterior Renewal › Materials › Materials
+headline: You haven't ordered any materials yet.
+line: You'd need them in before your siding installation on Friday, Dec 11.
+
+## Lakeview Exterior Renewal › Money › Today's plan
+headline: You should make $7,000 on this job.
+  ($7,000 drawn large inside the headline)
+under it: That's what's left of the $34,000 after this job's costs.
+line: The least you wanted to make was $5,000, so you're $2,000 ahead.   [orange: $2,000 ahead]
+small print: Office costs and taxes still come out of that $7,000.
+ring: 20.6% is your profit · Where the $34,000 goes:
+  • You've already spent $4,500 on this job.
+  • You've agreed to pay $12,000 more but haven't paid it yet.
+  • You expect to spend $10,500 more to finish the job.
+  • That leaves you $7,000 — your profit.
+
+## Lakeview Exterior Renewal › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+## Southgate Facility Roof › Overview
+brief: This job starts Monday, Dec 7, and you haven't put a crew on it yet.
+next: Crew starts on site Mon, Dec 7
+
+## Southgate Facility Roof › Crew › Who's on it
+headline: You haven't put a crew on this job yet.
+line: Site setup is Monday, Dec 7, so you have until then to pick one.
+card (orange): [Mon, Dec 7] Site setup
+
+## Southgate Facility Roof › Schedule › Schedule
+headline: Site setup is Monday, Dec 7, / and you haven't put a crew on it yet.
+timeline: Dec 7 Site setup (No crew yet)  →  Dec 7 Crew starts on site (Deadline)*
+
+## Southgate Facility Roof › Materials › Materials
+headline: You haven't ordered any materials yet.
+line: You'd need them in before your site setup on Monday, Dec 7.
+
+## Southgate Facility Roof › Money › Today's plan
+headline: You should make $5,000 on this job.
+  ($5,000 drawn large inside the headline)
+under it: That's what's left of the $27,000 after this job's costs.
+line: The least you wanted to make was $4,000, so you're $1,000 ahead.   [orange: $1,000 ahead]
+small print: Office costs and taxes still come out of that $5,000.
+ring: 18.5% is your profit · Where the $27,000 goes:
+  • You've agreed to pay $9,000 more but haven't paid it yet.
+  • You expect to spend $13,000 more to finish the job.
+  • That leaves you $5,000 — your profit.
+
+## Southgate Facility Roof › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+## Pinecrest Canopy › Overview
+brief: You finished this job on Wednesday, Nov 25.
+
+## Pinecrest Canopy › Crew › Crew
+headline: Nobody is scheduled here, because you / finished this job on Wednesday, Nov 25.
+
+## Pinecrest Canopy › Schedule › Schedule
+headline: Nothing is scheduled, because you / finished this job on Wednesday, Nov 25.
+
+## Pinecrest Canopy › Materials › Materials
+headline: Nothing is on order, because you / finished this job on Wednesday, Nov 25.
+
+## Pinecrest Canopy › Money › Today's plan
+headline: You made $5,500 on this job.
+  ($5,500 drawn large inside the headline)
+under it: That's what was left of the $22,000 after this job's costs.
+line: The least you wanted to make was $4,000, so you came out $1,500 ahead.   [orange: $1,500 ahead]
+small print: Office costs and taxes still come out of that $5,500.
+ring: 25% was your profit · Where the $22,000 goes:
+  • You spent $16,500 on this job.
+  • That left you $5,500 — your profit.
+
+## Pinecrest Canopy › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+════ Odd cases (made-up jobs the demo never shows) ════
+
+### one-person crew on the late job
+
+## Premier Warehouse › Overview
+brief: Your membrane now comes Friday, Dec 4 — a day after Crew C needs it.
+next: Roof membrane installation due Thu, Dec 10
+
+## Premier Warehouse › Crew › Who's on it
+headline: Your membrane now comes Friday, Dec 4 — / a day after Crew C needs it.
+  (1 person icon)
+line: If they can't work Thursday, you still pay them — $360.   [orange: $360]
+card (orange): [Thu, Dec 3] Roof membrane installation
+card: [Equipment] Membrane welder and scissor lift rental
+
+## Premier Warehouse › Crew › If you borrow workers
+headline: This job would finish 22 working days / sooner, and Oakwood 11 working days later.
+line: This move would cost you about $1,556 extra while they learn the site, and $800 of their pay would move to this job.   [orange: $1,556]
+small print: This is just a preview, so nobody has been moved. The days are your planning estimates of all the work left on each job. Borrowed workers are usually a bit slower at first.
+option (orange): [Gets two workers] Premier Warehouse · 13 days of work left · That's down from 35 days of work.
+option: [Gives two workers] Oakwood Commercial Roof · 22 days of work left · That's up from 11 days of work.
+
+## Premier Warehouse › Schedule › Schedule
+headline: Your delayed roofing membrane puts / the work on Thursday, Dec 3 at risk.
+  (1 person icon)
+line: If Crew C can't work, you still pay $360 — that's one person for 8 hours at $45 an hour.   [orange: $360]
+small print: Your deadline for this work is Thursday, Dec 10, six days after the membrane arrives.
+timeline: Dec 2 Membrane was due (Original date)  →  Dec 3 Crew C's work day (At risk)*  →  Dec 4 Membrane arrives (New date)
+
+## Premier Warehouse › Materials › What you ordered
+headline: Your roofing membrane is running late — / it now comes Friday, Dec 4.
+small print: The prices from other suppliers are only quotes. Nothing changes until you decide.
+card (orange): [Your order] Roofing membrane from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, but it's coming two days late.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Materials › Wait or switch?
+headline: Switching to Gulf Materials / would leave you $130 better off.
+line: Each bar is the profit you'd make, out of the $30,000 you planned on.
+small print: Before you switch, make sure their price holds, they have the right material in stock, and your first order can be cancelled. Check the delivery date too.
+option: Wait for your order · $29,640 · You'd pay your crew $360 to wait. · Your order arrives Friday, Dec 4.
+option (orange): [More profit] Switch to Gulf Materials · $29,770 · You'd pay $230 more for the roofing membrane. · It could arrive Wednesday, Dec 2, if they confirm.
+
+## Premier Warehouse › Money › Today's plan
+headline: You should make $30,000 on this job.
+  ($30,000 drawn large inside the headline)
+under it: That's what's left of the $180,000 after this job's costs. If the late roofing membrane leaves your crew waiting, that drops to $29,640.
+line: The least you wanted to make was $28,000, so you're $2,000 ahead.   [orange: $2,000 ahead]
+small print: Office costs and taxes still come out of that $30,000.
+ring: 16.7% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • That leaves you $30,000 — your profit.
+
+## Premier Warehouse › Money › If you wait
+headline: If you wait for the delivery, / you'd make $29,640.
+  ($29,640 drawn large inside the headline)
+under it: That's $360 less, because you'd still pay your crew while they wait.
+line: The least you wanted to make was $28,000, so you'd still be $1,640 ahead.   [orange: $1,640 ahead]
+small print: This assumes your crew has no other work they could do on Thursday.
+ring: 16.5% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • You'd pay your crew $360 to wait.
+  • That would leave you $29,640 — your profit.
+
+## Premier Warehouse › Money › If you switch
+headline: If you switch to Gulf Materials, / you'd make $29,770.
+  ($29,770 drawn large inside the headline)
+under it: You'd pay $230 more, but your crew would keep working.
+line: The least you wanted to make was $28,000, so you'd be $1,770 ahead.   [orange: $1,770 ahead]
+small print: This only works if Gulf Materials' price holds, they have the right roofing membrane in stock, and you can cancel your first order for free.
+ring: 16.5% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • You'd pay Gulf Materials $230 more for the roofing membrane than your first order costs.
+  • That would leave you $29,770 — your profit.
+
+## Premier Warehouse › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+card: [Tue, Dec 1] Update on your order — Capital Roofing Supply moved your delivery from Wednesday, Dec 2 to Friday, Dec 4.
+card: [Tue, Dec 1] Quote from Gulf Materials — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Tue, Dec 1] Quote from Pine Belt Building Supply — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · supplier research
+headline: Gulf Materials could beat your order by / two days, but hasn't confirmed stock.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card (orange): [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · the Pine Belt quote
+headline: Pine Belt Building Supply is $360 cheaper, / but would deliver a day after your order.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card (orange): [Quote] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · borrow 2 from Oakwood
+headline: This job would finish 22 working days / sooner, and Oakwood 11 working days later.
+line: This move would cost you about $1,556 extra while they learn the site, and $800 of their pay would move to this job.   [orange: $1,556]
+small print: This is just a preview, so nobody has been moved. The days are your planning estimates of all the work left on each job. Borrowed workers are usually a bit slower at first.
+option (orange): [Gets two workers] Premier Warehouse · 13 days of work left · That's down from 35 days of work.
+option: [Gives two workers] Oakwood Commercial Roof · 22 days of work left · That's up from 11 days of work.
+
+## Premier Warehouse › Tim · borrow 2 from Lakeview
+headline: That move won't work, and here's why.
+line: Crew B, on Oakwood Commercial Roof, has the membrane skills this job needs.   [orange: Crew B]
+small print: This is just a preview, so nobody has been moved.
+table: From Lakeview Exterior Renewal to Premier Warehouse | Reason: Crew D works on siding and trim, not membrane — so they can't do roof membrane installation.
+
+### two-person crew
+
+## Lakeview Exterior Renewal › Overview
+brief: Crew D flagged this job to keep an eye on but didn't say why, so ask them.
+next: Siding installation due Fri, Dec 11
+
+## Lakeview Exterior Renewal › Crew › Who's on it
+headline: Crew D is on this job.
+  (2 person icons)
+card: [Wed, Dec 2] Trim and siding preparation
+card: [Equipment] Work truck D
+
+## Lakeview Exterior Renewal › Schedule › Schedule
+headline: Your siding installation is Friday, Dec 11.
+line: You have 7 working days to spare, but you haven't ordered any materials for this job yet.   [orange: 7 working days]
+timeline: Dec 2 Trim and siding preparation (Crew D)  →  Dec 11 Siding installation (Deadline)*
+
+## Lakeview Exterior Renewal › Materials › Materials
+headline: You haven't ordered any materials yet.
+line: You'd need them in before your siding installation on Friday, Dec 11.
+
+## Lakeview Exterior Renewal › Money › Today's plan
+headline: You should make $7,000 on this job.
+  ($7,000 drawn large inside the headline)
+under it: That's what's left of the $34,000 after this job's costs.
+line: The least you wanted to make was $5,000, so you're $2,000 ahead.   [orange: $2,000 ahead]
+small print: Office costs and taxes still come out of that $7,000.
+ring: 20.6% is your profit · Where the $34,000 goes:
+  • You've already spent $4,500 on this job.
+  • You've agreed to pay $12,000 more but haven't paid it yet.
+  • You expect to spend $10,500 more to finish the job.
+  • That leaves you $7,000 — your profit.
+
+## Lakeview Exterior Renewal › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+### job losing money
+
+## Westbrook Roof Renewal › Overview
+brief: This job is on schedule, but it's set to lose $15,000.
+next: Final inspection due Fri, Dec 4
+
+## Westbrook Roof Renewal › Crew › Who's on it
+headline: Crew A is on this job, / and nothing is holding them up.
+  (4 person icons)
+line: All four of them are on shingle installation today.
+card: [Fri, Dec 4] Final inspection — It can go ahead once Crew A finishes shingle installation.
+card: [Equipment] Work truck A
+
+## Westbrook Roof Renewal › Schedule › Schedule
+headline: Your final inspection is Friday, Dec 4.
+line: There's no room to spare — if shingle installation runs late, your final inspection moves too.
+timeline: Dec 1 Shingle installation (Crew A)  →  Dec 4 Final inspection (Deadline)*
+
+## Westbrook Roof Renewal › Materials › What you ordered
+headline: Everything you ordered for this job is here.
+card: [Your order] Shingles and underlayment from Gulf Materials — This order arrived Monday, Nov 30.
+
+## Westbrook Roof Renewal › Money › Today's plan
+headline: This job is set to lose $15,000.
+  ($15,000 drawn large inside the headline)
+under it: The costs on this job add up to more than the $48,000 it pays.
+line: The least you wanted to make was $6,000, so you're $21,000 short.   [orange: $21,000 short]
+small print: Office costs and taxes aren't counted here — they come on top.
+table: Where the $48,000 goes | Spent so far: $18,000 | Agreed, not paid yet: $10,000 | Still to spend: $35,000 | Your profit: −$15,000
+
+## Westbrook Roof Renewal › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+## Westbrook Roof Renewal › Tim · supplier research
+headline: Your shingles and underlayment / arrived Monday, Nov 30.
+card (orange): [Update on your order] Your order from Gulf Materials — It cost $6,400.
+
+## Westbrook Roof Renewal › Tim · borrow 1 from Lakeview
+headline: That move won't work, and here's why.
+line: None of your other crews has the skills this job needs.
+small print: This is just a preview, so nobody has been moved.
+table: From Lakeview Exterior Renewal to Westbrook Roof Renewal | Reason: Crew D works on siding and trim, not shingles — so they can't do shingle installation.
+
+### finished at a loss
+
+## Pinecrest Canopy › Overview
+brief: You finished this job on Wednesday, Nov 25.
+
+## Pinecrest Canopy › Crew › Crew
+headline: Nobody is scheduled here, because you / finished this job on Wednesday, Nov 25.
+
+## Pinecrest Canopy › Schedule › Schedule
+headline: Nothing is scheduled, because you / finished this job on Wednesday, Nov 25.
+
+## Pinecrest Canopy › Materials › Materials
+headline: Nothing is on order, because you / finished this job on Wednesday, Nov 25.
+
+## Pinecrest Canopy › Money › Today's plan
+headline: You lost $3,000 on this job.
+  ($3,000 drawn large inside the headline)
+under it: The costs on this job added up to more than the $22,000 it paid.
+line: The least you wanted to make was $4,000, so you came up $7,000 short.   [orange: $7,000 short]
+small print: Office costs and taxes aren't counted here — they come on top.
+table: Where the $22,000 goes | Spent: $25,000 | Your profit: −$3,000
+
+## Pinecrest Canopy › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+### $1.2M contract
+
+## Oakwood Commercial Roof › Overview
+brief: This job is on schedule, but you haven't ordered any materials yet.
+next: Membrane installation due Fri, Dec 11
+
+## Oakwood Commercial Roof › Crew › Who's on it
+headline: Crew B is on this job, / and nothing is holding them up.
+  (4 person icons)
+card: [Wed, Dec 2] Deck preparation
+
+## Oakwood Commercial Roof › Schedule › Schedule
+headline: Your membrane installation / is Friday, Dec 11.
+line: You have 7 working days to spare, but you haven't ordered any materials for this job yet.   [orange: 7 working days]
+timeline: Dec 2 Deck preparation (Crew B)  →  Dec 11 Membrane installation (Deadline)*
+
+## Oakwood Commercial Roof › Materials › Materials
+headline: You haven't ordered any materials yet.
+line: You'd need them in before your membrane installation on Friday, Dec 11.
+
+## Oakwood Commercial Roof › Money › Today's plan
+headline: You should make $150,000 on this job.
+  ($150,000 drawn large inside the headline)
+under it: That's what's left of the $1,200,000 after this job's costs.
+line: The least you wanted to make was $100,000, so you're $50,000 ahead.   [orange: $50,000 ahead]
+small print: Office costs and taxes still come out of that $150,000.
+ring: 12.5% is your profit · Where the $1,200,000 goes:
+  • You've already spent $300,000 on this job.
+  • You've agreed to pay $400,000 more but haven't paid it yet.
+  • You expect to spend $350,000 more to finish the job.
+  • That leaves you $150,000 — your profit.
+
+## Oakwood Commercial Roof › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+### two late orders on one job
+
+## Premier Warehouse › Overview
+brief: Your membrane now comes Friday, Dec 4 — a day after Crew C needs it.
+next: Roof membrane installation due Thu, Dec 10
+
+## Premier Warehouse › Crew › Who's on it
+headline: Your membrane now comes Friday, Dec 4 — / a day after Crew C needs it.
+  (5 person icons)
+line: If they can't work Thursday, you still pay all five of them — $1,800.   [orange: $1,800]
+card (orange): [Thu, Dec 3] Roof membrane installation
+card: [Equipment] Membrane welder and scissor lift rental
+
+## Premier Warehouse › Schedule › Schedule
+headline: Your delayed roofing membrane puts / the work on Thursday, Dec 3 at risk.
+  (5 person icons)
+line: If Crew C can't work, you still pay $1,800 — that's five people for 8 hours at $45 an hour.   [orange: $1,800]
+small print: Your deadline for this work is Thursday, Dec 10, six days after the membrane arrives. Your insulation boards are running late too, but nothing on the schedule waits on them yet.
+timeline: Dec 2 Membrane was due (Original date)  →  Dec 3 Crew C's work day (At risk)*  →  Dec 4 Membrane arrives (New date)
+
+## Premier Warehouse › Materials › What you ordered
+headline: Two of your orders are running late.
+small print: The prices from other suppliers are only quotes. Nothing changes until you decide.
+card (orange): [Your order] Roofing membrane from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, but it's coming two days late.
+card: [Your order] Insulation boards from Pine Belt Building Supply — It was meant to arrive Thursday, Dec 3, but it won't come until Tuesday, Dec 8.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Materials › Wait or switch?
+headline: Switching to Gulf Materials would / leave you $1,570 better off.
+line: Each bar is the profit you'd make, out of the $30,000 you planned on.
+small print: Before you switch, make sure their price holds, they have the right material in stock, and your first order can be cancelled. Check the delivery date too.
+option: Wait for your order · $28,200 · You'd pay your crew $1,800 to wait. · Your order arrives Friday, Dec 4.
+option (orange): [More profit] Switch to Gulf Materials · $29,770 · You'd pay $230 more for the roofing membrane. · It could arrive Wednesday, Dec 2, if they confirm.
+
+## Premier Warehouse › Money › Today's plan
+headline: You should make $30,000 on this job.
+  ($30,000 drawn large inside the headline)
+under it: That's what's left of the $180,000 after this job's costs. If the late roofing membrane leaves your crew waiting, that drops to $28,200.
+line: The least you wanted to make was $28,000, so you're $2,000 ahead.   [orange: $2,000 ahead]
+small print: Office costs and taxes still come out of that $30,000. Your insulation boards are running late too, and what that costs you isn't counted here yet.
+ring: 16.7% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • That leaves you $30,000 — your profit.
+
+## Premier Warehouse › Money › If you wait
+headline: If you wait for the delivery, / you'd make $28,200.
+  ($28,200 drawn large inside the headline)
+under it: That's $1,800 less, because you'd still pay your crew while they wait.
+line: The least you wanted to make was $28,000, so you'd still be $200 ahead.   [orange: $200 ahead]
+small print: This assumes your crew has no other work they could do on Thursday.
+ring: 15.7% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • You'd pay your crew $1,800 to wait.
+  • That would leave you $28,200 — your profit.
+
+## Premier Warehouse › Money › If you switch
+headline: If you switch to Gulf Materials, / you'd make $29,770.
+  ($29,770 drawn large inside the headline)
+under it: You'd pay $230 more, but your crew would keep working.
+line: The least you wanted to make was $28,000, so you'd be $1,770 ahead.   [orange: $1,770 ahead]
+small print: This only works if Gulf Materials' price holds, they have the right roofing membrane in stock, and you can cancel your first order for free.
+ring: 16.5% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • You'd pay Gulf Materials $230 more for the roofing membrane than your first order costs.
+  • That would leave you $29,770 — your profit.
+
+## Premier Warehouse › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+card: [Tue, Dec 1] Update on your order — Capital Roofing Supply moved your delivery from Wednesday, Dec 2 to Friday, Dec 4.
+card: [Tue, Dec 1] Quote from Gulf Materials — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Tue, Dec 1] Quote from Pine Belt Building Supply — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · supplier research
+headline: Gulf Materials could beat your order by / two days, but hasn't confirmed stock.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card (orange): [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · the Pine Belt quote
+headline: Pine Belt Building Supply is $360 cheaper, / but would deliver a day after your order.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card (orange): [Quote] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · borrow 2 from Oakwood
+headline: This job would finish 1.8 working days / sooner, and Oakwood 11 working days later.
+line: This move would cost you about $627 extra while they learn the site, and $800 of their pay would move to this job.   [orange: $627]
+small print: This is just a preview, so nobody has been moved. The days are your planning estimates of all the work left on each job. Borrowed workers are usually a bit slower at first.
+option (orange): [Gets two workers] Premier Warehouse · 5.2 days of work left · That's down from 7 days of work.
+option: [Gives two workers] Oakwood Commercial Roof · 22 days of work left · That's up from 11 days of work.
+
+## Premier Warehouse › Tim · borrow 2 from Lakeview
+headline: That move won't work, and here's why.
+line: Crew B, on Oakwood Commercial Roof, has the membrane skills this job needs.   [orange: Crew B]
+small print: This is just a preview, so nobody has been moved.
+table: From Lakeview Exterior Renewal to Premier Warehouse | Reason: Crew D works on siding and trim, not membrane — so they can't do roof membrane installation.
+
+### no deadline set
+
+## Oakwood Commercial Roof › Overview
+brief: You haven't set a deadline for this job yet.
+
+## Oakwood Commercial Roof › Crew › Who's on it
+headline: Crew B is on this job, / and nothing is holding them up.
+  (4 person icons)
+card: [Wed, Dec 2] Deck preparation
+
+## Oakwood Commercial Roof › Schedule › Schedule
+headline: You haven't set a deadline for this job yet.
+
+## Oakwood Commercial Roof › Materials › Materials
+headline: You haven't ordered any materials yet.
+
+## Oakwood Commercial Roof › Money › Today's plan
+headline: You should make $22,000 on this job.
+  ($22,000 drawn large inside the headline)
+under it: That's what's left of the $86,000 after this job's costs.
+line: The least you wanted to make was $12,000, so you're $10,000 ahead.   [orange: $10,000 ahead]
+small print: Office costs and taxes still come out of that $22,000.
+ring: 25.6% is your profit · Where the $86,000 goes:
+  • You've already spent $17,000 on this job.
+  • You've agreed to pay $24,000 more but haven't paid it yet.
+  • You expect to spend $23,000 more to finish the job.
+  • That leaves you $22,000 — your profit.
+
+## Oakwood Commercial Roof › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+### two crews on one job
+
+## Oakwood Commercial Roof › Overview
+brief: This job is on schedule, but you haven't ordered any materials yet.
+next: Membrane installation due Fri, Dec 11
+
+## Oakwood Commercial Roof › Crew › Who's on it
+headline: Crew B and Crew A are on this job, / and nothing is holding them up.
+  (8 person icons)
+card: [Wed, Dec 2] Deck preparation
+card: [Wed, Dec 2] Roof edge check
+
+## Oakwood Commercial Roof › Schedule › Schedule
+headline: Your membrane installation / is Friday, Dec 11.
+line: You have 7 working days to spare, but you haven't ordered any materials for this job yet.   [orange: 7 working days]
+timeline: Dec 2 Deck preparation (Crew B)  →  Dec 2 Roof edge check (Crew A)  →  Dec 11 Membrane installation (Deadline)*
+
+## Oakwood Commercial Roof › Materials › Materials
+headline: You haven't ordered any materials yet.
+line: You'd need them in before your membrane installation on Friday, Dec 11.
+
+## Oakwood Commercial Roof › Money › Today's plan
+headline: You should make $22,000 on this job.
+  ($22,000 drawn large inside the headline)
+under it: That's what's left of the $86,000 after this job's costs.
+line: The least you wanted to make was $12,000, so you're $10,000 ahead.   [orange: $10,000 ahead]
+small print: Office costs and taxes still come out of that $22,000.
+ring: 25.6% is your profit · Where the $86,000 goes:
+  • You've already spent $17,000 on this job.
+  • You've agreed to pay $24,000 more but haven't paid it yet.
+  • You expect to spend $23,000 more to finish the job.
+  • That leaves you $22,000 — your profit.
+
+## Oakwood Commercial Roof › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+### quotes without prices
+
+## Premier Warehouse › Overview
+brief: Your membrane now comes Friday, Dec 4 — a day after Crew C needs it.
+next: Roof membrane installation due Thu, Dec 10
+
+## Premier Warehouse › Crew › Who's on it
+headline: Your membrane now comes Friday, Dec 4 — / a day after Crew C needs it.
+  (5 person icons)
+line: If they can't work Thursday, you still pay all five of them — $1,800.   [orange: $1,800]
+card (orange): [Thu, Dec 3] Roof membrane installation
+card: [Equipment] Membrane welder and scissor lift rental
+
+## Premier Warehouse › Schedule › Schedule
+headline: Your delayed roofing membrane puts / the work on Thursday, Dec 3 at risk.
+  (5 person icons)
+line: If Crew C can't work, you still pay $1,800 — that's five people for 8 hours at $45 an hour.   [orange: $1,800]
+small print: Your deadline for this work is Thursday, Dec 10, six days after the membrane arrives.
+timeline: Dec 2 Membrane was due (Original date)  →  Dec 3 Crew C's work day (At risk)*  →  Dec 4 Membrane arrives (New date)
+
+## Premier Warehouse › Materials › What you ordered
+headline: Your roofing membrane is running late — / it now comes Friday, Dec 4.
+small print: The prices from other suppliers are only quotes. Nothing changes until you decide.
+card (orange): [Your order] Roofing membrane from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, but it's coming two days late.
+card: [Quote] Gulf Materials hasn't given a price — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply hasn't given a price — They could deliver Saturday, Dec 5. That's after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Materials › Wait or switch?
+headline: You can't compare these yet — / two prices are missing.
+small print: Ask Gulf Materials and Pine Belt Building Supply for prices. You need them before you can compare profit.
+table: Your options for the roofing membrane | Your order: $4,250, due Fri, Dec 4 | Gulf Materials: No price yet, could arrive Wed, Dec 2 | Pine Belt Building Supply: No price yet, could arrive Sat, Dec 5
+
+## Premier Warehouse › Money › Today's plan
+headline: You should make $30,000 on this job.
+  ($30,000 drawn large inside the headline)
+under it: That's what's left of the $180,000 after this job's costs. If the late roofing membrane leaves your crew waiting, that drops to $28,200.
+line: The least you wanted to make was $28,000, so you're $2,000 ahead.   [orange: $2,000 ahead]
+small print: Office costs and taxes still come out of that $30,000.
+ring: 16.7% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • That leaves you $30,000 — your profit.
+
+## Premier Warehouse › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+card: [Tue, Dec 1] Update on your order — Capital Roofing Supply moved your delivery from Wednesday, Dec 2 to Friday, Dec 4.
+card: [Tue, Dec 1] Quote from Gulf Materials — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Tue, Dec 1] Quote from Pine Belt Building Supply — They could deliver Saturday, Dec 5. That's after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · supplier research
+headline: Gulf Materials could beat your order by / two days, but hasn't confirmed stock.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card (orange): [Quote] Gulf Materials hasn't given a price — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply hasn't given a price — They could deliver Saturday, Dec 5. That's after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · the Pine Belt quote
+headline: Pine Belt Building Supply has no price yet / and would deliver a day after your order.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card: [Quote] Gulf Materials hasn't given a price — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card (orange): [Quote] Pine Belt Building Supply hasn't given a price — They could deliver Saturday, Dec 5. That's after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · borrow 2 from Oakwood
+headline: This job would finish 1.8 working days / sooner, and Oakwood 11 working days later.
+line: This move would cost you about $627 extra while they learn the site, and $800 of their pay would move to this job.   [orange: $627]
+small print: This is just a preview, so nobody has been moved. The days are your planning estimates of all the work left on each job. Borrowed workers are usually a bit slower at first.
+option (orange): [Gets two workers] Premier Warehouse · 5.2 days of work left · That's down from 7 days of work.
+option: [Gives two workers] Oakwood Commercial Roof · 22 days of work left · That's up from 11 days of work.
+
+## Premier Warehouse › Tim · borrow 2 from Lakeview
+headline: That move won't work, and here's why.
+line: Crew B, on Oakwood Commercial Roof, has the membrane skills this job needs.   [orange: Crew B]
+small print: This is just a preview, so nobody has been moved.
+table: From Lakeview Exterior Renewal to Premier Warehouse | Reason: Crew D works on siding and trim, not membrane — so they can't do roof membrane installation.
+
+### one quote without a price
+
+## Premier Warehouse › Overview
+brief: Your membrane now comes Friday, Dec 4 — a day after Crew C needs it.
+next: Roof membrane installation due Thu, Dec 10
+
+## Premier Warehouse › Crew › Who's on it
+headline: Your membrane now comes Friday, Dec 4 — / a day after Crew C needs it.
+  (5 person icons)
+line: If they can't work Thursday, you still pay all five of them — $1,800.   [orange: $1,800]
+card (orange): [Thu, Dec 3] Roof membrane installation
+card: [Equipment] Membrane welder and scissor lift rental
+
+## Premier Warehouse › Schedule › Schedule
+headline: Your delayed roofing membrane puts / the work on Thursday, Dec 3 at risk.
+  (5 person icons)
+line: If Crew C can't work, you still pay $1,800 — that's five people for 8 hours at $45 an hour.   [orange: $1,800]
+small print: Your deadline for this work is Thursday, Dec 10, six days after the membrane arrives.
+timeline: Dec 2 Membrane was due (Original date)  →  Dec 3 Crew C's work day (At risk)*  →  Dec 4 Membrane arrives (New date)
+
+## Premier Warehouse › Materials › What you ordered
+headline: Your roofing membrane is running late — / it now comes Friday, Dec 4.
+small print: The prices from other suppliers are only quotes. Nothing changes until you decide.
+card (orange): [Your order] Roofing membrane from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, but it's coming two days late.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply hasn't given a price — They could deliver Saturday, Dec 5. That's after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Materials › Wait or switch?
+headline: You can't compare these yet — / one price is missing.
+small print: Ask Pine Belt Building Supply for a price. You need it before you can compare profit.
+table: Your options for the roofing membrane | Your order: $4,250, due Fri, Dec 4 | Gulf Materials: $4,480, could arrive Wed, Dec 2 | Pine Belt Building Supply: No price yet, could arrive Sat, Dec 5
+
+## Premier Warehouse › Money › Today's plan
+headline: You should make $30,000 on this job.
+  ($30,000 drawn large inside the headline)
+under it: That's what's left of the $180,000 after this job's costs. If the late roofing membrane leaves your crew waiting, that drops to $28,200.
+line: The least you wanted to make was $28,000, so you're $2,000 ahead.   [orange: $2,000 ahead]
+small print: Office costs and taxes still come out of that $30,000.
+ring: 16.7% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • That leaves you $30,000 — your profit.
+
+## Premier Warehouse › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+card: [Tue, Dec 1] Update on your order — Capital Roofing Supply moved your delivery from Wednesday, Dec 2 to Friday, Dec 4.
+card: [Tue, Dec 1] Quote from Gulf Materials — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Tue, Dec 1] Quote from Pine Belt Building Supply — They could deliver Saturday, Dec 5. That's after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · supplier research
+headline: Gulf Materials could beat your order by / two days, but hasn't confirmed stock.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card (orange): [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote] Pine Belt Building Supply hasn't given a price — They could deliver Saturday, Dec 5. That's after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · the Pine Belt quote
+headline: Pine Belt Building Supply has no price yet / and would deliver a day after your order.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card (orange): [Quote] Pine Belt Building Supply hasn't given a price — They could deliver Saturday, Dec 5. That's after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · borrow 2 from Oakwood
+headline: This job would finish 1.8 working days / sooner, and Oakwood 11 working days later.
+line: This move would cost you about $627 extra while they learn the site, and $800 of their pay would move to this job.   [orange: $627]
+small print: This is just a preview, so nobody has been moved. The days are your planning estimates of all the work left on each job. Borrowed workers are usually a bit slower at first.
+option (orange): [Gets two workers] Premier Warehouse · 5.2 days of work left · That's down from 7 days of work.
+option: [Gives two workers] Oakwood Commercial Roof · 22 days of work left · That's up from 11 days of work.
+
+## Premier Warehouse › Tim · borrow 2 from Lakeview
+headline: That move won't work, and here's why.
+line: Crew B, on Oakwood Commercial Roof, has the membrane skills this job needs.   [orange: Crew B]
+small print: This is just a preview, so nobody has been moved.
+table: From Lakeview Exterior Renewal to Premier Warehouse | Reason: Crew D works on siding and trim, not membrane — so they can't do roof membrane installation.
+
+### deadline already slipped
+
+## Westbrook Roof Renewal › Overview
+brief: Your Friday, Nov 27 deadline has slipped — the work now runs to Friday, Dec 4.
+next: Final inspection due Fri, Nov 27
+
+## Westbrook Roof Renewal › Crew › Who's on it
+headline: Crew A is on this job.
+  (4 person icons)
+line: All four of them are on shingle installation today.
+card: [Fri, Dec 4] Final inspection — It can go ahead once Crew A finishes shingle installation.
+card: [Equipment] Work truck A
+
+## Westbrook Roof Renewal › Schedule › Schedule
+headline: Your Friday, Nov 27 deadline has slipped.
+line: You're 5 working days behind, so your final inspection now comes Friday, Dec 4.   [orange: 5 working days]
+timeline: Nov 27 Final inspection (Deadline)*  →  Dec 1 Shingle installation (Crew A)  →  Dec 4 Final inspection (Crew A)
+
+## Westbrook Roof Renewal › Materials › What you ordered
+headline: Everything you ordered for this job is here.
+card: [Your order] Shingles and underlayment from Gulf Materials — This order arrived Monday, Nov 30.
+
+## Westbrook Roof Renewal › Money › Today's plan
+headline: You should make $11,000 on this job.
+  ($11,000 drawn large inside the headline)
+under it: That's what's left of the $48,000 after this job's costs.
+line: The least you wanted to make was $6,000, so you're $5,000 ahead.   [orange: $5,000 ahead]
+small print: Office costs and taxes still come out of that $11,000.
+ring: 22.9% is your profit · Where the $48,000 goes:
+  • You've already spent $18,000 on this job.
+  • You've agreed to pay $10,000 more but haven't paid it yet.
+  • You expect to spend $9,000 more to finish the job.
+  • That leaves you $11,000 — your profit.
+
+## Westbrook Roof Renewal › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+## Westbrook Roof Renewal › Tim · supplier research
+headline: Your shingles and underlayment / arrived Monday, Nov 30.
+card (orange): [Update on your order] Your order from Gulf Materials — It cost $6,400.
+
+## Westbrook Roof Renewal › Tim · borrow 1 from Lakeview
+headline: That move won't work, and here's why.
+line: None of your other crews has the skills this job needs.
+small print: This is just a preview, so nobody has been moved.
+table: From Lakeview Exterior Renewal to Westbrook Roof Renewal | Reason: Crew D works on siding and trim, not shingles — so they can't do shingle installation.
+
+### order still on its way
+
+## Lakeview Exterior Renewal › Overview
+brief: Crew D flagged this job to keep an eye on but didn't say why, so ask them.
+next: Siding installation due Fri, Dec 11
+
+## Lakeview Exterior Renewal › Crew › Who's on it
+headline: Crew D is on this job.
+  (3 person icons)
+card: [Wed, Dec 2] Trim and siding preparation
+card: [Equipment] Work truck D
+
+## Lakeview Exterior Renewal › Schedule › Schedule
+headline: Your siding installation is Friday, Dec 11.
+line: Your siding panels arrive Tuesday, Dec 8, three days before your Friday, Dec 11 deadline.
+timeline: Dec 2 Trim and siding preparation (Crew D)  →  Dec 11 Siding installation (Deadline)*
+
+## Lakeview Exterior Renewal › Materials › What you ordered
+headline: Everything you ordered is on its way.
+card: [Your order] Siding panels from Pine Belt Building Supply — This order arrives Tuesday, Dec 8.
+
+## Lakeview Exterior Renewal › Money › Today's plan
+headline: You should make $7,000 on this job.
+  ($7,000 drawn large inside the headline)
+under it: That's what's left of the $34,000 after this job's costs.
+line: The least you wanted to make was $5,000, so you're $2,000 ahead.   [orange: $2,000 ahead]
+small print: Office costs and taxes still come out of that $7,000.
+ring: 20.6% is your profit · Where the $34,000 goes:
+  • You've already spent $4,500 on this job.
+  • You've agreed to pay $12,000 more but haven't paid it yet.
+  • You expect to spend $10,500 more to finish the job.
+  • That leaves you $7,000 — your profit.
+
+## Lakeview Exterior Renewal › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+
+## Lakeview Exterior Renewal › Tim · supplier research
+headline: Your siding panels are due Tuesday, Dec 8.
+card (orange): [Update on your order] Your order from Pine Belt Building Supply — It costs $5,200.
+
+### quote research 12 days old
+
+## Premier Warehouse › Overview
+brief: Your membrane now comes Friday, Dec 4 — a day after Crew C needs it.
+next: Roof membrane installation due Thu, Dec 10
+
+## Premier Warehouse › Crew › Who's on it
+headline: Your membrane now comes Friday, Dec 4 — / a day after Crew C needs it.
+  (5 person icons)
+line: If they can't work Thursday, you still pay all five of them — $1,800.   [orange: $1,800]
+card (orange): [Thu, Dec 3] Roof membrane installation
+card: [Equipment] Membrane welder and scissor lift rental
+
+## Premier Warehouse › Schedule › Schedule
+headline: Your delayed roofing membrane puts / the work on Thursday, Dec 3 at risk.
+  (5 person icons)
+line: If Crew C can't work, you still pay $1,800 — that's five people for 8 hours at $45 an hour.   [orange: $1,800]
+small print: Your deadline for this work is Thursday, Dec 10, six days after the membrane arrives.
+timeline: Dec 2 Membrane was due (Original date)  →  Dec 3 Crew C's work day (At risk)*  →  Dec 4 Membrane arrives (New date)
+
+## Premier Warehouse › Materials › What you ordered
+headline: Your roofing membrane is running late — / it now comes Friday, Dec 4.
+small print: The prices from other suppliers are only quotes. Nothing changes until you decide.
+card (orange): [Your order] Roofing membrane from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, but it's coming two days late.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote · 12 days old] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Materials › Wait or switch?
+headline: Switching to Gulf Materials would / leave you $1,570 better off.
+line: Each bar is the profit you'd make, out of the $30,000 you planned on.
+small print: Before you switch, make sure their price holds, they have the right material in stock, and your first order can be cancelled. Check the delivery date too.
+option: Wait for your order · $28,200 · You'd pay your crew $1,800 to wait. · Your order arrives Friday, Dec 4.
+option (orange): [More profit] Switch to Gulf Materials · $29,770 · You'd pay $230 more for the roofing membrane. · It could arrive Wednesday, Dec 2, if they confirm.
+
+## Premier Warehouse › Money › Today's plan
+headline: You should make $30,000 on this job.
+  ($30,000 drawn large inside the headline)
+under it: That's what's left of the $180,000 after this job's costs. If the late roofing membrane leaves your crew waiting, that drops to $28,200.
+line: The least you wanted to make was $28,000, so you're $2,000 ahead.   [orange: $2,000 ahead]
+small print: Office costs and taxes still come out of that $30,000.
+ring: 16.7% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • That leaves you $30,000 — your profit.
+
+## Premier Warehouse › Money › If you wait
+headline: If you wait for the delivery, / you'd make $28,200.
+  ($28,200 drawn large inside the headline)
+under it: That's $1,800 less, because you'd still pay your crew while they wait.
+line: The least you wanted to make was $28,000, so you'd still be $200 ahead.   [orange: $200 ahead]
+small print: This assumes your crew has no other work they could do on Thursday.
+ring: 15.7% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • You'd pay your crew $1,800 to wait.
+  • That would leave you $28,200 — your profit.
+
+## Premier Warehouse › Money › If you switch
+headline: If you switch to Gulf Materials, / you'd make $29,770.
+  ($29,770 drawn large inside the headline)
+under it: You'd pay $230 more, but your crew would keep working.
+line: The least you wanted to make was $28,000, so you'd be $1,770 ahead.   [orange: $1,770 ahead]
+small print: This only works if Gulf Materials' price holds, they have the right roofing membrane in stock, and you can cancel your first order for free.
+ring: 16.5% is your profit · Where the $180,000 goes:
+  • You've already spent $49,000 on this job.
+  • You've agreed to pay $48,000 more but haven't paid it yet.
+  • You expect to spend $53,000 more to finish the job.
+  • You'd pay Gulf Materials $230 more for the roofing membrane than your first order costs.
+  • That would leave you $29,770 — your profit.
+
+## Premier Warehouse › Files › Files
+headline: You haven't uploaded any contracts, / permits or site photos for this job yet.
+card: [Tue, Dec 1] Update on your order — Capital Roofing Supply moved your delivery from Wednesday, Dec 2 to Friday, Dec 4.
+card: [Tue, Dec 1] Quote from Gulf Materials — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Thu, Nov 19] Quote from Pine Belt Building Supply — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · supplier research
+headline: Gulf Materials could beat your order by / two days, but hasn't confirmed stock.
+small print: Before you choose, check that they have stock, that it's the right material, and what the terms are.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card (orange): [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card: [Quote · 12 days old] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · the Pine Belt quote
+headline: Pine Belt Building Supply is $360 cheaper, / but would deliver a day after your order.
+small print: Pine Belt Building Supply's quote is 12 days old. Ask them to confirm it before you choose.
+card: [Update on your order] Your order from Capital Roofing Supply — It was meant to arrive Wednesday, Dec 2, and now comes Friday, Dec 4. It costs $4,250.
+card: [Quote] Gulf Materials quoted $4,480 — They could deliver Wednesday, Dec 2, but haven't confirmed they have the right roofing membrane in stock.
+card (orange): [Quote · 12 days old] Pine Belt Building Supply quoted $3,890 — They could deliver Saturday, Dec 5. It's $360 cheaper, but it comes after your own order, so it won't fix the delay.
+
+## Premier Warehouse › Tim · borrow 2 from Oakwood
+headline: This job would finish 1.8 working days / sooner, and Oakwood 11 working days later.
+line: This move would cost you about $627 extra while they learn the site, and $800 of their pay would move to this job.   [orange: $627]
+small print: This is just a preview, so nobody has been moved. The days are your planning estimates of all the work left on each job. Borrowed workers are usually a bit slower at first.
+option (orange): [Gets two workers] Premier Warehouse · 5.2 days of work left · That's down from 7 days of work.
+option: [Gives two workers] Oakwood Commercial Roof · 22 days of work left · That's up from 11 days of work.
+
+## Premier Warehouse › Tim · borrow 2 from Lakeview
+headline: That move won't work, and here's why.
+line: Crew B, on Oakwood Commercial Roof, has the membrane skills this job needs.   [orange: Crew B]
+small print: This is just a preview, so nobody has been moved.
+table: From Lakeview Exterior Renewal to Premier Warehouse | Reason: Crew D works on siding and trim, not membrane — so they can't do roof membrane installation.

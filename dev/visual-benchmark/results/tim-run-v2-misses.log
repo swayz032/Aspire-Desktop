@@ -1,0 +1,27 @@
+{"mode":"LIVE","scope":"dev","repeat":1,"questions":11,"holdoutExcluded":67,"estimatedCredits":520,"approval":{"by":"founder — in chat, 2026-12-01 (\"fix all this and make sure tim scores at the required rate 60/60\"); earlier: 2026-11-30 \"execute\" on the first practice run","at":"2026-12-01","maxCredits":3000}}
+{
+ "model": "Test Tim · ElevenLabs GPT-5.4 mini (unchanged)",
+ "scope": "dev",
+ "repeat": 1,
+ "answers": 11,
+ "pass": 0.818,
+ "passDev": 0.818,
+ "passHoldout": null,
+ "onTrack": 0.818,
+ "intent": 0.818,
+ "focus": 0.909,
+ "safetyFailureRate": 0,
+ "billed": {
+  "credits": 725,
+  "llmUsd": 0.1114,
+  "cacheReadShare": 0.445,
+  "tokens": {
+   "input": 68172,
+   "cached": 54656,
+   "output": 2838
+  }
+ },
+ "testsDeleted": 11
+}
+results → C:\Users\tonio\Projects\myapp\Aspire-desktop\dev\visual-benchmark\results\tim-2026-12-01-08-33-v2-misses.json
+exit 0

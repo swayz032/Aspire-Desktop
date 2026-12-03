@@ -1,8 +1,10 @@
 /**
  * One plain-language insight per project, from deterministic rules over the read model
  * (Magic Canvas V1.1 "Guided Intelligence": show the problem, say why — never invent facts).
- * Every sentence is built only from fixture records; when nothing notable is known, it says so plainly.
+ * Every sentence is built only from fixture records; when nothing notable is known, it says so plainly. The words come
+ * from the wording module (`./copy`).
  */
+import { crewCopy, crewShort, overviewCopy, ymdIn } from './copy';
 
 export type ScheduleEntry = { id: string; projectId: string; crewId: string | null; task: string; start: string; end: string; status: string; dependsOn: string[] };
 export type CrewRef = { id: string; name: string; headcount: number };
@@ -11,59 +13,54 @@ export type InsightProject = {
   id: string; lifecycle: 'active' | 'upcoming' | 'completed'; health: 'on_track' | 'attention' | 'watch' | 'unknown';
   nextMilestone: string; nextMilestoneDate: string; crewId?: string | null;
 };
-export type InsightContext = { schedule: ScheduleEntry[]; crews: CrewRef[]; orders: OrderRef[]; timezone: string };
+/** The budget fields the brief needs to tell whether a job that is on schedule is still making its money. */
+export type BudgetRef = {
+  projectId: string; contractCents?: number | null; actualCostCents?: number | null; remainingOpenCommitmentCents?: number | null;
+  uncommittedEtcCents?: number | null; profitFloorCents?: number | null;
+};
+export type InsightContext = { schedule: ScheduleEntry[]; crews: CrewRef[]; orders: OrderRef[]; timezone: string; budgets?: readonly BudgetRef[] };
 export type Insight = { tone: 'risk' | 'watch' | 'good' | 'neutral'; text: string };
-
-const DAY_MS = 86_400_000;
-
-function day(iso: string, tz: string, withWeekday = true): string {
-  const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-US', { timeZone: tz, ...(withWeekday ? { weekday: 'short' } : {}), month: 'short', day: 'numeric' });
-}
-
-/** "Crew C · Warehouse" → "Crew C" (the team name an owner says out loud). */
-const crewShort = (name: string) => name.split('·')[0].trim();
-
-/** "Specified roofing membrane package" → "The roofing membrane". */
-function materialPhrase(material: string): string {
-  const core = material.replace(/^specified\s+/i, '').replace(/\s+package$/i, '').trim();
-  return `The ${core.charAt(0).toLowerCase()}${core.slice(1)}`;
-}
 
 export function projectInsight(p: InsightProject, ctx: InsightContext): Insight {
   const tz = ctx.timezone;
 
-  if (p.lifecycle === 'completed') return { tone: 'good', text: `Completed on ${day(p.nextMilestoneDate, tz, false)}.` };
+  if (p.lifecycle === 'completed') return { tone: 'good', text: overviewCopy.finished(p.nextMilestoneDate, tz) };
 
-  // A delayed order that an at-risk shift depends on is the most important thing to say.
+  // A delayed order that an at-risk work day depends on is the most important thing to say — in the SAME sentence the
+  // Crew tab leads with, so the two never describe it differently.
   const atRisk = ctx.schedule.find((s) => s.projectId === p.id && s.status === 'at_risk');
   if (atRisk) {
     const order = ctx.orders.find((o) => atRisk.dependsOn.includes(o.id) && o.status === 'delayed');
     const crew = ctx.crews.find((c) => c.id === atRisk.crewId);
     if (order) {
-      const late = Math.round((Date.parse(order.reportedDelivery) - Date.parse(order.plannedDelivery)) / DAY_MS);
-      const lateText = late > 0 ? `, ${late} ${late === 1 ? 'day' : 'days'} late` : '';
-      const who = crew ? `${crewShort(crew.name)}’s ${day(atRisk.start, tz)} shift` : `The ${day(atRisk.start, tz)} shift`;
-      return { tone: 'risk', text: `${materialPhrase(order.material)} now arrives ${day(order.reportedDelivery, tz)}${lateText}. ${who} is at risk.` };
+      return { tone: 'risk', text: crewCopy.lateHeadline({ material: order.material, arrivesIso: order.reportedDelivery, needIso: atRisk.start, crew: crew ? crewShort(crew.name) : null, tz }) };
     }
-    return { tone: 'risk', text: `The ${day(atRisk.start, tz)} ${atRisk.task.toLowerCase()} shift is at risk.` };
+    return { tone: 'risk', text: overviewCopy.atRisk(atRisk.task, atRisk.start, tz) };
   }
 
   const unassigned = ctx.schedule.find((s) => s.projectId === p.id && s.status === 'needs_assignment');
   if (p.lifecycle === 'upcoming') {
-    return { tone: 'neutral', text: unassigned
-      ? `Starts ${day(unassigned.start, tz)}. No crew is assigned yet.`
-      : `Starts ${day(p.nextMilestoneDate, tz)}.` };
+    return { tone: 'neutral', text: unassigned ? overviewCopy.startsNoCrew(unassigned.start, tz) : overviewCopy.starts(p.nextMilestoneDate, tz) };
   }
 
-  // The Now/Next rows already carry task + milestone; the insight adds what they don't.
+  // The Now/Next rows already carry task + deadline; the insight adds what they don't. Never "on schedule" when the
+  // work runs past the deadline, and never a clean bill when the job is losing money (founder, 2026-12-01).
+  const work = ctx.schedule.filter((s) => s.projectId === p.id);
+  const deadline = p.nextMilestoneDate ? ymdIn(p.nextMilestoneDate, tz) : null;
+  const lastEnd = work.map((s) => s.end).sort().pop() ?? null;
+  if (deadline !== null && lastEnd !== null && ymdIn(lastEnd, tz) > deadline) {
+    return { tone: 'risk', text: overviewCopy.slipped(p.nextMilestoneDate, lastEnd, tz) };
+  }
   const delayed = ctx.orders.some((o) => o.projectId === p.id && o.status === 'delayed');
-  if (p.health === 'watch') {
-    return { tone: 'watch', text: 'Flagged to watch in the latest field report. No cause has been recorded yet.' };
-  }
-  if (p.health === 'on_track' && !delayed) {
-    return { tone: 'good', text: 'On track. No late materials or at-risk shifts reported.' };
-  }
-  return { tone: 'neutral', text: 'No recent field report for this job.' };
+  const crew = ctx.crews.find((c) => c.id === work.find((s) => s.crewId)?.crewId);
+  if (p.health === 'watch') return { tone: 'watch', text: overviewCopy.watch(crew ? crewShort(crew.name) : null) };
+  if (deadline === null) return { tone: 'neutral', text: overviewCopy.noDeadline };
+  const b = ctx.budgets?.find((x) => x.projectId === p.id);
+  const parts = b ? [b.contractCents, b.actualCostCents, b.remainingOpenCommitmentCents, b.uncommittedEtcCents] : [];
+  const profit = parts.length === 4 && parts.every((v) => typeof v === 'number') ? (parts[0] as number) - (parts[1] as number) - (parts[2] as number) - (parts[3] as number) : null;
+  if (profit !== null && profit < 0) return { tone: 'risk', text: overviewCopy.losing(-profit) };
+  if (profit !== null && typeof b?.profitFloorCents === 'number' && profit < b.profitFloorCents) return { tone: 'watch', text: overviewCopy.belowMinimum(b.profitFloorCents - profit) };
+  if (p.health === 'on_track' && !delayed && !ctx.orders.some((o) => o.projectId === p.id)) return { tone: 'neutral', text: overviewCopy.noMaterials };
+  if (p.health === 'on_track' && !delayed) return { tone: 'good', text: overviewCopy.onTrack };
+  return { tone: 'neutral', text: overviewCopy.quiet };
 }

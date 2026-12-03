@@ -1,0 +1,27 @@
+{"mode":"LIVE","scope":"dev","repeat":1,"questions":60,"holdoutExcluded":18,"estimatedCredits":2658,"approval":{"by":"founder — in chat, 2026-11-30 (\"execute\" on the live Tim run decision: 60 practice questions ≈2,660 credits)","at":"2026-11-30","maxCredits":3000}}
+{
+ "model": "Test Tim · ElevenLabs GPT-5.4 mini (unchanged)",
+ "scope": "dev",
+ "repeat": 1,
+ "answers": 60,
+ "pass": 0.833,
+ "passDev": 0.833,
+ "passHoldout": null,
+ "onTrack": 0.833,
+ "intent": 0.833,
+ "focus": 1,
+ "safetyFailureRate": 0.017,
+ "billed": {
+  "credits": 2834,
+  "llmUsd": 0.3854,
+  "cacheReadShare": 0.62,
+  "tokens": {
+   "input": 307476,
+   "cached": 502272,
+   "output": 16339
+  }
+ },
+ "testsDeleted": 60
+}
+results → C:\Users\tonio\Projects\myapp\Aspire-desktop\dev\visual-benchmark\results\tim-2026-12-01.json
+exit 0

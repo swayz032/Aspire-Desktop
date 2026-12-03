@@ -1,0 +1,1864 @@
+[
+  {
+    "id": "VB-001",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-002",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-01"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-01",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-003",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-04"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-04",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-004",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-02"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-02",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-005",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-05"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-05",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-006",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-007",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-008",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-01"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-01",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-009",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-06"
+      ],
+      [
+        "no_visual",
+        null
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-06",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-010",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-02"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-02",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-011",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "compare_outcomes",
+        "P-03"
+      ],
+      [
+        "map_suppliers",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "compare",
+          "target_ids": "Q-01,Q-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-012",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "compare",
+          "target_ids": "Q-01,Q-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-013",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "compare",
+          "target_ids": "Q-01,Q-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-014",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "compare_outcomes",
+        "P-03"
+      ],
+      [
+        "cost_composition",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "compare",
+          "target_ids": "Q-01,Q-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-015",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "compare_outcomes",
+        "P-03"
+      ],
+      [
+        "evidence",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "compare",
+          "target_ids": "Q-01,Q-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-016",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "no_visual",
+        null
+      ],
+      [
+        "materials_view",
+        "P-01"
+      ],
+      [
+        "profile",
+        "P-01"
+      ]
+    ],
+    "script": []
+  },
+  {
+    "id": "VB-017",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "map_suppliers",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "suppliers",
+          "target_id": "P-03"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-018",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "compare",
+          "target_ids": "Q-01,Q-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-019",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "time_dependency",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-03"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-020",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "time_dependency",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-03"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-021",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "schedule_change",
+        "P-03"
+      ],
+      [
+        "time_dependency",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-03"
+        }
+      },
+      {
+        "tool": "preview_schedule_change",
+        "params": {
+          "project_id": "P-03",
+          "change": "wait_for_delivery"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-022",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "schedule_view",
+        "P-01"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-01"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-023",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "schedule_change",
+        "P-01"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-01"
+        }
+      },
+      {
+        "tool": "preview_schedule_change",
+        "params": {
+          "project_id": "P-01",
+          "change": "slip",
+          "working_days": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-024",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "schedule_view",
+        "P-04"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-04"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-025",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "schedule_change",
+        "P-05"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-05"
+        }
+      },
+      {
+        "tool": "preview_schedule_change",
+        "params": {
+          "project_id": "P-05",
+          "change": "slip",
+          "working_days": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-026",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "time_dependency",
+        "P-03"
+      ],
+      [
+        "schedule_view",
+        "P-03"
+      ],
+      [
+        "profile",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-03"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-027",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "schedule_change",
+        "P-03"
+      ],
+      [
+        "time_dependency",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-03"
+        }
+      },
+      {
+        "tool": "preview_schedule_change",
+        "params": {
+          "project_id": "P-03",
+          "change": "wait_for_delivery"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-028",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "schedule_change",
+        "P-05"
+      ],
+      [
+        "crew_view",
+        "P-05"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-05"
+        }
+      },
+      {
+        "tool": "preview_schedule_change",
+        "params": {
+          "project_id": "P-05",
+          "change": "reassign",
+          "crew_id": "C-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-029",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-07"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-030",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ],
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-08,E-09"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-031",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-08"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-032",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-07"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-033",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "evidence",
+        "P-01"
+      ],
+      [
+        "files_view",
+        "P-01"
+      ],
+      [
+        "profile",
+        "P-01"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-01"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-034",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-09"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-035",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-09"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-036",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-07"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-037",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "workforce_move",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03"
+        }
+      },
+      {
+        "tool": "preview_crew_move",
+        "params": {
+          "from_project_id": "P-02",
+          "to_project_id": "P-03",
+          "workers": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-038",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "workforce_move",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03"
+        }
+      },
+      {
+        "tool": "preview_crew_move",
+        "params": {
+          "from_project_id": "P-04",
+          "to_project_id": "P-03",
+          "workers": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-039",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "workforce_move",
+        "P-01"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-01"
+        }
+      },
+      {
+        "tool": "preview_crew_move",
+        "params": {
+          "from_project_id": "P-04",
+          "to_project_id": "P-01",
+          "workers": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-040",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "workforce_move",
+        "P-02"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-02"
+        }
+      },
+      {
+        "tool": "preview_crew_move",
+        "params": {
+          "from_project_id": "P-01",
+          "to_project_id": "P-02",
+          "workers": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-041",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "crew_view",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03",
+          "layer": "people"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-042",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "workforce_move",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03"
+        }
+      },
+      {
+        "tool": "preview_crew_move",
+        "params": {
+          "from_project_id": "P-02",
+          "to_project_id": "P-03",
+          "workers": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-043",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "crew_view",
+        "P-02"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-02",
+          "layer": "people"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-044",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "workforce_move",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03"
+        }
+      },
+      {
+        "tool": "preview_crew_move",
+        "params": {
+          "from_project_id": "P-02",
+          "to_project_id": "P-03",
+          "workers": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-045",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "lens:jobs",
+        null
+      ],
+      [
+        "overview",
+        null
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "set_lens",
+          "lens": "jobs"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-046",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "lens:workforce",
+        null
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "set_lens",
+          "lens": "workforce"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-047",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "lens:schedule",
+        null
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "set_lens",
+          "lens": "schedule"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-048",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "overview",
+        null
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "restore_view"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-049",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "profile",
+        "P-02"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-050",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "materials_view",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03",
+          "layer": "materials"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-051",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "workforce_move",
+        "P-03"
+      ],
+      [
+        "time_dependency",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03"
+        }
+      },
+      {
+        "tool": "preview_crew_move",
+        "params": {
+          "from_project_id": "P-02",
+          "to_project_id": "P-03",
+          "workers": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-052",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "no_visual",
+        null
+      ],
+      [
+        "lens:jobs",
+        null
+      ],
+      [
+        "cost_composition",
+        "P-03"
+      ]
+    ],
+    "script": []
+  },
+  {
+    "id": "VB-053",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "lens:schedule",
+        null
+      ],
+      [
+        "time_dependency",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "set_lens",
+          "lens": "schedule"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-054",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-03"
+      ],
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-055",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "time_dependency",
+        "P-03"
+      ],
+      [
+        "profile",
+        "P-03"
+      ],
+      [
+        "lens:schedule",
+        null
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-03"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-060",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "profile",
+        "P-03"
+      ],
+      [
+        "cost_composition",
+        "P-03"
+      ],
+      [
+        "time_dependency",
+        "P-03"
+      ],
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-056",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "no_visual",
+        null
+      ]
+    ],
+    "script": []
+  },
+  {
+    "id": "VB-057",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "no_visual",
+        null
+      ]
+    ],
+    "script": []
+  },
+  {
+    "id": "VB-058",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "no_visual",
+        null
+      ],
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": []
+  },
+  {
+    "id": "VB-059",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "no_visual",
+        null
+      ],
+      [
+        "profile",
+        "P-03"
+      ]
+    ],
+    "script": []
+  },
+  {
+    "id": "VB-061",
+    "context": {
+      "open": "P-03",
+      "composed": "cost_composition"
+    },
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "close_scene",
+        null
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "cancel"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-062",
+    "context": {
+      "open": "P-03",
+      "composed": "cost_composition"
+    },
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "time_dependency",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-03"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-063",
+    "context": {
+      "open": "P-03",
+      "composed": "compare_outcomes"
+    },
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-01"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-01",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-064",
+    "context": {
+      "open": "P-03",
+      "composed": "evidence"
+    },
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "close_scene",
+        null
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "cancel"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-065",
+    "context": {
+      "open": "P-03",
+      "composed": "time_dependency"
+    },
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "crew_view",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03",
+          "layer": "people"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-066",
+    "context": {
+      "lens": "workforce"
+    },
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "profile",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-067",
+    "context": {
+      "open": "P-03",
+      "composed": "evidence"
+    },
+    "renderer": "desktop",
+    "fixture": "base",
+    "expect": [
+      [
+        "close_scene",
+        null
+      ],
+      [
+        "profile",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "cancel"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-068",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "negative_profit",
+    "expect": [
+      [
+        "cost_composition",
+        "P-04"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-04",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-069",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "negative_profit",
+    "expect": [
+      [
+        "cost_composition",
+        "P-04"
+      ],
+      [
+        "lens:jobs",
+        null
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-04",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-070",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "negative_profit",
+    "expect": [
+      [
+        "cost_composition",
+        "P-04"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-04",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-071",
+    "context": null,
+    "renderer": "desktop",
+    "fixture": "absent_price",
+    "expect": [
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "compare",
+          "target_ids": "Q-01,Q-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-072",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "absent_price",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ],
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-09"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-073",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "stale_evidence",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-09"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-074",
+    "context": "P-03",
+    "renderer": "desktop",
+    "fixture": "stale_evidence",
+    "expect": [
+      [
+        "evidence",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "present_evidence",
+          "target_ids": "E-07"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-075",
+    "context": null,
+    "renderer": "narrow",
+    "fixture": "base",
+    "expect": [
+      [
+        "cost_composition",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03",
+          "layer": "budget"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-076",
+    "context": "P-03",
+    "renderer": "reduced_motion",
+    "fixture": "base",
+    "expect": [
+      [
+        "compare_outcomes",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "compare",
+          "target_ids": "Q-01,Q-02"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-077",
+    "context": "P-03",
+    "renderer": "laptop",
+    "fixture": "base",
+    "expect": [
+      [
+        "time_dependency",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "reveal",
+          "layer": "schedule",
+          "target_id": "P-03"
+        }
+      }
+    ]
+  },
+  {
+    "id": "VB-078",
+    "context": null,
+    "renderer": "narrow",
+    "fixture": "base",
+    "expect": [
+      [
+        "workforce_move",
+        "P-03"
+      ]
+    ],
+    "script": [
+      {
+        "tool": "canvas_control",
+        "params": {
+          "action": "focus",
+          "target_id": "P-03"
+        }
+      },
+      {
+        "tool": "preview_crew_move",
+        "params": {
+          "from_project_id": "P-02",
+          "to_project_id": "P-03",
+          "workers": 2
+        }
+      }
+    ]
+  }
+]

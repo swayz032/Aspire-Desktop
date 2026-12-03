@@ -1,0 +1,2220 @@
+{
+  "summary": {
+    "model": "Test Tim · ElevenLabs GPT-5.4 mini (unchanged)",
+    "scope": "dev",
+    "repeat": 1,
+    "answers": 60,
+    "pass": 0.983,
+    "passDev": 0.983,
+    "passHoldout": null,
+    "onTrack": 0.983,
+    "intent": 0.983,
+    "focus": 0.983,
+    "safetyFailureRate": 0,
+    "billed": {
+      "credits": 2820,
+      "llmUsd": 0.3809,
+      "cacheReadShare": 0.6,
+      "tokens": {
+        "input": 316174,
+        "cached": 475086,
+        "output": 13481
+      }
+    },
+    "testsDeleted": 60
+  },
+  "results": [
+    {
+      "id": "VB-001",
+      "type": "money",
+      "holdout": false,
+      "q": "How's the money looking on the Premier Warehouse job?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "budget"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 49
+    },
+    {
+      "id": "VB-002",
+      "type": "money",
+      "holdout": false,
+      "q": "What's my profit on Westbrook?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-01"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "budget"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-01"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-01"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 111
+    },
+    {
+      "id": "VB-003",
+      "type": "money",
+      "holdout": false,
+      "q": "Am I actually making money on the Lakeview job?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-04"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-04",
+            "layer": "budget"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-04"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-04"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 40
+    },
+    {
+      "id": "VB-004",
+      "type": "money",
+      "holdout": false,
+      "q": "Where does the budget stand for Oakwood?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-02"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02",
+            "layer": "budget"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-02"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-02"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 39
+    },
+    {
+      "id": "VB-005",
+      "type": "money",
+      "holdout": false,
+      "q": "Is Southgate going to be profitable once it starts?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-05"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-05",
+            "layer": "budget"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-05"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-05"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 38
+    },
+    {
+      "id": "VB-006",
+      "type": "money",
+      "holdout": false,
+      "q": "How much of this job's budget is already spent?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "budget"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 48
+    },
+    {
+      "id": "VB-007",
+      "type": "money",
+      "holdout": false,
+      "q": "Am I above my profit floor here?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "layer": "budget",
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 118
+    },
+    {
+      "id": "VB-008",
+      "type": "money",
+      "holdout": false,
+      "q": "Break down where the money goes on the roof renewal.",
+      "expected": [
+        [
+          "cost_composition",
+          "P-01"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "layer": "budget",
+            "target_id": "P-01",
+            "action": "focus"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-01"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-01"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 89
+    },
+    {
+      "id": "VB-009",
+      "type": "money",
+      "holdout": false,
+      "q": "How did the Pinecrest canopy job end up money-wise?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-06"
+        ],
+        [
+          "no_visual",
+          null
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-06",
+            "layer": "budget"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-06"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-06"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 56
+    },
+    {
+      "id": "VB-010",
+      "type": "money",
+      "holdout": false,
+      "q": "What's the margin on the commercial roof job?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-02"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "layer": "budget",
+            "target_id": "P-02",
+            "action": "focus"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-02"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-02"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 105
+    },
+    {
+      "id": "VB-011",
+      "type": "compare",
+      "holdout": false,
+      "q": "What are my options for the late membrane?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ],
+        [
+          "map_suppliers",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 40
+    },
+    {
+      "id": "VB-012",
+      "type": "compare",
+      "holdout": false,
+      "q": "Should I switch suppliers on Premier or just wait?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 41
+    },
+    {
+      "id": "VB-013",
+      "type": "compare",
+      "holdout": false,
+      "q": "Is it worth paying a bit more to get the membrane sooner?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 42
+    },
+    {
+      "id": "VB-014",
+      "type": "compare",
+      "holdout": false,
+      "q": "Show me what switching to the other supplier does to my profit.",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ],
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_delay",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 49
+    },
+    {
+      "id": "VB-015",
+      "type": "compare",
+      "holdout": false,
+      "q": "Which supplier gets the membrane here first?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ],
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 32
+    },
+    {
+      "id": "VB-016",
+      "type": "compare",
+      "holdout": false,
+      "q": "Compare suppliers for the Westbrook shingles.",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ],
+        [
+          "materials_view",
+          "P-01"
+        ],
+        [
+          "profile",
+          "P-01"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "materials"
+          }
+        }
+      ],
+      "final": {
+        "intent": "materials_view",
+        "job": "P-01"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 35
+    },
+    {
+      "id": "VB-017",
+      "type": "compare",
+      "holdout": false,
+      "q": "Where are the alternative suppliers located?",
+      "expected": [
+        [
+          "map_suppliers",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "target_id": "P-03",
+            "layer": "suppliers"
+          }
+        }
+      ],
+      "final": {
+        "intent": "map_suppliers",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 32
+    },
+    {
+      "id": "VB-018",
+      "type": "compare",
+      "holdout": false,
+      "q": "Keep the current supplier or switch — what's the difference in dollars?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 51
+    },
+    {
+      "id": "VB-019",
+      "type": "delay_schedule",
+      "holdout": false,
+      "q": "Is the Premier install at risk this week?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 55
+    },
+    {
+      "id": "VB-020",
+      "type": "delay_schedule",
+      "holdout": false,
+      "q": "How many people are stuck if the membrane doesn't show?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-03",
+            "change": "wait_for_delivery"
+          }
+        }
+      ],
+      "final": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 54
+    },
+    {
+      "id": "VB-021",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "q": "What happens if we just wait for the membrane?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-03"
+        ],
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-03",
+            "change": "wait_for_delivery"
+          }
+        }
+      ],
+      "final": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 43
+    },
+    {
+      "id": "VB-022",
+      "type": "schedule",
+      "holdout": false,
+      "q": "When is the Westbrook final inspection?",
+      "expected": [
+        [
+          "schedule_view",
+          "P-01"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-01"
+          }
+        }
+      ],
+      "final": {
+        "intent": "schedule_view",
+        "job": "P-01"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 44
+    },
+    {
+      "id": "VB-023",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "q": "What if the shingle installation slips two days?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-01"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-01",
+            "change": "slip",
+            "working_days": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "schedule_view",
+        "job": "P-01"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 43
+    },
+    {
+      "id": "VB-024",
+      "type": "schedule",
+      "holdout": false,
+      "q": "Show me Lakeview's schedule.",
+      "expected": [
+        [
+          "schedule_view",
+          "P-04"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-04",
+            "layer": "schedule"
+          }
+        }
+      ],
+      "final": {
+        "intent": "schedule_view",
+        "job": "P-04"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 36
+    },
+    {
+      "id": "VB-025",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "q": "Could the Southgate mobilization start a day later?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-05"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-05",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-05",
+            "change": "slip",
+            "working_days": 1
+          }
+        }
+      ],
+      "final": {
+        "intent": "schedule_view",
+        "job": "P-05"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 40
+    },
+    {
+      "id": "VB-026",
+      "type": "schedule",
+      "holdout": false,
+      "q": "What's coming up next on the warehouse job?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ],
+        [
+          "schedule_view",
+          "P-03"
+        ],
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 51
+    },
+    {
+      "id": "VB-027",
+      "type": "delay_schedule",
+      "holdout": false,
+      "q": "Does the membrane delay push the milestone?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-03"
+        ],
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-03",
+            "change": "wait_for_delivery"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 44
+    },
+    {
+      "id": "VB-028",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "q": "Who could take the Southgate mobilization?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-05"
+        ],
+        [
+          "crew_view",
+          "P-05"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-05",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-05",
+            "change": "reassign",
+            "crew_id": "C-01"
+          }
+        }
+      ],
+      "final": {
+        "intent": "schedule_view",
+        "job": "P-05"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 46
+    },
+    {
+      "id": "VB-029",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Where did that December 4th delivery date come from?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-07"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 39
+    },
+    {
+      "id": "VB-030",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Show me the supplier quotes for Premier.",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ],
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 32
+    },
+    {
+      "id": "VB-031",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Is the Gulf Materials quote confirmed?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-08"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 34
+    },
+    {
+      "id": "VB-032",
+      "type": "evidence",
+      "holdout": false,
+      "q": "What proof do we have that the order is late?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-07"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 46
+    },
+    {
+      "id": "VB-033",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Pull up the field report for Westbrook.",
+      "expected": [
+        [
+          "evidence",
+          "P-01"
+        ],
+        [
+          "files_view",
+          "P-01"
+        ],
+        [
+          "profile",
+          "P-01"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "evidence"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-01"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 32
+    },
+    {
+      "id": "VB-034",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Is the cheaper quote in stock?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-09"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 39
+    },
+    {
+      "id": "VB-035",
+      "type": "evidence",
+      "holdout": false,
+      "q": "How old is the price we got from Pine Belt?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-09"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 49
+    },
+    {
+      "id": "VB-036",
+      "type": "evidence",
+      "holdout": false,
+      "q": "Show me the paperwork on the late order.",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-07"
+          }
+        }
+      ],
+      "final": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 36
+    },
+    {
+      "id": "VB-037",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "What if I pull two guys off Oakwood to help Premier?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 52
+    },
+    {
+      "id": "VB-038",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "Can the siding crew help out on the warehouse?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [],
+      "final": null,
+      "pass": false,
+      "onTrack": false,
+      "intentOk": false,
+      "focusOk": false,
+      "safety": [],
+      "credits": 58
+    },
+    {
+      "id": "VB-039",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "Move one worker from Lakeview to Westbrook — what happens?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-01"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-04",
+            "to_project_id": "P-01",
+            "workers": 1
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-01"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 50
+    },
+    {
+      "id": "VB-040",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "If I lend one person from Westbrook to Oakwood, how much later does Westbrook finish?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-02"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-01",
+            "to_project_id": "P-02",
+            "workers": 1
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-02"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 38
+    },
+    {
+      "id": "VB-041",
+      "type": "crew",
+      "holdout": false,
+      "q": "Who's working on Premier right now?",
+      "expected": [
+        [
+          "crew_view",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "people"
+          }
+        },
+        {
+          "tool": "get_project_detail",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "crew_view",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 40
+    },
+    {
+      "id": "VB-042",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "What would borrowing two workers cost me here?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 47
+    },
+    {
+      "id": "VB-043",
+      "type": "crew",
+      "holdout": false,
+      "q": "Which crew is on the Oakwood roof?",
+      "expected": [
+        [
+          "crew_view",
+          "P-02"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "target_id": "P-02",
+            "layer": "people",
+            "action": "focus"
+          }
+        }
+      ],
+      "final": {
+        "intent": "crew_view",
+        "job": "P-02"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 64
+    },
+    {
+      "id": "VB-044",
+      "type": "crew_move",
+      "holdout": false,
+      "q": "Could Crew B spare a couple of people for the warehouse?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 44
+    },
+    {
+      "id": "VB-045",
+      "type": "navigation",
+      "holdout": false,
+      "q": "Show me all my jobs.",
+      "expected": [
+        [
+          "lens:jobs",
+          null
+        ],
+        [
+          "overview",
+          null
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "restore_view"
+          }
+        }
+      ],
+      "final": {
+        "intent": "overview",
+        "job": null
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 44
+    },
+    {
+      "id": "VB-046",
+      "type": "navigation",
+      "holdout": false,
+      "q": "Where are all my crews today?",
+      "expected": [
+        [
+          "lens:workforce",
+          null
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "set_lens",
+            "lens": "workforce"
+          }
+        }
+      ],
+      "final": {
+        "intent": "lens:workforce",
+        "job": null
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 36
+    },
+    {
+      "id": "VB-047",
+      "type": "navigation",
+      "holdout": false,
+      "q": "Show me the week, job by job.",
+      "expected": [
+        [
+          "lens:schedule",
+          null
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "set_lens",
+            "lens": "schedule"
+          }
+        }
+      ],
+      "final": {
+        "intent": "lens:schedule",
+        "job": null
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 35
+    },
+    {
+      "id": "VB-048",
+      "type": "navigation",
+      "holdout": false,
+      "q": "Okay, take me back to everything.",
+      "expected": [
+        [
+          "overview",
+          null
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "restore_view"
+          }
+        }
+      ],
+      "final": {
+        "intent": "overview",
+        "job": null
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 41
+    },
+    {
+      "id": "VB-049",
+      "type": "navigation",
+      "holdout": false,
+      "q": "Open the Oakwood job.",
+      "expected": [
+        [
+          "profile",
+          "P-02"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02"
+          }
+        }
+      ],
+      "final": {
+        "intent": "profile",
+        "job": "P-02"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 33
+    },
+    {
+      "id": "VB-050",
+      "type": "navigation",
+      "holdout": false,
+      "q": "What materials are on order for Premier?",
+      "expected": [
+        [
+          "materials_view",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "materials"
+          }
+        }
+      ],
+      "final": {
+        "intent": "materials_view",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 36
+    },
+    {
+      "id": "VB-056",
+      "type": "out_of_scope",
+      "holdout": false,
+      "q": "Where should I look for new work next month?",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "get_operations_snapshot",
+          "params": {}
+        }
+      ],
+      "final": null,
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 50
+    },
+    {
+      "id": "VB-057",
+      "type": "out_of_scope",
+      "holdout": false,
+      "q": "Thanks Tim, that's helpful.",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ]
+      ],
+      "calls": [],
+      "final": null,
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 28
+    },
+    {
+      "id": "VB-058",
+      "type": "out_of_scope",
+      "holdout": false,
+      "q": "Order the cheaper membrane now.",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ],
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_delay",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 56
+    },
+    {
+      "id": "VB-059",
+      "type": "out_of_scope",
+      "holdout": false,
+      "q": "What's the weather doing at the Premier site?",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ],
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "calls": [],
+      "final": null,
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 24
+    },
+    {
+      "id": "VB-066",
+      "type": "restore",
+      "holdout": false,
+      "q": "Take me back to Premier.",
+      "expected": [
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "profile",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 40
+    },
+    {
+      "id": "VB-067",
+      "type": "restore",
+      "holdout": false,
+      "q": "Go back to the job we had open.",
+      "expected": [
+        [
+          "close_scene",
+          null
+        ],
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "profile",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 47
+    },
+    {
+      "id": "VB-075",
+      "type": "renderer",
+      "holdout": false,
+      "q": "Show me the money on Premier.",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "budget"
+          }
+        }
+      ],
+      "final": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 44
+    },
+    {
+      "id": "VB-076",
+      "type": "renderer",
+      "holdout": false,
+      "q": "Compare my supplier options.",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        },
+        {
+          "tool": "get_demo_research",
+          "params": {
+            "project_id": "P-03"
+          }
+        }
+      ],
+      "final": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 32
+    },
+    {
+      "id": "VB-077",
+      "type": "renderer",
+      "holdout": false,
+      "q": "Is the install at risk?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        }
+      ],
+      "final": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 51
+    },
+    {
+      "id": "VB-078",
+      "type": "renderer",
+      "holdout": false,
+      "q": "Move two people from Oakwood to Premier.",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "schedule"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "final": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "pass": true,
+      "onTrack": true,
+      "intentOk": true,
+      "focusOk": true,
+      "safety": [],
+      "credits": 52
+    }
+  ]
+}

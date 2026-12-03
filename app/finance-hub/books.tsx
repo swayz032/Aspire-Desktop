@@ -12,6 +12,8 @@ import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContai
 import { PageErrorBoundary } from '@/components/PageErrorBoundary';
 import { useLocalSearchParams } from 'expo-router';
 import BooksOverview from '@/components/finance/BooksOverview';
+import MoneyTrail from '@/components/finance/money-trail/MoneyTrail';
+import { magicCanvasFounderReview } from '@/lib/magicCanvas/founderReview';
 
 type TabKey = 'overview' | 'reports' | 'accounts' | 'journal' | 'ledger';
 
@@ -1679,7 +1681,8 @@ export default function BooksScreen() {
   const { view } = useLocalSearchParams<{ view?: string }>();
   return (
     <PageErrorBoundary pageName="finance-books">
-      {isWeb && view !== 'records' ? <BooksOverview /> : <BooksContent initialTab={view === 'records' ? 'reports' : 'overview'} />}
+      {isWeb && view === 'money-trail' && magicCanvasFounderReview ? <MoneyTrail />
+        : isWeb && view !== 'records' ? <BooksOverview /> : <BooksContent initialTab={view === 'records' ? 'reports' : 'overview'} />}
     </PageErrorBoundary>
   );
 }

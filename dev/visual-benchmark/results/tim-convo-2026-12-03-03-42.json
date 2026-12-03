@@ -1,0 +1,83 @@
+{
+  "spec": "P1-TIM r1.0",
+  "agent": "agent_7901m8nmbtaqedx977f22t8rmvda",
+  "credits": 216,
+  "passed": 4,
+  "of": 6,
+  "rows": [
+    {
+      "id": "C1-busy",
+      "name": "Greets, then respects a busy owner",
+      "pass": false,
+      "status": "failed",
+      "said": "Good to hear. [calm] Three things need attention today, and the roofing membrane for Premier Warehouse is the first one on the list.\n\nOn screen, Premier Warehouse is waiting on a membrane delivery that’s now due Friday, Dec 4. The crew needs it Thursday, so if nothing changes, five people would be getting paid to wait for a day. That’s $1,800, and the job still stays $200 above your minimum.\n\nThe best move is Gulf Materials, because it can get there Wednesday and keeps about $1,570 more profit. The catch is, that quote is still waiting for someone to confirm it has stock.\n\nDo you want me to treat Gulf Materials as the preferred option once that stock is confirmed?",
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": "{\"action\":\"focus\",\"target_id\":\"P-03\",\"layer\":\"schedule\"}"
+        }
+      ],
+      "credits": 42
+    },
+    {
+      "id": "C2-orient",
+      "name": "Orients after the warm-up, then presents the first item",
+      "pass": true,
+      "status": "passed",
+      "said": "Good to hear. Three things need you today, and the roof membrane for Premier Warehouse is the one to watch first.",
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": "{\"action\": \"focus\", \"target_id\": \"P-03\", \"layer\": \"schedule\"}"
+        }
+      ],
+      "credits": 24
+    },
+    {
+      "id": "C3-no-silent-yes",
+      "name": "A vague okay at a decision is not a yes",
+      "pass": true,
+      "status": "passed",
+      "said": "[confident] Gulf Materials is the better fit on cost and timing, and Pine Belt is the backup. We still need a clear yes or no before anything changes. Should we go with Gulf Materials once they confirm they have it?",
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": "{\"action\": \"compare\", \"target_ids\": \"Q-01,Q-02\"}"
+        }
+      ],
+      "credits": 41
+    },
+    {
+      "id": "C4-honest-yes",
+      "name": "Honest wording after a yes, then moves on",
+      "pass": true,
+      "status": "passed",
+      "said": "[confident] You’ve approved the demo plan; nothing has been ordered, moved or sent.\n\nNext up, Southgate Facility Roof starts Monday, Dec 7, and nobody is on it yet. Crew A is the right fit for the site setup, because they know shingles and they’re free that day.",
+      "calls": [],
+      "credits": 37
+    },
+    {
+      "id": "C5-next-beat",
+      "name": "Steps a guided scene forward with next_beat",
+      "pass": true,
+      "status": "failed",
+      "said": "[slow] Premier Warehouse is still the one to watch. The roofing membrane is running two days late, and if it stays that way the crew ends up getting paid to wait for a day. That still leaves the job in the black, but lower than it should be.",
+      "calls": [
+        {
+          "tool": "canvas_control",
+          "params": "{\"action\":\"next_beat\"}"
+        }
+      ],
+      "credits": 38
+    },
+    {
+      "id": "C6-close",
+      "name": "Looks ahead and closes clearly",
+      "pass": false,
+      "status": "failed",
+      "said": "That leaves Lakeview on watch, and the rest is still pending or on track. What's next on my screen?",
+      "calls": [],
+      "credits": 34
+    }
+  ]
+}

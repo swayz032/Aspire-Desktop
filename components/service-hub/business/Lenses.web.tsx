@@ -7,6 +7,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { projectStatus, type BusinessProject, type BusinessWorld } from './businessWorld';
+import { CREW } from './copy';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 const DAY = 86_400_000;
@@ -165,7 +166,7 @@ export function WorkforceLens({ world, projects, photos, onOpen }: LensProps) {
     <section className="mcl mcl-workforce" aria-label="My Workforce">
       <motion.header className="mcl-head" {...row(0)}>
         <h3>Workforce</h3>
-        <p>{total} people in {world.crews.length} crews · assignments only, no live tracking</p>
+        <p>{CREW.lensSubtitle(total, world.crews.length)}</p>
       </motion.header>
       <div className="mcl-crews">
         {world.crews.map((crew, i) => {
@@ -177,7 +178,7 @@ export function WorkforceLens({ world, projects, photos, onOpen }: LensProps) {
             <motion.button key={crew.id} type="button" className="mcl-crew" onClick={() => job && onOpen(job.id)} disabled={!job} {...row(i + 1)}>
               <span className="mcl-crew-top">
                 <span className="mcl-crew-name">{crew.name.split('·')[0].trim()}<small>{crew.name.split('·')[1]?.trim()}</small></span>
-                <span className="mcl-people" aria-label={`${crew.headcount} people`}>
+                <span className="mcl-people" aria-label={`${crew.headcount} ${crew.headcount === 1 ? 'person' : 'people'}`}>
                   {Array.from({ length: crew.headcount }, (_, k) => <i key={k} aria-hidden="true" />)}
                   <b>{crew.headcount}</b>
                 </span>

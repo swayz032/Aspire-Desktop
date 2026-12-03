@@ -1,0 +1,59 @@
+{
+  "id": "tool_2501m8qdmfnzen49a0hebnezh47q",
+  "tool_config": {
+    "type": "client",
+    "name": "preview_delay",
+    "description": "Money impact of the late material on P-03: idle-crew cost, supplier-switch premium, profit either way. For dates use preview_schedule_change. Preview only; no write or approval.",
+    "response_timeout_secs": 20,
+    "disable_interruptions": false,
+    "interruption_mode": "allow",
+    "force_pre_tool_speech": false,
+    "pre_tool_speech": "auto",
+    "assignments": [],
+    "tool_call_sound": null,
+    "tool_call_sound_behavior": "auto",
+    "tool_error_handling_mode": "auto",
+    "parameters": {
+      "description": "",
+      "dynamic_variable": "",
+      "is_omitted": false,
+      "type": "object",
+      "required": [
+        "project_id"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "description": "Supported project",
+          "enum": [
+            "P-03"
+          ],
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        }
+      }
+    },
+    "expects_response": true,
+    "dynamic_variables": {
+      "dynamic_variable_placeholders": {}
+    },
+    "execution_mode": "immediate"
+  },
+  "access_info": {
+    "is_creator": true,
+    "creator_name": "tonioswayz32@gmail.com",
+    "creator_email": "tonioswayz32@gmail.com",
+    "role": "admin",
+    "anonymous_access_level_override": null,
+    "access_source": "creator"
+  },
+  "usage_stats": {
+    "total_calls": 1,
+    "avg_latency_secs": 0.07
+  },
+  "response_mocks": null
+}

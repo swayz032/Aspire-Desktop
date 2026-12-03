@@ -64,9 +64,6 @@ export const discoveryStyles = `
 .msc-assume:focus-visible { outline: 2px solid #e87836; outline-offset: 3px; border-radius: 4px; }
 .msc-assumptions { margin: 8px 0 0; padding-left: 16px; color: #d1d1d6; font-size: 12px; line-height: 1.5; }
 
-/* Materials tab call-to-action */
-.mpc-cta { margin-top: 14px; }
-
 @media (prefers-reduced-motion: reduce) {
   .msb, .msb-glass, .msc-option { transition: none; }
 }

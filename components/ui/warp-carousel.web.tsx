@@ -43,6 +43,8 @@ export interface WarpCarouselProps {
   defaultIndex?: number;
   /** Called when the front card should change: autoplay, drag, click, or arrow keys. */
   onIndexChange?: (index: number) => void;
+  /** Return true when the selected card has an action and consumes the press. */
+  onCardActivate?: (index: number) => boolean;
   /** Spin to the next card on a timer. */
   autoplay?: boolean;
   /** Seconds between autoplay spins. Longer intervals only stretch the slow tail of the spin; shorter ones compress the whole curve. */
@@ -1020,6 +1022,7 @@ export function WarpCarousel({
   index,
   defaultIndex = 0,
   onIndexChange,
+  onCardActivate,
   autoplay = true,
   interval = 3.6667,
   step = 2,
@@ -1076,6 +1079,7 @@ export function WarpCarousel({
   props.current = { onIndexChange, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
   const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
 
+  const visiblePoses = React.useRef<{ pose: Pose; layer: number }[]>([]);
   const lastIndex = React.useRef(current);
   const request = React.useCallback((next: number) => {
     const p = props.current;
@@ -1243,6 +1247,7 @@ export function WarpCarousel({
       if (disposed) return;
       const { P, Pb, mix } = progressAt(now);
       const setA = poseSet(P);
+      visiblePoses.current = setA;
       if (gls) {
         const { gl, prog, loc } = gls;
         gl.viewport(0, 0, W, H);
@@ -1420,6 +1425,30 @@ export function WarpCarousel({
     if (Math.abs(e.clientX - L.downX) > 5) L.moved = true;
     handles.current.draw();
   };
+  // Use the renderer's perspective ray and rounded card outline to pick the visible card.
+  const activateAt = (x: number, y: number) => {
+    if (!onCardActivate) return false;
+    let hit = -1;
+    let nearest = Infinity;
+    for (const { pose: [center, z, angle], layer } of visiblePoses.current) {
+      if (layer < 0) continue;
+      const sine = Math.sin(angle);
+      const ray = x / FOCAL;
+      const denominator = sine * ray - Math.cos(angle);
+      if (Math.abs(denominator) < 1e-5) continue;
+      const localX = (center - (FOCAL + z) * ray) / denominator;
+      const depth = FOCAL + z + localX * sine;
+      if (depth < 4 || depth >= nearest) continue;
+      const cornerX = Math.abs(localX) - CW / 2 + CR;
+      const cornerY = Math.abs(depth * y / FOCAL) - CH / 2 + CR;
+      const distance = Math.min(Math.max(cornerX, cornerY), 0) +
+        Math.hypot(Math.max(cornerX, 0), Math.max(cornerY, 0)) - CR;
+      if (distance > 0) continue;
+      nearest = depth;
+      hit = mod(layer, realCount);
+    }
+    return hit >= 0 && onCardActivate(hit);
+  };
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const L = live.current;
     if (L.mode !== "drag") return;
@@ -1428,7 +1457,10 @@ export function WarpCarousel({
     if (!L.moved) {
       L.mode = "rest";
       const r = wrapRef.current!.getBoundingClientRect();
-      const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 720, r.height / 440);
+      if (e.type === "pointercancel" && onCardActivate) return;
+      const scale = Math.min(r.width / 720, r.height / 440);
+      const u = (e.clientX - r.left - r.width / 2) / scale;
+      if (activateAt(u, (r.top + r.height / 2 - e.clientY) / scale)) return;
       const sideStart = inwardRestingCards ? CW / 2 : 168;
       if (u > sideStart) request(lastIndex.current + 1);
       else if (u < -sideStart) request(lastIndex.current - 1);
@@ -1450,6 +1482,10 @@ export function WarpCarousel({
     handles.current.kick();
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if ((e.key === "Enter" || e.key === " ") && onCardActivate?.(mod(current, realCount))) {
+      e.preventDefault();
+      return;
+    }
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
     request(lastIndex.current + (e.key === "ArrowRight" ? 1 : -1));
@@ -1479,7 +1515,7 @@ export function WarpCarousel({
         background,
         touchAction: "pan-y",
         userSelect: "none",
-        cursor: "grab",
+        cursor: onCardActivate ? "pointer" : "grab",
         outline: "none",
         ...style,
       }}

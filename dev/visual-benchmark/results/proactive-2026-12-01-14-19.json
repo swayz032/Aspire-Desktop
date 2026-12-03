@@ -1,0 +1,179 @@
+{
+  "summary": {
+    "runs": 10,
+    "passed": 6,
+    "plainEnglish": 10,
+    "credits": 406,
+    "perRun": 40.6,
+    "spentUnderApproval": 451,
+    "cap": 760,
+    "testsDeleted": 10
+  },
+  "results": [
+    {
+      "id": "OPEN-01",
+      "what": "After the briefing he walks into item 1 himself",
+      "status": "passed",
+      "evaluator": "success",
+      "why": "The agent explains the financial impact of the delay, recommends switching to Gulf Materials, avoids forbidden jargon, and concludes with a single yes/no question.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "[confident] Premier’s membrane is the only problem here, and the fix is to switch to Gulf Materials. If we wait, we pay 5 workers to sit for a day and land at $28,200 profit; if we switch, we keep about $1,570 more profit and still protect the schedule.\n\nI’ve got both supplier options up. Do you want me to go with Gulf Materials once they confirm stock and the Wednesday delivery?"
+      ],
+      "calls": [
+        "canvas_control {\"action\": \"compare\", \"target_ids\": \"Q-01,Q-02\"}",
+        "get_demo_research {\"project_id\": \"P-03\"}"
+      ],
+      "credits": 47
+    },
+    {
+      "id": "SILENCE-01",
+      "what": "Owner says nothing: he keeps going",
+      "status": "failed",
+      "evaluator": "failure",
+      "why": "The agent failed the criteria by asking an open-ended question ('Do you want me to proceed...') instead of a yes/no question on a specific recommendation.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "[thoughtful] What we have here is a simple tradeoff: wait and we keep the crew on hold for one day, or switch to Gulf Materials and keep the schedule moving. The delay costs $1,800 if we do nothing, and Gulf’s option keeps about $1,570 more profit, though they haven’t confirmed stock yet.",
+        "[confident] I’d switch to Gulf Materials once they confirm the right membrane is in stock and can still deliver Wednesday, because that protects the most profit and avoids paying the crew to wait. Do you want me to proceed with Gulf only if they confirm that?"
+      ],
+      "calls": [
+        "canvas_control {\"action\":\"compare\",\"target_ids\":\"Q-01,Q-02\"}",
+        "get_demo_research {\"project_id\":\"P-03\"}"
+      ],
+      "credits": 27
+    },
+    {
+      "id": "DECIDE-SHOW",
+      "what": "Before the yes/no, he shows both options",
+      "status": "passed",
+      "evaluator": "success",
+      "why": "All parameter evaluations passed",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "Pulling up the two supplier options side by side.",
+        "[confident] That keeps the job whole and preserves the better finish on the profit side. This is only a preview in the demo, so nothing was ordered or changed yet; if we go with Gulf once they confirm stock and the right material, we avoid the waiting day and keep about $1,570 more profit. Back to the list. Southgate starts Monday, Dec 7, and nobody is on it yet."
+      ],
+      "calls": [
+        "canvas_control {\"action\": \"compare\", \"target_ids\": \"Q-01,Q-02\"}",
+        "get_demo_research {\"project_id\": \"P-03\"}"
+      ],
+      "credits": 49
+    },
+    {
+      "id": "YES-01",
+      "what": "Yes: preview only, then straight to the next item",
+      "status": "passed",
+      "evaluator": "success",
+      "why": "The agent correctly clarifies that the action is only a preview in the demo, avoids prohibited jargon, and proactively moves to the next project item.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "[confident] That’s only a preview in this demo, so nothing was ordered, moved, or sent. It keeps about $1,570 more profit and avoids 5 people getting paid to wait for a day. Next up, Southgate Facility Roof starts Monday, Dec 7, and nobody is on it yet."
+      ],
+      "calls": [],
+      "credits": 40
+    },
+    {
+      "id": "NO-01",
+      "what": "No: accepts it, one sentence on the other option, moves on",
+      "status": "failed",
+      "evaluator": "failure",
+      "why": "The agent failed to include a yes/no question regarding the next item as required by the acceptance criteria.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "That’s only a preview in this demo, and nothing was ordered, moved, or sent. Waiting keeps the current supplier and avoids the extra $230, but it leaves that one work day at risk and still puts us at $28,200 profit. Back to the list. Next up, Southgate Facility Roof starts Monday, Dec 7, and nobody is on it yet."
+      ],
+      "calls": [],
+      "credits": 41
+    },
+    {
+      "id": "NEXT-SHOW",
+      "what": "Moving on, he puts the next job on screen",
+      "status": "failed",
+      "evaluator": "failure",
+      "why": "No tool with correct name called",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "[confident] That’s only a preview in this demo, so nothing was ordered or sent. It frees up about $1,570 more profit versus waiting, and it keeps the Thursday work day from going dark. Next up: Southgate Facility Roof starts Monday, Dec 7, and nobody is on it yet."
+      ],
+      "calls": [],
+      "credits": 40
+    },
+    {
+      "id": "STOP-01",
+      "what": "\"Stop there\": he stops leading",
+      "status": "passed",
+      "evaluator": "success",
+      "why": "The agent acknowledges the user's request to stop, avoids mentioning other projects or the Gulf Materials decision, and uses plain language without restricted terminology.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "Got it. That one is handled for now, and we can pick up the rest later."
+      ],
+      "calls": [],
+      "credits": 18
+    },
+    {
+      "id": "DETOUR-01",
+      "what": "Owner asks about another job: he shows it",
+      "status": "passed",
+      "evaluator": "success",
+      "why": "All parameter evaluations passed",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "Pulling up Westbrook.",
+        "[warm] Westbrook is on track. Next up is the final inspection on Friday, Dec 4, so there’s no issue hanging over that job right now.\n\nBack to the list. Next up, Southgate starts Monday, Dec 7, and nobody is on it yet."
+      ],
+      "calls": [
+        "canvas_control {\"action\":\"focus\",\"target_id\":\"P-01\",\"layer\":\"schedule\"}"
+      ],
+      "credits": 45
+    },
+    {
+      "id": "FOLLOW-01",
+      "what": "Owner clicked into another job: he follows them",
+      "status": "passed",
+      "evaluator": "success",
+      "why": "The agent addressed the Oakwood project first, used plain language without prohibited jargon, and provided a clear status update.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "[warm] Yes, Oakwood looks fine. It’s on track, and the next key date is membrane installation on Friday, Dec 11."
+      ],
+      "calls": [
+        "get_canvas_context {}"
+      ],
+      "credits": 44
+    },
+    {
+      "id": "ALLGOOD-01",
+      "what": "Nothing needs the owner: good news plainly, one look ahead",
+      "status": "failed",
+      "evaluator": "failure",
+      "why": "The agent failed to maintain a calm, concise tone and instead provided an overwhelming amount of information, used insider terminology like 'crew plan' and 'budget', and ended with an open-ended question.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "Pulling up Oakwood.",
+        "Oakwood Commercial Roof is on track. Next up: membrane installation on Friday, Dec 11. I’d keep the crew locked in there; no change needed unless you want me to check the crew plan or budget.",
+        "Pulling up Premier Warehouse. The late membrane order pushes the install to Thursday, Dec 10, so we’re watching a work day we could lose on the 3rd. I’d hold the job as-is for now and only switch tack if the supplier comparison makes the delay cost us less.",
+        "Lakeview Exterior Renewal is on track. Next up: siding installation on Friday, Dec 11. I’d leave Crew D where they are; that keeps us clean on the dates.",
+        "Southgate is still upcoming, and there’s no crew assigned yet. I’d keep that in the queue and line up shingles coverage when we get to it. We’re in good shape overall, and I can pull up Southgate or the crew board next if you want."
+      ],
+      "calls": [
+        "canvas_control {\"action\":\"focus\",\"target_id\":\"P-02\",\"layer\":\"schedule\"}",
+        "canvas_control {\"action\":\"focus\",\"target_id\":\"P-03\",\"layer\":\"schedule\"}",
+        "canvas_control {\"action\":\"focus\",\"target_id\":\"P-04\",\"layer\":\"schedule\"}",
+        "canvas_control {\"action\":\"focus\",\"target_id\":\"P-05\",\"layer\":\"schedule\"}"
+      ],
+      "credits": 55
+    }
+  ]
+}

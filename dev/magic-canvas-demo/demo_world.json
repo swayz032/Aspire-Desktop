@@ -75,7 +75,7 @@
     {
       "id": "P-03",
       "name": "Premier Warehouse",
-      "type": "commercial retrofit",
+      "type": "commercial upgrade",
       "lifecycle": "active",
       "health": "attention",
       "progressPercent": 45,
@@ -142,8 +142,8 @@
       "health": "unknown",
       "progressPercent": 0,
       "progressBasis": "fictional field report",
-      "currentTask": "Mobilization planned",
-      "nextMilestone": "Mobilize crew",
+      "currentTask": "Site setup planned",
+      "nextMilestone": "Crew starts on site",
       "nextMilestoneDate": "2026-12-07",
       "anchor": {
         "address": "2817 South Adams Street, Tallahassee, FL 32301, USA",
@@ -212,7 +212,7 @@
       "marginBasisPoints": 2292,
       "reserveIncludedInEac": false,
       "contingencyReserveCents": 200000,
-      "definition": "direct project cost, excludes company overhead and taxes",
+      "definition": "job costs only, not office costs or taxes",
       "asOf": "2026-12-01T08:00:00-05:00"
     },
     {
@@ -229,7 +229,7 @@
       "marginBasisPoints": 2558,
       "reserveIncludedInEac": false,
       "contingencyReserveCents": 200000,
-      "definition": "direct project cost, excludes company overhead and taxes",
+      "definition": "job costs only, not office costs or taxes",
       "asOf": "2026-12-01T08:00:00-05:00"
     },
     {
@@ -246,7 +246,7 @@
       "marginBasisPoints": 1667,
       "reserveIncludedInEac": false,
       "contingencyReserveCents": 200000,
-      "definition": "direct project cost, excludes company overhead and taxes",
+      "definition": "job costs only, not office costs or taxes",
       "asOf": "2026-12-01T08:00:00-05:00"
     },
     {
@@ -263,7 +263,7 @@
       "marginBasisPoints": 2059,
       "reserveIncludedInEac": false,
       "contingencyReserveCents": 200000,
-      "definition": "direct project cost, excludes company overhead and taxes",
+      "definition": "job costs only, not office costs or taxes",
       "asOf": "2026-12-01T08:00:00-05:00"
     },
     {
@@ -280,7 +280,7 @@
       "marginBasisPoints": 1852,
       "reserveIncludedInEac": false,
       "contingencyReserveCents": 200000,
-      "definition": "direct project cost, excludes company overhead and taxes",
+      "definition": "job costs only, not office costs or taxes",
       "asOf": "2026-12-01T08:00:00-05:00"
     },
     {
@@ -297,7 +297,7 @@
       "marginBasisPoints": 2500,
       "reserveIncludedInEac": false,
       "contingencyReserveCents": 0,
-      "definition": "direct project cost, excludes company overhead and taxes",
+      "definition": "job costs only, not office costs or taxes",
       "asOf": "2026-12-01T08:00:00-05:00"
     }
   ],
@@ -388,7 +388,7 @@
       "id": "S-05",
       "projectId": "P-05",
       "crewId": null,
-      "task": "Mobilization",
+      "task": "Site setup",
       "start": "2026-12-07T08:00:00-05:00",
       "end": "2026-12-07T16:00:00-05:00",
       "status": "needs_assignment",
@@ -459,7 +459,7 @@
       "id": "O-03",
       "projectId": "P-03",
       "supplierId": "V-01",
-      "material": "Specified roofing membrane package",
+      "material": "Roofing membrane package",
       "quantity": 1,
       "unit": "package",
       "committedPriceCents": 425000,
@@ -489,24 +489,24 @@
       "id": "Q-01",
       "supplierId": "V-02",
       "projectId": "P-03",
-      "material": "Specified roofing membrane package",
+      "material": "Roofing membrane package",
       "priceCents": 448000,
       "estimatedDelivery": "2026-12-02T15:00:00-05:00",
       "availability": "unconfirmed",
       "specMatch": "requires_confirmation",
-      "source": "synthetic research response",
+      "source": "demo research response",
       "evidenceId": "E-08"
     },
     {
       "id": "Q-02",
       "supplierId": "V-03",
       "projectId": "P-03",
-      "material": "Specified roofing membrane package",
+      "material": "Roofing membrane package",
       "priceCents": 389000,
       "estimatedDelivery": "2026-12-05T15:00:00-05:00",
       "availability": "unconfirmed",
       "specMatch": "requires_confirmation",
-      "source": "synthetic research response",
+      "source": "demo research response",
       "evidenceId": "E-09"
     }
   ],
@@ -549,7 +549,7 @@
       "asOf": "2026-12-01T08:00:00-05:00",
       "subjectId": "P-05",
       "truth": "synthetic",
-      "claim": "Mobilization planned"
+      "claim": "Site setup planned"
     },
     {
       "id": "E-06",
@@ -565,7 +565,7 @@
       "asOf": "2026-12-01T08:00:00-05:00",
       "subjectId": "O-03",
       "truth": "synthetic",
-      "claim": "ETA moved from Dec 2 to Dec 4."
+      "claim": "Delivery date moved from Dec 2 to Dec 4."
     },
     {
       "id": "E-08",
@@ -573,7 +573,7 @@
       "asOf": "2026-12-01T08:00:00-05:00",
       "subjectId": "Q-01",
       "truth": "synthetic",
-      "claim": "Estimated Dec 2 delivery; price and spec/stock unconfirmed."
+      "claim": "Could arrive Dec 2. Price, stock and the right material are not confirmed yet."
     },
     {
       "id": "E-09",
@@ -581,7 +581,7 @@
       "asOf": "2026-12-01T08:00:00-05:00",
       "subjectId": "Q-02",
       "truth": "synthetic",
-      "claim": "Estimated Dec 5 delivery; price and spec/stock unconfirmed."
+      "claim": "Could arrive Dec 5. Price, stock and the right material are not confirmed yet."
     }
   ],
   "equipment": [
@@ -630,8 +630,8 @@
     "netPotentialAvoidedCostCents": 157000,
     "assumptions": [
       "Original order can be cancelled with no fee",
-      "Replacement is specification compliant and available before installation",
-      "All five workers would otherwise be idle for eight hours",
+      "The other supplier has the right material and can deliver before installation",
+      "Otherwise all five workers get paid to wait for eight hours",
       "No additional freight or rental changes",
       "No other schedule constraints change"
     ],
@@ -641,6 +641,24 @@
     "baselineProfitCents": 3000000,
     "delayProfitCents": 2820000,
     "replacementProfitCents": 2977000,
-    "recommendation": "Verify stock, specification, delivery, cancellation terms and owner authorization before proposing supplier change."
+    "recommendation": "Confirm stock, the right material, the delivery date, cancellation terms and the owner's OK before suggesting a supplier switch."
+  },
+  "workforcePlanning": {
+    "basis": "Fictional owner-reviewed planning estimates for what-if previews only (not measurements). Changing them changes every preview.",
+    "asOf": "2026-12-01T08:00:00-05:00",
+    "hoursPerDay": 8,
+    "workingDays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    "addedWorkerProductivity": {
+      "sameTrade": 0.85,
+      "note": "Share of an added worker's hours that becomes progress while they learn the site. Cross-trade moves are not allowed."
+    },
+    "projects": {
+      "P-01": { "remainingLaborHours": 64, "requiredSkills": ["shingles"], "leadAvailable": true },
+      "P-02": { "remainingLaborHours": 352, "requiredSkills": ["membrane", "deck"], "leadAvailable": true },
+      "P-03": { "remainingLaborHours": 280, "requiredSkills": ["membrane"], "leadAvailable": true },
+      "P-04": { "remainingLaborHours": 168, "requiredSkills": ["siding", "trim"], "leadAvailable": true },
+      "P-05": { "remainingLaborHours": 320, "requiredSkills": ["shingles"], "leadAvailable": false },
+      "P-06": { "remainingLaborHours": 0, "requiredSkills": [], "leadAvailable": false }
+    }
   }
 }

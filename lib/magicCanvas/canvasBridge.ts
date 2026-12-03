@@ -13,12 +13,14 @@ export type CanvasLayer =
 export type CanvasLens = 'jobs' | 'schedule' | 'workforce';
 
 export type CanvasCommand =
-  | { action: 'focus' | 'camera_focus' | 'isolate' | 'highlight'; targetId: string }
-  | { action: 'reveal'; layer: CanvasLayer }
+  | { action: 'focus' | 'camera_focus' | 'isolate' | 'highlight'; targetId: string; layer?: CanvasLayer }
+  | { action: 'reveal'; layer: CanvasLayer; targetId?: string }
   | { action: 'set_lens'; lens: CanvasLens }
   | { action: 'compare'; targetIds: string[] }
   | { action: 'present_evidence'; evidenceIds: string[] }
-  | { action: 'restore_view' | 'cancel' };
+  | { action: 'restore_view' | 'cancel' }
+  /** Tim's next beat on the open guided scene (founder 2026-12-02: Tim controls all motion). */
+  | { action: 'next_beat' };
 
 export type CanvasAckStatus = 'accepted' | 'applied' | 'cancelled' | 'stale' | 'rejected' | 'failed';
 export type CanvasAck = { status: CanvasAckStatus; revision?: number; selectedIds?: string[]; code?: string };
@@ -27,7 +29,17 @@ export type CanvasFailure = { status: 'error'; code: 'CANVAS_UNAVAILABLE' | 'INV
 export interface CanvasBridge {
   context(): Promise<unknown>;
   dispatch(command: CanvasCommand): Promise<CanvasAck>;
+  /** Internal (NOT a Tim command): compose a scene from a completed engine tool result, e.g. a crew move. */
+  compose?(scene: SceneSignal): Promise<CanvasAck>;
+  /** Internal (NOT a Tim command): show the agenda item Tim opens his briefing with (proactive Tim). */
+  lead?(scene: LeadScene): Promise<CanvasAck>;
 }
+
+/** What the canvas shows for Tim's opening agenda item: a composed scene, or simply the job ('open'). */
+export type LeadScene = { intent: 'cost_composition' | 'compare_outcomes' | 'time_dependency' | 'evidence' | 'open'; projectId: string };
+
+/** Internal scene signals the voice layer may raise after an engine tool succeeds (allowlisted, validated). */
+export type SceneSignal = { kind: 'workforce_move'; toProjectId: string; fromProjectId: string; workers: number };
 
 const LAYERS: readonly CanvasLayer[] = ['progress', 'people', 'materials', 'equipment', 'budget', 'schedule', 'suppliers', 'routes', 'weather', 'evidence'];
 const LENSES: readonly CanvasLens[] = ['jobs', 'schedule', 'workforce'];
@@ -41,6 +53,20 @@ export function registerCanvasBridge(bridge: CanvasBridge): () => void {
   return () => { if (active === bridge) active = null; };
 }
 
+/**
+ * A scene that takes Tim's commands ahead of the registered engine (the app's guided stage). It returns null to let the
+ * command fall through to the engine (the manual map), so the manual experience is untouched while no guided scene is open.
+ */
+export interface CanvasInterceptor {
+  lead(scene: LeadScene): CanvasAck | null;
+  dispatch(command: CanvasCommand): CanvasAck | null;
+}
+let interceptor: CanvasInterceptor | null = null;
+export function setCanvasInterceptor(next: CanvasInterceptor): () => void {
+  interceptor = next;
+  return () => { if (interceptor === next) interceptor = null; };
+}
+
 export function getCanvasBridge(): CanvasBridge | null {
   return active;
 }
@@ -51,11 +77,22 @@ const asId = (value: unknown): string | null =>
 /** Map an agent's flat tool parameters onto one CanvasScript command, or null when invalid. */
 export function toCanvasCommand(params: Record<string, unknown>): CanvasCommand | null {
   const action = params.action;
+  // An optional layer/target lets one command open a project AT a detail ("Premier Warehouse's budget").
+  // Present-but-invalid values fail closed; absent ones are simply omitted.
+  const hasLayer = params.layer !== undefined && params.layer !== null && params.layer !== '';
+  const hasTarget = params.target_id !== undefined && params.target_id !== null && params.target_id !== '';
   if ((TARGETED as readonly unknown[]).includes(action)) {
     const targetId = asId(params.target_id);
-    return targetId ? { action: action as (typeof TARGETED)[number], targetId } : null;
+    if (!targetId || (hasLayer && !LAYERS.includes(params.layer as CanvasLayer))) return null;
+    const base = { action: action as (typeof TARGETED)[number], targetId };
+    return hasLayer ? { ...base, layer: params.layer as CanvasLayer } : base;
   }
-  if (action === 'reveal') return LAYERS.includes(params.layer as CanvasLayer) ? { action, layer: params.layer as CanvasLayer } : null;
+  if (action === 'reveal') {
+    if (!LAYERS.includes(params.layer as CanvasLayer)) return null;
+    const targetId = hasTarget ? asId(params.target_id) : null;
+    if (hasTarget && !targetId) return null;
+    return targetId ? { action, layer: params.layer as CanvasLayer, targetId } : { action, layer: params.layer as CanvasLayer };
+  }
   if (action === 'set_lens') return LENSES.includes(params.lens as CanvasLens) ? { action, lens: params.lens as CanvasLens } : null;
   if (action === 'compare' || action === 'present_evidence') {
     const raw = typeof params.target_ids === 'string' ? params.target_ids.split(',') : [];
@@ -65,7 +102,7 @@ export function toCanvasCommand(params: Record<string, unknown>): CanvasCommand 
     if (clean.length < (action === 'compare' ? 2 : 1) || clean.length > 20) return null;
     return action === 'compare' ? { action, targetIds: clean } : { action, evidenceIds: clean };
   }
-  if (action === 'restore_view' || action === 'cancel') return { action };
+  if (action === 'restore_view' || action === 'cancel' || action === 'next_beat') return { action };
   return null;
 }
 
@@ -76,11 +113,63 @@ export async function readCanvasContext(): Promise<unknown | CanvasFailure> {
 }
 
 export async function dispatchCanvasCommand(params: Record<string, unknown>): Promise<CanvasAck | CanvasFailure> {
-  const bridge = active;
-  if (!bridge) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
   const command = toCanvasCommand(params);
   if (!command) return { status: 'error', code: 'INVALID_COMMAND' };
+  const taken = interceptor?.dispatch(command);
+  if (taken) return taken;
+  const bridge = active;
+  if (!bridge) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
   try { return await bridge.dispatch(command); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
+}
+
+/**
+ * Ask the canvas to compose a scene for a completed engine tool result. Validated here (allowlisted kind, demo IDs,
+ * whole worker count); the canvas still runs the Director + quality gate. Tim cannot call this directly.
+ */
+export async function composeCanvasScene(signal: unknown): Promise<CanvasAck | CanvasFailure> {
+  const bridge = active;
+  if (!bridge?.compose) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
+  const s = signal as Partial<SceneSignal> | null;
+  const id = (v: unknown) => (typeof v === 'string' && /^P-\d{2}$/.test(v) ? v : null);
+  if (!s || s.kind !== 'workforce_move' || !id(s.toProjectId) || !id(s.fromProjectId) || !Number.isInteger(s.workers) || (s.workers as number) < 1 || (s.workers as number) > 10) {
+    return { status: 'error', code: 'INVALID_COMMAND' };
+  }
+  try { return await bridge.compose(s as SceneSignal); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
+}
+
+const LEAD_INTENTS: readonly LeadScene['intent'][] = ['cost_composition', 'compare_outcomes', 'time_dependency', 'evidence', 'open'];
+
+/** Show the agenda item Tim opens with (validated; the canvas still runs the Director + quality gate). */
+export async function leadCanvasScene(scene: unknown): Promise<CanvasAck | CanvasFailure> {
+  const s = scene as Partial<LeadScene> | null;
+  if (!s || !LEAD_INTENTS.includes(s.intent as LeadScene['intent']) || typeof s.projectId !== 'string' || !/^P-\d{2}$/.test(s.projectId)) {
+    return { status: 'error', code: 'INVALID_COMMAND' };
+  }
+  const opened = interceptor?.lead(s as LeadScene);
+  if (opened) return opened;
+  const bridge = active;
+  if (!bridge?.lead) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
+  try { return await bridge.lead(s as LeadScene); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
+}
+
+/**
+ * Owner actions on the canvas (manual clicks), as one short plain sentence, so Tim can follow the owner instead of
+ * fighting for the screen. Debounced: a burst of clicks becomes one note (the latest).
+ */
+type OwnerListener = (note: string) => void;
+const ownerListeners = new Set<OwnerListener>();
+let ownerTimer: ReturnType<typeof setTimeout> | undefined;
+export const OWNER_NOTE_DEBOUNCE_MS = 800;
+
+export function onOwnerAction(listener: OwnerListener): () => void {
+  ownerListeners.add(listener);
+  return () => { ownerListeners.delete(listener); };
+}
+
+export function emitOwnerAction(note: string): void {
+  if (ownerListeners.size === 0) return;
+  clearTimeout(ownerTimer);
+  ownerTimer = setTimeout(() => { for (const l of ownerListeners) l(note); }, OWNER_NOTE_DEBOUNCE_MS);
 }
 
 /**
@@ -92,5 +181,8 @@ if (typeof window !== 'undefined' && process.env.EXPO_PUBLIC_TEST_TIM === 'true'
   (window as unknown as { __magicCanvasDev?: unknown }).__magicCanvasDev = {
     context: readCanvasContext,
     control: dispatchCanvasCommand,
+    compose: composeCanvasScene,
+    lead: leadCanvasScene,
+    onOwnerAction,
   };
 }

@@ -1,0 +1,126 @@
+{
+  "id": "tool_4701m8rbqqzpfqwtwd3nfxrg8j2q",
+  "tool_config": {
+    "type": "client",
+    "name": "canvas_control",
+    "description": "Moves the owner's screen. Call it BEFORE describing a project, material, supplier option, crew, schedule or budget. Examples: {action: focus, target_id: P-03} opens Premier Warehouse; {action: reveal, layer: materials}; {action: compare, target_ids: 'Q-01,Q-02'} shows both outcomes side by side; {action: reveal, layer: suppliers} shows them on the map; {action: focus, target_id: P-02, layer: budget} opens Oakwood at its money; {action: present_evidence, target_ids: E-08} shows a quote record; {action: set_lens, lens: schedule}; {action: restore_view} returns to all jobs. Result status 'applied' means it is on screen.",
+    "response_timeout_secs": 20,
+    "disable_interruptions": false,
+    "interruption_mode": "allow",
+    "force_pre_tool_speech": false,
+    "pre_tool_speech": "auto",
+    "assignments": [],
+    "tool_call_sound": null,
+    "tool_call_sound_behavior": "auto",
+    "tool_error_handling_mode": "auto",
+    "parameters": {
+      "description": "",
+      "dynamic_variable": "",
+      "is_omitted": false,
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "What to do on screen: focus a project, reveal a detail layer, compare quotes, switch lens, or restore_view",
+          "enum": [
+            "focus",
+            "camera_focus",
+            "isolate",
+            "highlight",
+            "reveal",
+            "set_lens",
+            "compare",
+            "present_evidence",
+            "restore_view",
+            "cancel"
+          ],
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        },
+        "target_id": {
+          "type": "string",
+          "description": "Project ID for focus/camera_focus/isolate/highlight, e.g. P-03",
+          "enum": null,
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        },
+        "layer": {
+          "type": "string",
+          "description": "Detail of a named job to show with focus (budget, materials, people, schedule, evidence, suppliers for Premier only, progress, equipment)",
+          "enum": [
+            "progress",
+            "people",
+            "materials",
+            "equipment",
+            "budget",
+            "schedule",
+            "suppliers",
+            "evidence"
+          ],
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        },
+        "lens": {
+          "type": "string",
+          "description": "Whole-view lens: jobs (map), schedule (week board) or workforce (crews)",
+          "enum": [
+            "jobs",
+            "schedule",
+            "workforce"
+          ],
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        },
+        "target_ids": {
+          "type": "string",
+          "description": "Comma-separated quote IDs for compare (P-03: Q-01,Q-02) or evidence IDs for present_evidence",
+          "enum": null,
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        }
+      }
+    },
+    "expects_response": true,
+    "dynamic_variables": {
+      "dynamic_variable_placeholders": {}
+    },
+    "execution_mode": "immediate"
+  },
+  "access_info": {
+    "is_creator": true,
+    "creator_name": "tonioswayz32@gmail.com",
+    "creator_email": "tonioswayz32@gmail.com",
+    "role": "admin",
+    "anonymous_access_level_override": null,
+    "access_source": "creator"
+  },
+  "usage_stats": {
+    "total_calls": 2,
+    "avg_latency_secs": 1.79
+  },
+  "response_mocks": null,
+  "latest_version_id": null
+}
