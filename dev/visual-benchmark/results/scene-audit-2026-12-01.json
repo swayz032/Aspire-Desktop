@@ -1,0 +1,26 @@
+{
+  "stage": "VD-09 R3-1 — layout audit of every distinct composed scene on the CURRENT build (after round-3 fixes)",
+  "date": "2026-12-01T08:16:37Z",
+  "how": "dev/visual-benchmark/audit-scenes.ts (esbuild bundle) in the live business page; auditLayout checks OFFSTAGE, OVERLAP, CLIPPED_TEXT, SMALL_TEXT, LOW_CONTRAST, REMOTE_OVERLAP (native only), BODY_OVERFLOW, CROWDED. No camera flights or timers (hidden-tab throttling); stage sizes other than native are simulated by resizing the stage host (container queries respond to it).",
+  "stages": { "native": "1231x867", "1366 window": "909x640 (measured stage of a real 1366-wide window)", "laptop": "1050x520", "narrow laptop": "860x520" },
+  "scenes": [
+    { "scene": "Money P-01", "intent": "cost_composition", "headline": "Know where your money goes.", "defects": 0 },
+    { "scene": "Money P-02", "intent": "cost_composition", "headline": "Know where your money goes.", "defects": 0 },
+    { "scene": "Money P-03", "intent": "cost_composition", "headline": "Know where your money goes.", "defects": 0 },
+    { "scene": "Money P-04", "intent": "cost_composition", "headline": "Know where your money goes.", "defects": 0 },
+    { "scene": "Money P-05", "intent": "cost_composition", "headline": "Know where your money goes.", "defects": 0 },
+    { "scene": "Money P-06", "intent": "cost_composition", "headline": "Know where your money goes.", "defects": 0 },
+    { "scene": "Compare P-03", "intent": "compare_outcomes", "headline": "Protect $1,570 of projected profit.", "defects": 0 },
+    { "scene": "Schedule P-03", "intent": "time_dependency", "headline": "Five workers. One shift at risk.", "defects": 0 },
+    { "scene": "Evidence E-07", "intent": "evidence", "headline": "Earlier delivery. Not yet confirmed.", "defects": 0 },
+    { "scene": "Evidence E-08", "intent": "evidence", "headline": "Earlier delivery. Not yet confirmed.", "defects": 0 },
+    { "scene": "Evidence E-09", "intent": "evidence", "headline": "Lower price. Later delivery.", "defects": 0 },
+    { "scene": "Evidence E-01 (P-01)", "intent": "evidence", "headline": "Delivery update.", "defects": 0 },
+    { "scene": "Crew move P-02→P-03 ×2", "intent": "workforce_move", "headline": "Premier Warehouse: 1.8 days sooner. Oakwood Commercial Roof: 11 days later.", "defects": 0 },
+    { "scene": "Crew move P-04→P-03 ×2 (blocked)", "intent": "workforce_move", "headline": "That move doesn't work. Here is why.", "defects": 0 },
+    { "scene": "Crew move P-04→P-01 ×1 (blocked, per deterministic report)", "intent": "workforce_move", "headline": "That move doesn't work. Here is why.", "defects": 0 },
+    { "scene": "Crew move P-01→P-02 ×1 (blocked, per deterministic report)", "intent": "workforce_move", "headline": "That move doesn't work. Here is why.", "defects": 0 }
+  ],
+  "summary": { "scenes": 16, "audits": 64, "defects": 0, "missingRenders": 0, "acks": "all applied" },
+  "partialRerunOfFullReplay": "the full 78-question replay was restarted on this build; 24/24 replayed questions matched with 0 layout defects before hidden-tab timer throttling (~1 wake-up/min) made it impractical to finish; the earlier full run (browser-replay.json, 2026-11-30, pre-fix layout) covers routing for all 71 base-fixture questions"
+}

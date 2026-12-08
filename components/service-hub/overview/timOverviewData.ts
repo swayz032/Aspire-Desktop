@@ -71,7 +71,7 @@ export const TIM_TASKS: TimTask[] = [
   {
     id: 'n1', status: 'needs-you', title: 'Approve Bayview kitchen estimate',
     context: '$24,600 · ready to send', with: ['finn', 'clara'],
-    detail: 'Margin checked at 31%', action: 'Review',
+    detail: 'Profit checked: 31% of the job', action: 'Review',
   },
   {
     id: 'n2', status: 'needs-you', title: 'Send Ruiz final invoice',

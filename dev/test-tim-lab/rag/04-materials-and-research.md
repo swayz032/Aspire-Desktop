@@ -1,4 +1,4 @@
-# Synthetic Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
+# Demo Capital Ridge Construction | as of 2026-12-01T08:00:00-05:00 | revision 1
 Fictional local demo; no actual customer/supplier facts. Current fixture lookup takes precedence.
 
 {
@@ -7,10 +7,11 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "id": "O-03",
       "projectId": "P-03",
       "supplierId": "V-01",
-      "material": "Specified roofing membrane package",
+      "material": "Roofing membrane package",
       "quantity": 1,
       "unit": "package",
       "committedPriceCents": 425000,
+      "committedPriceUsd": "$4,250",
       "plannedDelivery": "2026-12-02T15:00:00-05:00",
       "reportedDelivery": "2026-12-04T15:00:00-05:00",
       "status": "delayed",
@@ -25,6 +26,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "quantity": 1,
       "unit": "package",
       "committedPriceCents": 640000,
+      "committedPriceUsd": "$6,400",
       "plannedDelivery": "2026-11-30T15:00:00-05:00",
       "reportedDelivery": "2026-11-30T15:00:00-05:00",
       "status": "delivered",
@@ -37,24 +39,26 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "id": "Q-01",
       "supplierId": "V-02",
       "projectId": "P-03",
-      "material": "Specified roofing membrane package",
+      "material": "Roofing membrane package",
       "priceCents": 448000,
+      "priceUsd": "$4,480",
       "estimatedDelivery": "2026-12-02T15:00:00-05:00",
       "availability": "unconfirmed",
       "specMatch": "requires_confirmation",
-      "source": "synthetic research response",
+      "source": "demo research response",
       "evidenceId": "E-08"
     },
     {
       "id": "Q-02",
       "supplierId": "V-03",
       "projectId": "P-03",
-      "material": "Specified roofing membrane package",
+      "material": "Roofing membrane package",
       "priceCents": 389000,
+      "priceUsd": "$3,890",
       "estimatedDelivery": "2026-12-05T15:00:00-05:00",
       "availability": "unconfirmed",
       "specMatch": "requires_confirmation",
-      "source": "synthetic research response",
+      "source": "demo research response",
       "evidenceId": "E-09"
     }
   ],
@@ -97,7 +101,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "asOf": "2026-12-01T08:00:00-05:00",
       "subjectId": "P-05",
       "truth": "synthetic",
-      "claim": "Mobilization planned"
+      "claim": "Site setup planned"
     },
     {
       "id": "E-06",
@@ -113,7 +117,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "asOf": "2026-12-01T08:00:00-05:00",
       "subjectId": "O-03",
       "truth": "synthetic",
-      "claim": "ETA moved from Dec 2 to Dec 4."
+      "claim": "Delivery date moved from Dec 2 to Dec 4."
     },
     {
       "id": "E-08",
@@ -121,7 +125,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "asOf": "2026-12-01T08:00:00-05:00",
       "subjectId": "Q-01",
       "truth": "synthetic",
-      "claim": "Estimated Dec 2 delivery; price and spec/stock unconfirmed."
+      "claim": "Could arrive Dec 2. Price, stock and the right material are not confirmed yet."
     },
     {
       "id": "E-09",
@@ -129,7 +133,7 @@ Fictional local demo; no actual customer/supplier facts. Current fixture lookup 
       "asOf": "2026-12-01T08:00:00-05:00",
       "subjectId": "Q-02",
       "truth": "synthetic",
-      "claim": "Estimated Dec 5 delivery; price and spec/stock unconfirmed."
+      "claim": "Could arrive Dec 5. Price, stock and the right material are not confirmed yet."
     }
   ]
 }

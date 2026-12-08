@@ -1,0 +1,43 @@
+{
+  "id": "tool_4501m8ppjhctfr49783ghtdbxxcp",
+  "tool_config": {
+    "type": "client",
+    "name": "get_canvas_context",
+    "description": "Reads what is on the owner's screen right now (lens, open project, revision). Use before 'this/that' questions.",
+    "response_timeout_secs": 20,
+    "disable_interruptions": false,
+    "interruption_mode": "allow",
+    "force_pre_tool_speech": false,
+    "pre_tool_speech": "auto",
+    "assignments": [],
+    "tool_call_sound": null,
+    "tool_call_sound_behavior": "auto",
+    "tool_error_handling_mode": "auto",
+    "parameters": {
+      "description": "",
+      "dynamic_variable": "",
+      "is_omitted": false,
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "expects_response": true,
+    "dynamic_variables": {
+      "dynamic_variable_placeholders": {}
+    },
+    "execution_mode": "immediate"
+  },
+  "access_info": {
+    "is_creator": true,
+    "creator_name": "tonioswayz32@gmail.com",
+    "creator_email": "tonioswayz32@gmail.com",
+    "role": "admin",
+    "anonymous_access_level_override": null,
+    "access_source": "creator"
+  },
+  "usage_stats": {
+    "total_calls": 0,
+    "avg_latency_secs": 0
+  },
+  "response_mocks": null
+}

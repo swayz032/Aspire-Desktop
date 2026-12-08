@@ -15,6 +15,7 @@
 
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import type { PropertyData } from '@/services/serviceHub/propertyDataApi';
 
 // Mock googleMapsLoader BEFORE importing the components that lazily require it.
@@ -34,6 +35,29 @@ jest.mock('@/lib/googleMapsLoader', () => ({
   ),
   default: jest.fn(() => Promise.resolve({ maps: {} })),
 }));
+
+// LiveAerialHero (signed-in fetch) and the Tim rail's materials search both reach the Supabase client, which needs
+// EXPO_PUBLIC_SUPABASE_* at transform time. Stub both so the suite loads anywhere; these tests render without coords
+// or a session, so no request is ever made.
+jest.mock('@/lib/supabase', () => ({
+  supabase: {
+    from: jest.fn(),
+    auth: {
+      getSession: jest.fn(() => Promise.resolve({ data: { session: null }, error: null })),
+      onAuthStateChange: jest.fn(() => ({ data: { subscription: { unsubscribe: jest.fn() } } })),
+    },
+  },
+}));
+// The Tim rail reads the signed-in office (useTenant); no tenant in these isolated renders.
+jest.mock('@/providers', () => {
+  const noTenant = { tenant: null, isLoading: false, error: null, refresh: () => Promise.resolve() }; // stable identity
+  return { ...jest.requireActual('@/providers'), useTenant: () => noTenant };
+});
+jest.mock('@/lib/authenticatedFetch', () => {
+  // Stable identity, like the real hook: data hooks re-run their effects when this function changes.
+  const authFetch = { authenticatedFetch: () => Promise.resolve({ ok: false, status: 404, json: async () => ({}) }) };
+  return { useAuthFetch: () => authFetch };
+});
 
 // Components under test
 import { HeroSwitcher } from '@/components/service-hub/estimate-studio/visuals/HeroSwitcher';
@@ -146,6 +170,10 @@ describe('HeroSwitcher', () => {
 // ---------------------------------------------------------------------------
 
 describe('LiveStreetViewHero', () => {
+  // Web-only component (native renders a one-line fallback) — exercise the web path.
+  beforeEach(() => { jest.replaceProperty(Platform, 'OS', 'web'); });
+  afterEach(() => { jest.restoreAllMocks(); });
+
   it('renders loading skeleton while loading', () => {
     const tree = render(<LiveStreetViewHero loading={true} />);
     expect(tree.getByTestId('live-street-view-hero-loading')).toBeTruthy();
@@ -159,6 +187,10 @@ describe('LiveStreetViewHero', () => {
 });
 
 describe('LiveAerialHero', () => {
+  // Web-only component (native renders a one-line fallback) — exercise the web path.
+  beforeEach(() => { jest.replaceProperty(Platform, 'OS', 'web'); });
+  afterEach(() => { jest.restoreAllMocks(); });
+
   it('renders loading skeleton while loading', () => {
     const tree = render(<LiveAerialHero loading={true} />);
     expect(tree.getByTestId('live-aerial-hero-loading')).toBeTruthy();
@@ -194,7 +226,7 @@ describe('PhotoGalleryHero', () => {
       />,
     );
     expect(tree.getByTestId('photo-gallery-hero')).toBeTruthy();
-    expect(tree.getByText(/Interior · 3 photos/i)).toBeTruthy();
+    expect(tree.getByLabelText('Caption p1')).toBeTruthy();
     expect(tree.getByText('1 / 3')).toBeTruthy();
   });
 
@@ -474,7 +506,7 @@ describe('PropertySummaryCard', () => {
     expect(tree.getByText('2008')).toBeTruthy();
     expect(tree.getByText('Metal Wall Panels')).toBeTruthy();
     // Source row labels
-    expect(tree.getByText('Adam')).toBeTruthy();
+    expect(tree.getByText('Adam (ATTOM + Zillow)')).toBeTruthy();
     expect(tree.getByText('Address Valid.')).toBeTruthy();
     expect(tree.getByText('Solar')).toBeTruthy();
   });

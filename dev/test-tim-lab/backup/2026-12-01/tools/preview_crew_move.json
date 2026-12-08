@@ -1,0 +1,93 @@
+{
+  "id": "tool_4801m8qdmfp0ef2rzm05qgb4w4fn",
+  "tool_config": {
+    "type": "client",
+    "name": "preview_crew_move",
+    "description": "What happens to BOTH jobs if workers move from one job to another (days sooner/later, ramp-up cost in dollars, blockers like missing skills). Preview only; nothing is reassigned. Call after showing the receiving job.",
+    "response_timeout_secs": 20,
+    "disable_interruptions": false,
+    "interruption_mode": "allow",
+    "force_pre_tool_speech": false,
+    "pre_tool_speech": "auto",
+    "assignments": [],
+    "tool_call_sound": null,
+    "tool_call_sound_behavior": "auto",
+    "tool_error_handling_mode": "auto",
+    "parameters": {
+      "description": "",
+      "dynamic_variable": "",
+      "is_omitted": false,
+      "type": "object",
+      "required": [
+        "from_project_id",
+        "to_project_id",
+        "workers"
+      ],
+      "properties": {
+        "from_project_id": {
+          "type": "string",
+          "description": "Job the workers leave (P-01 Westbrook, P-02 Oakwood, P-03 Premier Warehouse, P-04 Lakeview, P-05 Southgate)",
+          "enum": [
+            "P-01",
+            "P-02",
+            "P-03",
+            "P-04",
+            "P-05"
+          ],
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        },
+        "to_project_id": {
+          "type": "string",
+          "description": "Job the workers join (P-01 Westbrook, P-02 Oakwood, P-03 Premier Warehouse, P-04 Lakeview, P-05 Southgate)",
+          "enum": [
+            "P-01",
+            "P-02",
+            "P-03",
+            "P-04",
+            "P-05"
+          ],
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        },
+        "workers": {
+          "type": "integer",
+          "description": "How many workers move (1-10)",
+          "enum": null,
+          "is_system_provided": false,
+          "dynamic_variable": "",
+          "allowed_values": null,
+          "allowed_values_dynamic_variable": "",
+          "constant_value": "",
+          "is_omitted": false
+        }
+      }
+    },
+    "expects_response": true,
+    "dynamic_variables": {
+      "dynamic_variable_placeholders": {}
+    },
+    "execution_mode": "immediate"
+  },
+  "access_info": {
+    "is_creator": true,
+    "creator_name": "tonioswayz32@gmail.com",
+    "creator_email": "tonioswayz32@gmail.com",
+    "role": "admin",
+    "anonymous_access_level_override": null,
+    "access_source": "creator"
+  },
+  "usage_stats": {
+    "total_calls": 0,
+    "avg_latency_secs": 0
+  },
+  "response_mocks": null
+}

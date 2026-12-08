@@ -11,6 +11,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { SupplierComparison, SupplierOption } from './supplierOptions';
 import type { Camera } from './mapCamera';
 import { planLifts } from './mapProjection';
+import { MATERIALS } from './copy';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 export const usd = (cents: number) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -121,11 +122,11 @@ export function SupplierComparePanel({ comparison: c, projectName, tz, highlight
               {o.kind === 'current' ? <span className="msc-tag">Current order</span> : o.id === c.bestId ? <span className="msc-tag msc-tag-best">Best estimate</span> : null}
             </div>
             <div className="msc-facts">
-              <span><small>Price</small>{usd(o.priceCents)}<em>{o.kind === 'current' ? 'committed' : signedUsd(o.priceDeltaCents)}</em></span>
+              <span><small>Price</small>{usd(o.priceCents)}<em>{o.kind === 'current' ? MATERIALS.yourOrder : signedUsd(o.priceDeltaCents)}</em></span>
               <span><small>{o.kind === 'current' ? 'Arrives' : 'Could arrive'}</small>{weekday(o.arrives, tz)}<em data-tone={o.beforeNeed ? 'good' : 'risk'}>{o.beforeNeed ? 'In time' : 'Too late'}</em></span>
-              <span><small>Project profit</small>{o.profitIsUpperBound ? '≤ ' : ''}{usd(o.profitCents)}<em>{o.idleCostCents ? `crew idle −${usd(o.idleCostCents)}` : 'no idle time'}</em></span>
+              <span><small>{MATERIALS.expectedProfit}</small>{o.profitIsUpperBound ? '≤ ' : ''}{usd(o.profitCents)}<em>{o.idleCostCents ? MATERIALS.waitingCost(o.idleCostCents) : MATERIALS.noWaiting}</em></span>
             </div>
-            {!o.confirmed && <p className="msc-note">Stock, spec and price not confirmed yet.</p>}
+            {!o.confirmed && <p className="msc-note">{MATERIALS.notConfirmed}</p>}
           </motion.li>
         ))}
       </ul>

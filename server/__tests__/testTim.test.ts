@@ -16,8 +16,11 @@ import {
   isTestTimEnabled,
   ledgerDay,
   readLedger,
+  sessionBriefing,
   type ToolHandlers,
 } from '../routes/testTim';
+import labWorld from '../../dev/test-tim-lab/demo_world.json';
+import type { BusinessWorld } from '../../components/service-hub/business/businessWorld';
 
 jest.mock('../logger', () => ({ logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() } }));
 
@@ -46,6 +49,8 @@ const stubTools: ToolHandlers = {
   get_project_detail: async (params) => { calls.push({ tool: 'get_project_detail', params }); return params.project_id === 'P-03' ? { status: 'ok' } : { status: 'error', code: 'NOT_FOUND' }; },
   get_demo_research: async (params) => { calls.push({ tool: 'get_demo_research', params }); return { status: 'ok' }; },
   preview_delay: async () => { throw new Error('fixture exploded'); },
+  preview_crew_move: async (params) => { calls.push({ tool: 'preview_crew_move', params }); return { status: 'ok' }; },
+  preview_schedule_change: async (params) => { calls.push({ tool: 'preview_schedule_change', params }); return { status: 'ok' }; },
 };
 
 function makeApp(ledgerDir: string, authenticated = true, loader: () => Promise<ToolHandlers> = async () => stubTools): Express {
@@ -111,6 +116,24 @@ describe('session ledger', () => {
     for (let i = 0; i < 10; i += 1) appendLedger(dir, { at: at.toISOString(), day: ledgerDay(at), kind: 'session_minted', correlationId: `c${i}` });
     expect(readLedger(dir).entries).toHaveLength(10);
     expect(TEST_TIM_MAX_SECONDS).toBe(3_600);
+  });
+});
+
+describe('session briefing (proactive Tim)', () => {
+  const world = labWorld as unknown as BusinessWorld;
+
+  it('gives Tim his opening line, the agenda he leads from, and the scene the canvas shows first', () => {
+    const b = sessionBriefing(world, []);
+    expect(b.dynamicVariables.briefing_line).toBe('Morning! Three things need you today, and the rest is on track. The roofing membrane for Premier Warehouse is running two days late.');
+    expect(JSON.parse(b.dynamicVariables.agenda).items).toHaveLength(3);
+    expect(b.lead).toEqual({ itemId: b.agendaIds[0], scene: { intent: 'time_dependency', projectId: 'P-03' }, jobId: 'P-03' });
+  });
+
+  it('leads with what is new since the owner last heard the agenda', () => {
+    const first = sessionBriefing(world, []);
+    const b = sessionBriefing(world, [first.agendaIds[0], first.agendaIds[2]]);
+    expect(b.lead?.jobId).toBe('P-05');
+    expect(b.dynamicVariables.briefing_line).toMatch(/^Morning! Since we last talked, one new thing: Southgate Facility Roof/);
   });
 });
 

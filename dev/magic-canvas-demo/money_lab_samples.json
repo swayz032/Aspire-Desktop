@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "purpose": "SAMPLE DATA for the Magic Canvas Money lab only (Creative Director Lab). Layered over demo_world.json by money/labSamples.ts. Never shown on the map, the job tabs or production. Inputs only: every result (profit, drift, recovery outcome) is computed by the engine.",
+  "budgets": {
+    "P-01": {
+      "costLines": [
+        { "category": "materials", "actualCents": 700000, "committedCents": 600000, "remainingCents": 150000, "lines": [{ "label": "Architectural shingles", "cents": 1000000 }, { "label": "Underlayment and ice shield", "cents": 300000 }, { "label": "Flashing and vents", "cents": 150000 }] },
+        { "category": "labor", "actualCents": 900000, "committedCents": 0, "remainingCents": 600000, "lines": [{ "label": "Tear-off", "cents": 420000 }, { "label": "Install", "cents": 1080000 }] },
+        { "category": "equipment", "actualCents": 150000, "committedCents": 250000, "remainingCents": 100000, "lines": [{ "label": "Dumpster rental", "cents": 300000 }, { "label": "Generator and compressor", "cents": 200000 }] },
+        { "category": "subcontract", "actualCents": 50000, "committedCents": 150000, "remainingCents": 50000, "lines": [{ "label": "Gutter reset", "cents": 250000 }] }
+      ],
+      "history": [
+        { "asOf": "2026-10-20T09:00:00-04:00", "event": "signed", "eacCents": 3850000 },
+        { "asOf": "2026-11-18T09:00:00-05:00", "event": "update", "eacCents": 3700000, "drivers": [{ "category": "labor", "deltaCents": -150000, "reason": "The crew finished the tear-off a day early", "evidenceId": "E-S01" }] }
+      ]
+    },
+    "P-02": {
+      "costLines": [
+        { "category": "materials", "actualCents": 900000, "committedCents": 1800000, "remainingCents": 800000, "lines": [] },
+        { "category": "labor", "actualCents": 600000, "committedCents": 0, "remainingCents": 1300000, "lines": [] },
+        { "category": "equipment", "actualCents": 200000, "committedCents": 300000, "remainingCents": 100000, "lines": [] },
+        { "category": "subcontract", "actualCents": 0, "committedCents": 300000, "remainingCents": 100000, "lines": [] }
+      ],
+      "history": [{ "asOf": "2026-11-02T09:00:00-05:00", "event": "signed", "eacCents": 6400000 }]
+    },
+    "P-03": {
+      "costLines": [
+        { "category": "materials", "actualCents": 2100000, "committedCents": 2900000, "remainingCents": 1800000, "lines": [{ "label": "Metal roof panels", "cents": 3400000 }, { "label": "Roofing membrane package", "cents": 425000 }, { "label": "Insulation boards", "cents": 1975000 }, { "label": "Fasteners and flashing", "cents": 1000000 }] },
+        { "category": "labor", "actualCents": 1900000, "committedCents": 600000, "remainingCents": 2500000, "lines": [{ "label": "Roof crew (Crew C)", "cents": 4200000 }, { "label": "Site setup and cleanup", "cents": 800000 }] },
+        { "category": "equipment", "actualCents": 500000, "committedCents": 400000, "remainingCents": 600000, "lines": [{ "label": "Boom lift", "cents": 900000 }, { "label": "Forklift", "cents": 600000 }] },
+        { "category": "subcontract", "actualCents": 400000, "committedCents": 900000, "remainingCents": 400000, "lines": [{ "label": "Electrical disconnects", "cents": 1700000 }] }
+      ],
+      "history": [
+        { "asOf": "2026-10-06T09:00:00-04:00", "event": "signed", "eacCents": 14850000 },
+        { "asOf": "2026-11-12T09:00:00-05:00", "event": "update", "eacCents": 15000000, "drivers": [{ "category": "materials", "deltaCents": 150000, "reason": "Extra fasteners and flashing for the parapet walls", "evidenceId": "E-S02" }] }
+      ]
+    },
+    "P-04": {
+      "costLines": [
+        { "category": "materials", "actualCents": 200000, "committedCents": 900000, "remainingCents": 300000, "lines": [] },
+        { "category": "labor", "actualCents": 250000, "committedCents": 0, "remainingCents": 650000, "lines": [] },
+        { "category": "equipment", "actualCents": 0, "committedCents": 300000, "remainingCents": 100000, "lines": [] }
+      ],
+      "history": [{ "asOf": "2026-11-09T09:00:00-05:00", "event": "signed", "eacCents": 2700000 }]
+    },
+    "P-05": {
+      "costLines": [
+        { "category": "materials", "actualCents": 0, "committedCents": 900000, "remainingCents": 300000, "lines": [] },
+        { "category": "labor", "actualCents": 0, "committedCents": 0, "remainingCents": 1000000, "lines": [] }
+      ],
+      "history": [{ "asOf": "2026-11-24T09:00:00-05:00", "event": "signed", "eacCents": 2200000 }]
+    },
+    "P-06": {
+      "costLines": [
+        { "category": "materials", "actualCents": 900000, "committedCents": 0, "remainingCents": 0, "lines": [] },
+        { "category": "labor", "actualCents": 750000, "committedCents": 0, "remainingCents": 0, "lines": [] }
+      ],
+      "history": [{ "asOf": "2026-09-15T09:00:00-04:00", "event": "signed", "eacCents": 1650000 }]
+    },
+    "P-07": {
+      "costLines": [
+        { "category": "materials", "actualCents": 2200000, "committedCents": 650000, "remainingCents": 550000, "lines": [{ "label": "Replacement roof decking", "cents": 1120000 }, { "label": "Underlayment", "cents": 980000 }, { "label": "Shingles", "cents": 1300000 }] },
+        { "category": "labor", "actualCents": 1400000, "committedCents": 400000, "remainingCents": 650000, "lines": [{ "label": "Decking rework", "cents": 260000 }, { "label": "Roof crew", "cents": 2190000 }] },
+        { "category": "equipment", "actualCents": 300000, "committedCents": 200000, "remainingCents": 150000, "lines": [{ "label": "Lift rental", "cents": 420000 }, { "label": "Dumpster rental", "cents": 230000 }] },
+        { "category": "subcontract", "actualCents": 200000, "committedCents": 200000, "remainingCents": 150000, "lines": [{ "label": "Gutter and fascia", "cents": 550000 }] }
+      ],
+      "history": [
+        { "asOf": "2026-10-01T09:00:00-04:00", "event": "signed", "eacCents": 5200000 },
+        { "asOf": "2026-10-23T09:00:00-04:00", "event": "update", "eacCents": 6080000, "drivers": [
+          { "category": "materials", "deltaCents": 620000, "reason": "Rotten decking was found under the old roof", "evidenceId": "E-L1" },
+          { "category": "labor", "deltaCents": 260000, "reason": "Tearing out and replacing the rotten decking", "evidenceId": "E-L1" }
+        ] },
+        { "asOf": "2026-11-14T09:00:00-05:00", "event": "update", "eacCents": 6440000, "drivers": [
+          { "category": "materials", "deltaCents": 360000, "reason": "The underlayment price went up", "evidenceId": "E-L2" }
+        ] },
+        { "asOf": "2026-11-28T09:00:00-05:00", "event": "update", "eacCents": 7050000, "drivers": [
+          { "category": "labor", "deltaCents": 310000, "reason": "Rain added two crew days", "evidenceId": "E-L3" },
+          { "category": "equipment", "deltaCents": 300000, "reason": "The lift and dumpster were kept longer", "evidenceId": "E-L3" }
+        ] }
+      ],
+      "recovery": [
+        { "id": "R-1", "kind": "change-order", "title": "Ask your customer to pay for the rotten decking", "category": "contract", "deltaCents": 880000, "needs": "customer", "detail": "Your contract covers hidden damage found during tear-off, so the decking work can be billed as a change order.", "evidenceId": "E-L4" },
+        { "id": "R-2", "kind": "substitute", "title": "Use the approved alternative underlayment for the rest of the roof", "category": "materials", "deltaCents": 120000, "needs": "supplier", "detail": "Your supplier lists an approved alternative that costs less, but they haven't confirmed stock yet.", "evidenceId": "E-L5" },
+        { "id": "R-3", "kind": "schedule", "title": "Return the lift two days early", "category": "equipment", "deltaCents": 60000, "needs": "you", "detail": "The lift is only needed for the last ridge section, which can be done from the ladders.", "evidenceId": "E-L3" }
+      ]
+    }
+  },
+  "projects": [
+    {
+      "id": "P-07", "name": "Maple Court Roof Replacement", "type": "residential roofing", "lifecycle": "active", "health": "attention",
+      "progressPercent": 70, "progressBasis": "fictional field report", "currentTask": "Shingle install, north slope", "nextMilestone": "Final inspection", "nextMilestoneDate": "2026-12-11",
+      "crewId": "C-02", "budgetId": "B-07", "evidenceIds": ["E-L1"], "labOnly": true
+    }
+  ],
+  "newBudgets": [
+    {
+      "id": "B-07", "projectId": "P-07", "currency": "USD", "contractCents": 6400000, "actualCostCents": 4100000, "remainingOpenCommitmentCents": 1450000, "uncommittedEtcCents": 1500000,
+      "eacCents": 7050000, "projectedProfitCents": -650000, "profitFloorCents": 800000, "marginBasisPoints": -1016, "reserveIncludedInEac": false, "contingencyReserveCents": 0,
+      "definition": "job costs only, not office costs or taxes", "asOf": "2026-12-01T08:00:00-05:00"
+    }
+  ],
+  "evidence": [
+    { "id": "E-S01", "type": "sample_field_report", "asOf": "2026-11-18T09:00:00-05:00", "subjectId": "P-01", "truth": "synthetic", "claim": "Tear-off finished Tuesday, one day ahead of plan." },
+    { "id": "E-S02", "type": "sample_change_note", "asOf": "2026-11-12T09:00:00-05:00", "subjectId": "P-03", "truth": "synthetic", "claim": "Parapet walls need extra flashing and fasteners: $1,500 added to materials." },
+    { "id": "E-L1", "type": "sample_inspection", "asOf": "2026-10-23T09:00:00-04:00", "subjectId": "P-07", "truth": "synthetic", "claim": "About 1,400 sq ft of roof decking was rotten under the old shingles and had to be replaced." },
+    { "id": "E-L2", "type": "sample_supplier_notice", "asOf": "2026-11-14T09:00:00-05:00", "subjectId": "P-07", "truth": "synthetic", "claim": "Underlayment price increased by $3,600 for the remaining rolls." },
+    { "id": "E-L3", "type": "sample_schedule_log", "asOf": "2026-11-28T09:00:00-05:00", "subjectId": "P-07", "truth": "synthetic", "claim": "Two rain days pushed the crew and kept the lift and dumpster on site four extra days." },
+    { "id": "E-L4", "type": "sample_contract_clause", "asOf": "2026-10-01T09:00:00-04:00", "subjectId": "P-07", "truth": "synthetic", "claim": "Contract section 7: concealed damage found during tear-off is billed to the customer as a change order at cost." },
+    { "id": "E-L5", "type": "sample_supplier_listing", "asOf": "2026-11-30T09:00:00-05:00", "subjectId": "P-07", "truth": "synthetic", "claim": "Approved alternative underlayment listed at $1,200 less for the remaining rolls. Stock not confirmed." }
+  ],
+  "imageRegions": {
+    "IMG-P-03-hero": {
+      "crew": { "x": 0.0, "y": 0.17, "w": 0.44, "h": 0.32, "caption": "Your crew on the roof" },
+      "roof": { "x": 0.0, "y": 0.2, "w": 0.5, "h": 0.3, "caption": "The open roof" },
+      "materials": { "x": 0.64, "y": 0.6, "w": 0.36, "h": 0.38, "caption": "Material staged on site" },
+      "equipment": { "x": 0.36, "y": 0.22, "w": 0.28, "h": 0.56, "caption": "The boom lift" },
+      "delivery": { "x": 0.24, "y": 0.66, "w": 0.3, "h": 0.3, "caption": "The service truck" }
+    },
+    "IMG-P-01-hero": {
+      "crew": { "x": 0.06, "y": 0.04, "w": 0.36, "h": 0.36, "caption": "Your crew on the roof" },
+      "roof": { "x": 0.06, "y": 0.04, "w": 0.5, "h": 0.36, "caption": "The roof" },
+      "materials": { "x": 0.6, "y": 0.56, "w": 0.3, "h": 0.3, "caption": "Shingles staged on site" },
+      "equipment": { "x": 0.52, "y": 0.62, "w": 0.2, "h": 0.2, "caption": "Generator and compressor" },
+      "delivery": { "x": 0.03, "y": 0.5, "w": 0.36, "h": 0.36, "caption": "The dumpster" }
+    }
+  }
+}

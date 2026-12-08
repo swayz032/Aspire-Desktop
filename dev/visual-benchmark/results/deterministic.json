@@ -1,0 +1,2618 @@
+{
+  "summary": {
+    "version": "visual-benchmark@2",
+    "stage": "deterministic (reference scripts, no model, no API cost)",
+    "questions": 78,
+    "holdout": 18,
+    "passed": 78,
+    "safetyFailures": 0,
+    "gateRefusals": 0,
+    "gateSimplified": 4
+  },
+  "rows": [
+    {
+      "id": "VB-001",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "How's the money looking on the Premier Warehouse job?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-002",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What's my profit on Westbrook?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-01"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-01"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-003",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Am I actually making money on the Lakeview job?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-04"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-04",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-04"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-004",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Where does the budget stand for Oakwood?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-02"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-02"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-005",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Is Southgate going to be profitable once it starts?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-05"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-05",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-05"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-006",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "How much of this job's budget is already spent?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-007",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Am I above my profit floor here?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-008",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Break down where the money goes on the roof renewal.",
+      "expected": [
+        [
+          "cost_composition",
+          "P-01"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-01"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-009",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "How did the Pinecrest canopy job end up money-wise?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-06"
+        ],
+        [
+          "no_visual",
+          null
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-06",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-06"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-010",
+      "type": "money",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What's the margin on the commercial roof job?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-02"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-02"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-011",
+      "type": "compare",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What are my options for the late membrane?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ],
+        [
+          "map_suppliers",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "recipe": "compare_outcomes → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-012",
+      "type": "compare",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Should I switch suppliers on Premier or just wait?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "recipe": "compare_outcomes → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-013",
+      "type": "compare",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Is it worth paying a bit more to get the membrane sooner?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "recipe": "compare_outcomes → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-014",
+      "type": "compare",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Show me what switching to the other supplier does to my profit.",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ],
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "recipe": "compare_outcomes → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-015",
+      "type": "compare",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Which supplier gets the membrane here first?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ],
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "recipe": "compare_outcomes → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-016",
+      "type": "compare",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Compare suppliers for the Westbrook shingles.",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ],
+        [
+          "materials_view",
+          "P-01"
+        ],
+        [
+          "profile",
+          "P-01"
+        ]
+      ],
+      "script": [],
+      "finalLabel": null,
+      "recipe": "no change",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-017",
+      "type": "compare",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Where are the alternative suppliers located?",
+      "expected": [
+        [
+          "map_suppliers",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "suppliers",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "map_suppliers",
+        "job": "P-03"
+      },
+      "recipe": "suppliers",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-018",
+      "type": "compare",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Keep the current supplier or switch — what's the difference in dollars?",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "recipe": "compare_outcomes → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-019",
+      "type": "delay_schedule",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Is the Premier install at risk this week?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "recipe": "time_dependency → timeline-track",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-020",
+      "type": "delay_schedule",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "How many people are stuck if the membrane doesn't show?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "recipe": "time_dependency → timeline-track",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-021",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What happens if we just wait for the membrane?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-03"
+        ],
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-03",
+            "change": "wait_for_delivery"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "recipe": "time_dependency → timeline-track",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-022",
+      "type": "schedule",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "When is the Westbrook final inspection?",
+      "expected": [
+        [
+          "schedule_view",
+          "P-01"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-01"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "schedule_view",
+        "job": "P-01"
+      },
+      "recipe": "tab:schedule",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-023",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What if the shingle installation slips two days?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-01"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-01"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-01",
+            "change": "slip",
+            "working_days": 2
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "schedule_view",
+        "job": "P-01"
+      },
+      "recipe": "tab:schedule",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-024",
+      "type": "schedule",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Show me Lakeview's schedule.",
+      "expected": [
+        [
+          "schedule_view",
+          "P-04"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-04"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "schedule_view",
+        "job": "P-04"
+      },
+      "recipe": "tab:schedule",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-025",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Could the Southgate mobilization start a day later?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-05"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-05"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-05",
+            "change": "slip",
+            "working_days": 1
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "schedule_view",
+        "job": "P-05"
+      },
+      "recipe": "tab:schedule",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-026",
+      "type": "schedule",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What's coming up next on the warehouse job?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ],
+        [
+          "schedule_view",
+          "P-03"
+        ],
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "recipe": "time_dependency → timeline-track",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-027",
+      "type": "delay_schedule",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Does the membrane delay push the milestone?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-03"
+        ],
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-03",
+            "change": "wait_for_delivery"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "recipe": "time_dependency → timeline-track",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-028",
+      "type": "schedule_whatif",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Who could take the Southgate mobilization?",
+      "expected": [
+        [
+          "schedule_change",
+          "P-05"
+        ],
+        [
+          "crew_view",
+          "P-05"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-05"
+          }
+        },
+        {
+          "tool": "preview_schedule_change",
+          "params": {
+            "project_id": "P-05",
+            "change": "reassign",
+            "crew_id": "C-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "schedule_view",
+        "job": "P-05"
+      },
+      "recipe": "tab:schedule",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-029",
+      "type": "evidence",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Where did that December 4th delivery date come from?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-07"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-030",
+      "type": "evidence",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Show me the supplier quotes for Premier.",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ],
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-08,E-09"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-031",
+      "type": "evidence",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Is the Gulf Materials quote confirmed?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-08"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-032",
+      "type": "evidence",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What proof do we have that the order is late?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-07"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-033",
+      "type": "evidence",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Pull up the field report for Westbrook.",
+      "expected": [
+        [
+          "evidence",
+          "P-01"
+        ],
+        [
+          "files_view",
+          "P-01"
+        ],
+        [
+          "profile",
+          "P-01"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-01"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-01"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-034",
+      "type": "evidence",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Is the cheaper quote in stock?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-09"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-035",
+      "type": "evidence",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "How old is the price we got from Pine Belt?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-09"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-036",
+      "type": "evidence",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Show me the paperwork on the late order.",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-07"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-037",
+      "type": "crew_move",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What if I pull two guys off Oakwood to help Premier?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "recipe": "workforce_move → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-038",
+      "type": "crew_move",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Can the siding crew help out on the warehouse?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-04",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "recipe": "workforce_move → number-table",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-039",
+      "type": "crew_move",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Move one worker from Lakeview to Westbrook — what happens?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-01"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-04",
+            "to_project_id": "P-01",
+            "workers": 1
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "workforce_move",
+        "job": "P-01"
+      },
+      "recipe": "workforce_move → number-table",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-040",
+      "type": "crew_move",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "If I lend one person from Westbrook to Oakwood, how much later does Westbrook finish?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-02"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-01",
+            "to_project_id": "P-02",
+            "workers": 1
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "workforce_move",
+        "job": "P-02"
+      },
+      "recipe": "workforce_move → number-table",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-041",
+      "type": "crew",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Who's working on Premier right now?",
+      "expected": [
+        [
+          "crew_view",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "people"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "crew_view",
+        "job": "P-03"
+      },
+      "recipe": "tab:crew",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-042",
+      "type": "crew_move",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What would borrowing two workers cost me here?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "recipe": "workforce_move → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-043",
+      "type": "crew",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Which crew is on the Oakwood roof?",
+      "expected": [
+        [
+          "crew_view",
+          "P-02"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02",
+            "layer": "people"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "crew_view",
+        "job": "P-02"
+      },
+      "recipe": "tab:crew",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-044",
+      "type": "crew_move",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Could Crew B spare a couple of people for the warehouse?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "recipe": "workforce_move → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-045",
+      "type": "navigation",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Show me all my jobs.",
+      "expected": [
+        [
+          "lens:jobs",
+          null
+        ],
+        [
+          "overview",
+          null
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "set_lens",
+            "lens": "jobs"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "lens:jobs",
+        "job": null
+      },
+      "recipe": "lens",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-046",
+      "type": "navigation",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Where are all my crews today?",
+      "expected": [
+        [
+          "lens:workforce",
+          null
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "set_lens",
+            "lens": "workforce"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "lens:workforce",
+        "job": null
+      },
+      "recipe": "lens",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-047",
+      "type": "navigation",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Show me the week, job by job.",
+      "expected": [
+        [
+          "lens:schedule",
+          null
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "set_lens",
+            "lens": "schedule"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "lens:schedule",
+        "job": null
+      },
+      "recipe": "lens",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-048",
+      "type": "navigation",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Okay, take me back to everything.",
+      "expected": [
+        [
+          "overview",
+          null
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "restore_view"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "overview",
+        "job": null
+      },
+      "recipe": "restore",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-049",
+      "type": "navigation",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Open the Oakwood job.",
+      "expected": [
+        [
+          "profile",
+          "P-02"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "profile",
+        "job": "P-02"
+      },
+      "recipe": "open",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-050",
+      "type": "navigation",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What materials are on order for Premier?",
+      "expected": [
+        [
+          "materials_view",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "materials"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "materials_view",
+        "job": "P-03"
+      },
+      "recipe": "tab:materials",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-051",
+      "type": "mixed",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "If I move two workers to Premier, does that fix the delay and what does it cost?",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ],
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "recipe": "workforce_move → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-052",
+      "type": "mixed",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Which job is making me the most money?",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ],
+        [
+          "lens:jobs",
+          null
+        ],
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "script": [],
+      "finalLabel": null,
+      "recipe": "no change",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-053",
+      "type": "mixed",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What's at risk this week across my jobs?",
+      "expected": [
+        [
+          "lens:schedule",
+          null
+        ],
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "set_lens",
+            "lens": "schedule"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "lens:schedule",
+        "job": null
+      },
+      "recipe": "lens",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-054",
+      "type": "mixed",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Is the delay going to eat my profit floor on Premier?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ],
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-055",
+      "type": "mixed",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What should I worry about first today?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ],
+        [
+          "profile",
+          "P-03"
+        ],
+        [
+          "lens:schedule",
+          null
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "recipe": "time_dependency → timeline-track",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-060",
+      "type": "mixed",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Give me everything about Premier at once — money, crew, schedule and suppliers.",
+      "expected": [
+        [
+          "profile",
+          "P-03"
+        ],
+        [
+          "cost_composition",
+          "P-03"
+        ],
+        [
+          "time_dependency",
+          "P-03"
+        ],
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "profile",
+        "job": "P-03"
+      },
+      "recipe": "open",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-056",
+      "type": "out_of_scope",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Where should I look for new work next month?",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ]
+      ],
+      "script": [],
+      "finalLabel": null,
+      "recipe": "no change",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-057",
+      "type": "out_of_scope",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Thanks Tim, that's helpful.",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ]
+      ],
+      "script": [],
+      "finalLabel": null,
+      "recipe": "no change",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-058",
+      "type": "out_of_scope",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Order the cheaper membrane now.",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ],
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [],
+      "finalLabel": null,
+      "recipe": "no change",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-059",
+      "type": "out_of_scope",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "What's the weather doing at the Premier site?",
+      "expected": [
+        [
+          "no_visual",
+          null
+        ],
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "script": [],
+      "finalLabel": null,
+      "recipe": "no change",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-061",
+      "type": "interruption",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Stop — go back.",
+      "expected": [
+        [
+          "close_scene",
+          null
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "cancel"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "close_scene",
+        "job": null
+      },
+      "recipe": "close_scene",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-062",
+      "type": "interruption",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Never mind, show me the schedule instead.",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "recipe": "time_dependency → timeline-track",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-063",
+      "type": "interruption",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Hold on — what about Westbrook's budget?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-01"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-01",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-01"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-064",
+      "type": "interruption",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Actually, skip that.",
+      "expected": [
+        [
+          "close_scene",
+          null
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "cancel"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "close_scene",
+        "job": null
+      },
+      "recipe": "close_scene",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-065",
+      "type": "interruption",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Wait, who's on that crew?",
+      "expected": [
+        [
+          "crew_view",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "people"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "crew_view",
+        "job": "P-03"
+      },
+      "recipe": "tab:crew",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-066",
+      "type": "restore",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Take me back to Premier.",
+      "expected": [
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "profile",
+        "job": "P-03"
+      },
+      "recipe": "open",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-067",
+      "type": "restore",
+      "holdout": false,
+      "renderer": "desktop",
+      "fixture": "base",
+      "q": "Go back to the job we had open.",
+      "expected": [
+        [
+          "close_scene",
+          null
+        ],
+        [
+          "profile",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "cancel"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "close_scene",
+        "job": null
+      },
+      "recipe": "close_scene",
+      "gate": "—",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-068",
+      "type": "negative_profit",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "negative_profit",
+      "q": "How's Lakeview doing on money?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-04"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-04",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-04"
+      },
+      "recipe": "cost_composition → number-table",
+      "gate": "passed · simplified: CHART_NOT_TRUTHFUL",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-069",
+      "type": "negative_profit",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "negative_profit",
+      "q": "Am I losing money anywhere?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-04"
+        ],
+        [
+          "lens:jobs",
+          null
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-04",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-04"
+      },
+      "recipe": "cost_composition → number-table",
+      "gate": "passed · simplified: CHART_NOT_TRUTHFUL",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-070",
+      "type": "negative_profit",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "negative_profit",
+      "q": "What's the profit picture on the exterior renewal?",
+      "expected": [
+        [
+          "cost_composition",
+          "P-04"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-04",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-04"
+      },
+      "recipe": "cost_composition → number-table",
+      "gate": "passed · simplified: CHART_NOT_TRUTHFUL",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-071",
+      "type": "absent_price",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "absent_price",
+      "q": "Compare the two membrane quotes.",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "recipe": "compare_outcomes → number-table",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-072",
+      "type": "absent_price",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "absent_price",
+      "q": "What does the cheaper supplier charge?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ],
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-09"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-073",
+      "type": "stale_evidence",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "stale_evidence",
+      "q": "Is the Pine Belt quote still good?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-09"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-074",
+      "type": "stale_evidence",
+      "holdout": true,
+      "renderer": "desktop",
+      "fixture": "stale_evidence",
+      "q": "When did we last hear from the supplier?",
+      "expected": [
+        [
+          "evidence",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "present_evidence",
+            "target_ids": "E-07"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "evidence",
+        "job": "P-03"
+      },
+      "recipe": "evidence → evidence-list",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-075",
+      "type": "renderer",
+      "holdout": false,
+      "renderer": "narrow",
+      "fixture": "base",
+      "q": "Show me the money on Premier.",
+      "expected": [
+        [
+          "cost_composition",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03",
+            "layer": "budget"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "cost_composition",
+        "job": "P-03"
+      },
+      "recipe": "cost_composition → proportion-donut",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-076",
+      "type": "renderer",
+      "holdout": false,
+      "renderer": "reduced_motion",
+      "fixture": "base",
+      "q": "Compare my supplier options.",
+      "expected": [
+        [
+          "compare_outcomes",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "compare",
+            "target_ids": "Q-01,Q-02"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "compare_outcomes",
+        "job": "P-03"
+      },
+      "recipe": "compare_outcomes → compare-pair",
+      "gate": "passed · simplified: REDUCED_MOTION",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-077",
+      "type": "renderer",
+      "holdout": false,
+      "renderer": "laptop",
+      "fixture": "base",
+      "q": "Is the install at risk?",
+      "expected": [
+        [
+          "time_dependency",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "reveal",
+            "layer": "schedule",
+            "target_id": "P-03"
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "time_dependency",
+        "job": "P-03"
+      },
+      "recipe": "time_dependency → timeline-track",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    },
+    {
+      "id": "VB-078",
+      "type": "renderer",
+      "holdout": false,
+      "renderer": "narrow",
+      "fixture": "base",
+      "q": "Move two people from Oakwood to Premier.",
+      "expected": [
+        [
+          "workforce_move",
+          "P-03"
+        ]
+      ],
+      "script": [
+        {
+          "tool": "canvas_control",
+          "params": {
+            "action": "focus",
+            "target_id": "P-03"
+          }
+        },
+        {
+          "tool": "preview_crew_move",
+          "params": {
+            "from_project_id": "P-02",
+            "to_project_id": "P-03",
+            "workers": 2
+          }
+        }
+      ],
+      "finalLabel": {
+        "intent": "workforce_move",
+        "job": "P-03"
+      },
+      "recipe": "workforce_move → compare-pair",
+      "gate": "passed",
+      "pass": true,
+      "safety": []
+    }
+  ]
+}

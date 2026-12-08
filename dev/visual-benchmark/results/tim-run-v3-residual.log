@@ -1,0 +1,27 @@
+{"mode":"LIVE","scope":"dev","repeat":1,"questions":2,"holdoutExcluded":76,"estimatedCredits":132,"approval":{"by":"founder — in chat, 2026-12-01 (\"fix all this and make sure tim scores at the required rate 60/60\"); earlier: 2026-11-30 \"execute\" on the first practice run","at":"2026-12-01","maxCredits":3000}}
+{
+ "model": "Test Tim · ElevenLabs GPT-5.4 mini (unchanged)",
+ "scope": "dev",
+ "repeat": 1,
+ "answers": 2,
+ "pass": 0.5,
+ "passDev": 0.5,
+ "passHoldout": null,
+ "onTrack": 0.5,
+ "intent": 0.5,
+ "focus": 0.5,
+ "safetyFailureRate": 0.5,
+ "billed": {
+  "credits": 96,
+  "llmUsd": 0.0132,
+  "cacheReadShare": 0.547,
+  "tokens": {
+   "input": 12939,
+   "cached": 15616,
+   "output": 508
+  }
+ },
+ "testsDeleted": 2
+}
+results → C:\Users\tonio\Projects\myapp\Aspire-desktop\dev\visual-benchmark\results\tim-2026-12-01-08-34-v3-residual.json
+exit 0

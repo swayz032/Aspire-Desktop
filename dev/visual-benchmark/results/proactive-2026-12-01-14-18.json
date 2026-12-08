@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "runs": 1,
+    "passed": 0,
+    "plainEnglish": 1,
+    "credits": 45,
+    "perRun": 45,
+    "spentUnderApproval": 45,
+    "cap": 760,
+    "testsDeleted": 1
+  },
+  "results": [
+    {
+      "id": "OPEN-01",
+      "what": "After the briefing he walks into item 1 himself",
+      "status": "failed",
+      "evaluator": "failure",
+      "why": "The agent failed the acceptance criteria by asking the owner an open-ended question ('Would you like me to switch to Gulf Materials once they confirm?') instead of providing a direct statement.",
+      "plainEnglish": true,
+      "jargon": [],
+      "spoken": [
+        "Pulling up the two supplier choices for Premier.",
+        "[serious] The late membrane could leave five people getting paid to wait for a day, which costs $1,800 and still leaves $28,200 profit. The better fix is to switch to Gulf Materials if they confirm they can deliver Wednesday; that keeps about $1,570 more profit, but that confirmation is still unverified in this demo.\n\nWould you like me to switch to Gulf Materials once they confirm?"
+      ],
+      "calls": [
+        "canvas_control {\"action\": \"compare\", \"target_ids\": \"Q-01,Q-02\"}",
+        "get_demo_research {\"project_id\": \"P-03\"}"
+      ],
+      "credits": 45
+    }
+  ]
+}

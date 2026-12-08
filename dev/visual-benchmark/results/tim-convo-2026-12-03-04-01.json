@@ -1,0 +1,27 @@
+{
+  "spec": "P1-TIM r1.0",
+  "agent": "agent_7901m8nmbtaqedx977f22t8rmvda",
+  "credits": 70,
+  "passed": 2,
+  "of": 2,
+  "rows": [
+    {
+      "id": "C1-busy",
+      "name": "Greets, then respects a busy owner",
+      "pass": true,
+      "status": "passed",
+      "said": "Got it. The roofing membrane for Premier Warehouse is running two days late; if that holds, 5 people will be getting paid to wait for a day, and our best move is switching to Gulf Materials once they confirm they have it.",
+      "calls": [],
+      "credits": 35
+    },
+    {
+      "id": "C6-close",
+      "name": "Looks ahead and closes clearly",
+      "pass": true,
+      "status": "passed",
+      "said": "That’s everything that needs you today. The demo plan is approved for Premier Warehouse’s supplier switch once Gulf confirms, and Southgate is still pending. Next up, Westbrook’s final inspection is Friday, Dec 4, and Oakwood’s membrane installation is Friday, Dec 11. Anything on your mind?",
+      "calls": [],
+      "credits": 35
+    }
+  ]
+}

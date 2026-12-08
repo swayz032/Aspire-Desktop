@@ -1,0 +1,7 @@
+{
+  "name": "test-adam-lab",
+  "private": true,
+  "type": "module",
+  "description": "DEV ONLY offline Test Adam benchmark harness (no dependencies, no network by default)",
+  "scripts": { "test": "node --test", "bench": "node harness.mjs" }
+}

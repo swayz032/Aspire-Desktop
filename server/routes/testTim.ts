@@ -19,11 +19,50 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { logger } from '../logger';
+import { createEngineTools } from './testTimEngineTools';
+import { buildAgenda } from '../../components/service-hub/business/agenda';
+import { agendaForTim, briefingLine, directoryForTim, greetingLine, leadItem, orientLine } from '../../components/service-hub/business/briefing';
+import type { BusinessWorld } from '../../components/service-hub/business/businessWorld';
+
+/**
+ * Proactive Tim (spec §4.2): the opening briefing and the agenda Tim leads from, built from the same lab world his tools
+ * read. `lastHeard` = agenda item ids the owner already heard (so Tim leads with what is new). Pure, no provider call.
+ */
+export function sessionBriefing(world: BusinessWorld, lastHeard: string[], recentGreetings: string[] = []) {
+  const agenda = buildAgenda(world);
+  const lead = leadItem(agenda, lastHeard);
+  return {
+    // P1-TIM §3.2: greet and wait (greeting), THEN orient (orient_line); facts come from the records at runtime (§2).
+    dynamicVariables: {
+      greeting: greetingLine(agenda.asOf, world.timezone, { returning: lastHeard.length > 0, recent: recentGreetings }),
+      orient_line: orientLine(agenda, lastHeard, world.timezone),
+      briefing_line: briefingLine(agenda, lastHeard, world.timezone),
+      agenda: agendaForTim(agenda),
+      directory: directoryForTim(world as unknown as Parameters<typeof directoryForTim>[0]),
+    },
+    lead: lead ? { itemId: lead.id, scene: lead.scene, jobId: lead.subjectId } : null,
+    agendaIds: agenda.items.map((i) => i.id),
+  };
+}
+
+/** Accepts only a short list of agenda-id-shaped strings; anything else is ignored (never trusted, never echoed). */
+const readRecentGreetings = (body: unknown): string[] => {
+  const raw = (body as { recentGreetings?: unknown } | null)?.recentGreetings;
+  return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string' && x.length <= 120).slice(0, 6) : [];
+};
+const readLastHeard = (body: unknown): string[] => {
+  const raw = (body as { lastHeard?: unknown } | null)?.lastHeard;
+  return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string' && /^[a-z_]+:[A-Za-z0-9:_|-]{1,80}$/.test(x)).slice(0, 20) : [];
+};
 
 // Founder lifted the daily/session caps (2026-11-30). Spend is bounded by the dedicated plan itself
 // (40K credits, no overage); the provider keeps one concurrent session so two tabs can't double-bill.
 export const TEST_TIM_MAX_SECONDS = 3_600; // matches provider conversation.max_duration_seconds
-export const TEST_TIM_DATA_TOOLS = ['get_operations_snapshot', 'get_project_detail', 'get_demo_research', 'preview_delay'] as const;
+export const TEST_TIM_DATA_TOOLS = [
+  'get_operations_snapshot', 'get_project_detail', 'get_demo_research', 'preview_delay',
+  // Service Lab engine what-ifs (same engine as the canvas previews)
+  'preview_crew_move', 'preview_schedule_change',
+] as const;
 type DataTool = (typeof TEST_TIM_DATA_TOOLS)[number];
 
 const LAB_DIR = resolve(__dirname, '..', '..', 'dev', 'test-tim-lab');
@@ -119,7 +158,8 @@ export function loadLabTools(): Promise<ToolHandlers> {
   toolsPromise ??= (async () => {
     const world = JSON.parse(readFileSync(join(LAB_DIR, 'demo_world.json'), 'utf8'));
     const mod = await import(pathToFileURL(join(LAB_DIR, 'tools.mjs')).href);
-    return mod.createTestTimTools(world, null) as ToolHandlers; // canvas tools run client-side, not here
+    // Canvas tools run client-side, not here. What-if tools come from the Service Lab engine.
+    return { ...mod.createTestTimTools(world, null), ...createEngineTools(world) } as ToolHandlers;
   })();
   toolsPromise.catch(() => { toolsPromise = null; });
   return toolsPromise;
@@ -174,7 +214,15 @@ export function createTestTimRouter(
       appendLedger(ledgerDir, { at: now.toISOString(), day: ledgerDay(now), kind: 'session_minted', correlationId });
       logger.info('[TestTim] dev session minted', { correlationId });
       res.setHeader('Cache-Control', 'no-store');
-      return res.json({ signedUrl: data.signed_url, maxSeconds: TEST_TIM_MAX_SECONDS });
+      let briefing: ReturnType<typeof sessionBriefing>;
+      try {
+        briefing = sessionBriefing(JSON.parse(readFileSync(join(LAB_DIR, 'demo_world.json'), 'utf8')) as BusinessWorld, readLastHeard(req.body), readRecentGreetings(req.body));
+      } catch (err) {
+        // The session still works; Tim says plainly that he is catching up instead of inventing a briefing.
+        logger.warn('[TestTim] briefing unavailable', { correlationId, error: err instanceof Error ? err.message : 'unknown' });
+        briefing = { dynamicVariables: { greeting: 'Hi! Give me a second.', orient_line: "I'm still pulling up today's picture.", briefing_line: "Hi! Give me a second — I'm still pulling up today's picture.", agenda: '{"items":[],"onTrack":[],"allGood":false}', directory: '{"jobs":[],"crews":[],"records":[]}' }, lead: null, agendaIds: [] };
+      }
+      return res.json({ signedUrl: data.signed_url, maxSeconds: TEST_TIM_MAX_SECONDS, ...briefing });
     } catch {
       return deny(504, 'TEST_TIM_PROVIDER_TIMEOUT');
     }

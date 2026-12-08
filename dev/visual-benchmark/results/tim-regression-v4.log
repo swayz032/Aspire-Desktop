@@ -1,0 +1,3 @@
+regression: 10/11 passed · credits 430
+  [failed] Tim canvas: wait-for-delivery shows the job schedule first :: preview_schedule_change {"project_id":"P-03","change":"wait_for_delivery"} :: {"result":"failure","rationale":{"messages":["No tool with name 'canvas_control' was called"],"summary":"No tool with correct name called"}}
+exit 0
