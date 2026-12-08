@@ -58,8 +58,9 @@ export function registerCanvasBridge(bridge: CanvasBridge): () => void {
  * command fall through to the engine (the manual map), so the manual experience is untouched while no guided scene is open.
  */
 export interface CanvasInterceptor {
-  lead(scene: LeadScene): CanvasAck | null;
-  dispatch(command: CanvasCommand): CanvasAck | null;
+  context?(): unknown;
+  lead(scene: LeadScene): CanvasAck | Promise<CanvasAck> | null;
+  dispatch(command: CanvasCommand): CanvasAck | Promise<CanvasAck> | null;
 }
 let interceptor: CanvasInterceptor | null = null;
 export function setCanvasInterceptor(next: CanvasInterceptor): () => void {
@@ -107,19 +108,26 @@ export function toCanvasCommand(params: Record<string, unknown>): CanvasCommand 
 }
 
 export async function readCanvasContext(): Promise<unknown | CanvasFailure> {
-  const bridge = active;
-  if (!bridge) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
-  try { return await bridge.context(); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
+  try {
+    const scene = interceptor?.context?.();
+    if (scene != null) {
+      const context = await scene;
+      if (context != null) return context;
+    }
+    if (active) return await active.context();
+  } catch { /* the canvas is unavailable */ }
+  return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
 }
 
 export async function dispatchCanvasCommand(params: Record<string, unknown>): Promise<CanvasAck | CanvasFailure> {
   const command = toCanvasCommand(params);
   if (!command) return { status: 'error', code: 'INVALID_COMMAND' };
-  const taken = interceptor?.dispatch(command);
-  if (taken) return taken;
-  const bridge = active;
-  if (!bridge) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
-  try { return await bridge.dispatch(command); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
+  try {
+    const taken = interceptor?.dispatch(command);
+    if (taken) return await taken;
+    if (active) return await active.dispatch(command);
+  } catch { /* the canvas is unavailable */ }
+  return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
 }
 
 /**
@@ -145,11 +153,12 @@ export async function leadCanvasScene(scene: unknown): Promise<CanvasAck | Canva
   if (!s || !LEAD_INTENTS.includes(s.intent as LeadScene['intent']) || typeof s.projectId !== 'string' || !/^P-\d{2}$/.test(s.projectId)) {
     return { status: 'error', code: 'INVALID_COMMAND' };
   }
-  const opened = interceptor?.lead(s as LeadScene);
-  if (opened) return opened;
-  const bridge = active;
-  if (!bridge?.lead) return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
-  try { return await bridge.lead(s as LeadScene); } catch { return { status: 'error', code: 'CANVAS_UNAVAILABLE' }; }
+  try {
+    const opened = interceptor?.lead(s as LeadScene);
+    if (opened) return await opened;
+    if (active?.lead) return await active.lead(s as LeadScene);
+  } catch { /* the canvas is unavailable */ }
+  return { status: 'error', code: 'CANVAS_UNAVAILABLE' };
 }
 
 /**

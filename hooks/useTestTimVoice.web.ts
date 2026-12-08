@@ -21,14 +21,6 @@ const DATA_TOOLS = [
 ] as const;
 const TOOL_TIMEOUT_MS = 5_000;
 
-/** Agenda items the owner has already heard (proactive Tim leads with what is new). Per browser, never sent anywhere else. */
-const LAST_HEARD_KEY = 'aspire.testTim.lastHeard.v1';
-const AGENDA_ID = /^[a-z_]+:[A-Za-z0-9:_|-]{1,80}$/;
-const cleanIds = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string' && AGENDA_ID.test(v)).slice(0, 20) : [];
-function readLastHeard(): string[] {
-  try { return cleanIds(JSON.parse(window.localStorage.getItem(LAST_HEARD_KEY) ?? '[]')); } catch { return []; }
-}
 /** Greetings Tim used lately on this browser, so the next one is fresh (spec P1-TIM §3.2). Never sent anywhere else. */
 const GREETINGS_KEY = 'aspire.testTim.greetings.v1';
 function readRecentGreetings(): string[] {
@@ -36,9 +28,6 @@ function readRecentGreetings(): string[] {
 }
 function rememberGreeting(g: string): void {
   try { window.localStorage.setItem(GREETINGS_KEY, JSON.stringify([...readRecentGreetings(), g].slice(-6))); } catch { /* storage blocked: greetings may repeat */ }
-}
-function saveLastHeard(ids: string[]): void {
-  try { window.localStorage.setItem(LAST_HEARD_KEY, JSON.stringify(cleanIds(ids))); } catch { /* storage blocked: Tim simply re-reads the full agenda next time */ }
 }
 
 /** Same words the server uses when it can't build the agenda — Tim still opens warmly, never with a question. */
@@ -118,7 +107,8 @@ export function useTestTimVoice(active: boolean) {
       const response = await authenticatedFetch('/api/dev/test-tim/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lastHeard: readLastHeard(), recentGreetings: readRecentGreetings() }),
+        // Full picture every conversation (testing): no "already heard" list is sent, so Tim never says "nothing new".
+        body: JSON.stringify({ lastHeard: [], recentGreetings: readRecentGreetings() }),
         signal: controller.signal,
       });
       const data = (await response.json().catch(() => null)) as SessionResponse | null;
@@ -172,7 +162,6 @@ export function useTestTimVoice(active: boolean) {
       // Proactive Tim: the canvas shows the item he opens with, and he follows the owner's own clicks.
       const lead = data.lead;
       if (lead?.jobId) void leadCanvasScene(lead.scene ?? { intent: 'open', projectId: lead.jobId });
-      saveLastHeard(cleanIds(data.agendaIds));
       const live = conversation;
       unfollow.current = onOwnerAction((note) => { if (session.current === live) live.sendContextualUpdate(note); });
       // Mirrors the provider's max session length so a stuck socket can't keep billing.

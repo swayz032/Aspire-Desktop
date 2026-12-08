@@ -5,7 +5,7 @@
 // closed every command falls through to the manual map unchanged. Every guided scene renders real values.
 import React from 'react';
 import { demoWorld } from './_fixtures/screenCopy';
-import { GuidedStage, guidedStyles } from '../guided/GuidedStage.web';
+import { buildGuidedScene, GuidedStage, guidedStyles } from '../guided/GuidedStage.web';
 import { setCanvasInterceptor, dispatchCanvasCommand, leadCanvasScene, registerCanvasBridge } from '@/lib/magicCanvas/canvasBridge';
 
 jest.mock('@number-flow/react', () => ({
@@ -16,16 +16,19 @@ jest.mock('@number-flow/react', () => ({
 const { renderToStaticMarkup } = require('react-dom/server.node') as { renderToStaticMarkup: (el: React.ReactElement) => string };
 
 describe('Guided stage wiring', () => {
-  it('a lead for an open job routes to the job profile through the interceptor', async () => {
-    const seen: unknown[] = [];
-    const off = setCanvasInterceptor({
-      lead: (scene) => { seen.push(scene); return { status: 'applied' }; },
-      dispatch: () => null,
+  it("Tim's opening lead falls through to the map: no guided scene opens until he asks for one", async () => {
+    const leads: unknown[] = [];
+    const unregister = registerCanvasBridge({
+      context: async () => ({}),
+      dispatch: async () => ({ status: 'applied' }),
+      lead: async (scene) => { leads.push(scene); return { status: 'applied' }; },
     });
+    const off = setCanvasInterceptor({ lead: () => null, dispatch: () => null });
     const ack = await leadCanvasScene({ intent: 'open', projectId: 'P-03' });
     off();
+    unregister();
     expect(ack).toEqual({ status: 'applied' });
-    expect(seen).toEqual([{ intent: 'open', projectId: 'P-03' }]);
+    expect(leads).toEqual([{ intent: 'open', projectId: 'P-03' }]);
   });
 
   it('with no guided scene open, commands fall through to the map engine unchanged', async () => {
@@ -61,8 +64,10 @@ describe('Guided stage scenes render', () => {
     { kind: 'schedule' as const, projectId: 'P-03' },
     { kind: 'workforce' as const, projectId: 'P-03' },
   ];
-  for (const scene of kinds) {
-    it(`${scene.kind} renders with no undefined or NaN`, () => {
+  for (const { kind, projectId } of kinds) {
+    it(`${kind} renders with no undefined or NaN`, () => {
+      const scene = buildGuidedScene(demoWorld, kind, projectId);
+      if (!scene) throw new Error(`Missing ${kind} story for ${projectId}`);
       const html = renderToStaticMarkup(<GuidedStage world={demoWorld} photos={{}} scene={scene} />);
       expect(html.length).toBeGreaterThan(200);
       expect(/NaN|undefined/.test(html.replace(/<style[\s\S]*?<\/style>/g, ''))).toBe(false);

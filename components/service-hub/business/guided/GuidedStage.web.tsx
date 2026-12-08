@@ -1,117 +1,135 @@
 /**
- * Guided stage — the app's home for Tim's guided scenes (Magic Canvas, 2026-12-03: "guided scenes replace the map while
- * Tim leads"; "this is just demo right now"). Mounted by BusinessCanvas only while Tim has the screen. It drives the same
- * story engines and sessions the lab uses (money/timSync), so Tim's commands and the demo decisions behave identically.
- * Decisions are DEMO only: they change the scene's own state and nothing else (no order, no send, no record).
+ * Tim's guided scenes use the Creative Lab renderers and decision engines.
+ * Decisions change only the active demo session.
  */
-import React, { useImperativeHandle, useMemo, useState, forwardRef } from 'react';
+import React, { useEffect, useImperativeHandle, useMemo, useState, forwardRef } from 'react';
+import { useReducedMotion } from 'motion/react';
 import type { BusinessWorld } from '../businessWorld';
 import type { CanvasAck, CanvasCommand } from '@/lib/magicCanvas/canvasBridge';
+import { SceneRise } from '../composition/SceneRise.web';
 import { withMoneyLabSamples, projectPhotoAssets } from '../money/labSamples';
-import { buildMoneyStory } from '../money/story';
+import { checkMoneyStory } from '../money/director';
+import { buildMoneyStory, type MoneyStory } from '../money/story';
 import { MoneyCanvas, moneyCanvasStyles } from '../money/canvas/MoneyCanvas.web';
-import { applyCanvasCommand, applyDecision, startSession, type MoneySession } from '../money/timSync';
-import { buildScheduleStory } from '../schedule/story';
+import { advanceWork, applyCanvasCommand, applyDecision, followUp, startSession, type MoneySession } from '../money/timSync';
+import { buildScheduleStory, type ScheduleStory } from '../schedule/story';
 import { ScheduleCanvas, scheduleCanvasStyles } from '../schedule/ScheduleCanvas.web';
-import { answerLoan, buildWorkforceStory } from '../workforce/story';
+import { answerLoan, buildWorkforceStory, loanFollowUp, type WorkforceStory } from '../workforce/story';
 import { WorkforceCanvas, workforceCanvasStyles, type WorkSession } from '../workforce/WorkforceCanvas.web';
-import { buildJobProfileStory } from '../job/story';
+import { buildJobProfileStory, type JobProfileStory } from '../job/story';
 import { JobProfileCanvas, jobProfileCanvasStyles } from '../job/JobProfileCanvas.web';
 
-export type GuidedScene = { kind: 'job' | 'money' | 'schedule' | 'workforce'; projectId: string };
+export type GuidedKind = 'job' | 'money' | 'schedule' | 'workforce';
+export type GuidedScene =
+  | { kind: 'job'; story: JobProfileStory }
+  | { kind: 'money'; story: MoneyStory }
+  | { kind: 'schedule'; story: ScheduleStory }
+  | { kind: 'workforce'; story: WorkforceStory };
 export const guidedStyles = [moneyCanvasStyles, scheduleCanvasStyles, workforceCanvasStyles, jobProfileCanvasStyles].join('\n');
 
-export type GuidedHandle = { dispatch(cmd: CanvasCommand): CanvasAck };
+export function buildGuidedScene(world: BusinessWorld, kind: GuidedKind, projectId: string): GuidedScene | null {
+  switch (kind) {
+    case 'job': {
+      const story = buildJobProfileStory(world, projectId);
+      return story ? { kind, story } : null;
+    }
+    case 'money': {
+      const story = buildMoneyStory(withMoneyLabSamples(world), projectId);
+      return story && checkMoneyStory(story).ok ? { kind, story } : null;
+    }
+    case 'schedule': {
+      const story = buildScheduleStory(world, projectId);
+      return story ? { kind, story } : null;
+    }
+    case 'workforce': {
+      const story = buildWorkforceStory(world, projectId);
+      return story ? { kind, story } : null;
+    }
+  }
+}
+
+export type GuidedHandle = {
+  dispatch(cmd: CanvasCommand): CanvasAck;
+  context(): { beatIndex: number; beatId: string; chapter: string; decision: MoneySession['decision']; workStep: number };
+};
 
 const APPLIED: CanvasAck = { status: 'applied' };
 const NOT_HERE: CanvasAck = { status: 'rejected', code: 'INVALID_COMMAND' };
 
-/** Advances a plain beat session (job, schedule, workforce) the way Tim's next_beat does. */
-function nextBeat(index: number, count: number): number {
-  return Math.min(Math.max(0, count - 1), index + 1);
-}
+export const GuidedStage = forwardRef<GuidedHandle, {
+  world: BusinessWorld;
+  photos: Record<string, string>;
+  scene: GuidedScene;
+  onSettled?: () => void;
+}>(function GuidedStage({ world, photos, scene, onSettled }, ref) {
+  const reduce = useReducedMotion() ?? false;
+  const assets = useMemo(() => projectPhotoAssets(withMoneyLabSamples(world), photos), [world, photos]);
+  const [session, setSession] = useState(() => startSession());
+  const [work, setWork] = useState<WorkSession>({ beatIndex: 0, decision: 'pending', workStep: 0 });
+  const current = scene.kind === 'workforce' ? work : session;
+  const lastBeat = scene.story.beats.length - 1;
 
-export const GuidedStage = forwardRef<GuidedHandle, { world: BusinessWorld; photos: Record<string, string>; scene: GuidedScene }>(
-  function GuidedStage({ world, photos, scene }, ref) {
-    const moneyWorld = useMemo(() => withMoneyLabSamples(world), [world]);
-    const assets = useMemo(() => projectPhotoAssets(moneyWorld, photos), [moneyWorld, photos]);
-    const key = `${scene.kind}:${scene.projectId}`;
+  useImperativeHandle(ref, () => ({
+    dispatch(cmd) {
+      if (scene.kind === 'money') {
+        const result = applyCanvasCommand(scene.story, session, cmd);
+        if (result.ack.status !== 'applied') return NOT_HERE;
+        setSession(result.session);
+        return APPLIED;
+      }
+      if (cmd.action !== 'next_beat') return NOT_HERE;
+      if (scene.kind === 'workforce') setWork((s) => ({ ...s, beatIndex: Math.min(lastBeat, s.beatIndex + 1) }));
+      else setSession((s) => ({ ...s, beatIndex: Math.min(lastBeat, s.beatIndex + 1) }));
+      return APPLIED;
+    },
+    context() {
+      const beatIndex = Math.min(lastBeat, current.beatIndex);
+      const beat = scene.story.beats[beatIndex];
+      return { beatIndex, beatId: beat.id, chapter: beat.chapter, decision: current.decision, workStep: current.workStep };
+    },
+  }), [scene, session, current, lastBeat]);
 
-    const money = useMemo(() => (scene.kind === 'money' || scene.kind === 'job' ? buildMoneyStory(moneyWorld, scene.projectId) : null), [moneyWorld, scene]);
-    const moneyStory = useMemo(() => (scene.kind === 'money' ? buildMoneyStory(moneyWorld, scene.projectId) : null), [moneyWorld, scene]);
-    const jobStory = useMemo(() => (scene.kind === 'job' ? buildJobProfileStory(world, scene.projectId) : null), [world, scene]);
-    const schedStory = useMemo(() => (scene.kind === 'schedule' ? buildScheduleStory(world, scene.projectId) : null), [world, scene]);
-    const workStory = useMemo(() => (scene.kind === 'workforce' ? buildWorkforceStory(world, scene.projectId) : null), [world, scene]);
+  const moneyStory = scene.kind === 'money' ? scene.story : null;
+  useEffect(() => {
+    if (!moneyStory || session.decision !== 'approved' || session.workStep >= followUp(moneyStory).length - 1) return;
+    const timer = window.setTimeout(() => setSession((s) => advanceWork(moneyStory, s)), 1800);
+    return () => window.clearTimeout(timer);
+  }, [moneyStory, session.decision, session.workStep]);
 
-    // One session per scene (reset when the owner or Tim moves to another job or scene).
-    const [moneySession, setMoneySession] = useState<{ key: string; s: MoneySession }>({ key, s: startSession(0) });
-    const [jobSession, setJobSession] = useState<{ key: string; s: MoneySession }>({ key, s: startSession(0) });
-    const [schedSession, setSchedSession] = useState<{ key: string; s: MoneySession }>({ key, s: startSession(0) });
-    const [workSession, setWorkSession] = useState<{ key: string; s: WorkSession }>({ key, s: { beatIndex: 0, decision: 'pending', workStep: 0 } });
-    const cur = <T,>(state: { key: string; s: T }, fresh: T): T => (state.key === key ? state.s : fresh);
-    const ms = cur(moneySession, startSession(0));
-    const js = cur(jobSession, startSession(0));
-    const ss = cur(schedSession, startSession(0));
-    const ws = cur(workSession, { beatIndex: 0, decision: 'pending' as const, workStep: 0 });
+  const workStory = scene.kind === 'workforce' ? scene.story : null;
+  const workLastStep = workStory ? loanFollowUp(workStory).length - 1 : -1;
+  useEffect(() => {
+    if (work.decision !== 'approved' || work.workStep >= workLastStep) return;
+    const timer = window.setTimeout(() => setWork((s) => (
+      s.decision === 'approved' ? { ...s, workStep: Math.min(workLastStep, s.workStep + 1) } : s
+    )), 1700);
+    return () => window.clearTimeout(timer);
+  }, [workLastStep, work.decision, work.workStep]);
 
-    useImperativeHandle(ref, () => ({
-      dispatch(cmd: CanvasCommand): CanvasAck {
-        if (cmd.action === 'next_beat') {
-          if (scene.kind === 'money' && moneyStory) {
-            const r = applyCanvasCommand(moneyStory, ms, cmd);
-            if (r.ack.status !== 'applied') return NOT_HERE;
-            setMoneySession({ key, s: r.session });
-            return APPLIED;
-          }
-          if (scene.kind === 'job' && jobStory) { setJobSession({ key, s: { ...js, beatIndex: nextBeat(js.beatIndex, jobStory.beats.length) } }); return APPLIED; }
-          if (scene.kind === 'schedule' && schedStory) { setSchedSession({ key, s: { ...ss, beatIndex: nextBeat(ss.beatIndex, schedStory.beats.length) } }); return APPLIED; }
-          if (scene.kind === 'workforce' && workStory) { setWorkSession({ key, s: { ...ws, beatIndex: nextBeat(ws.beatIndex, workStory.beats.length) } }); return APPLIED; }
-          return NOT_HERE;
-        }
-        // Money's own commands (focus, reveal, present evidence…) run on the money story; other scenes take none.
-        if (scene.kind === 'money' && moneyStory) {
-          const r = applyCanvasCommand(moneyStory, ms, cmd);
-          if (r.ack.status !== 'applied') return NOT_HERE;
-          setMoneySession({ key, s: r.session });
-          return APPLIED;
-        }
-        return NOT_HERE;
-      },
-    }), [scene, key, moneyStory, jobStory, schedStory, workStory, ms, js, ss, ws]);
-
-    const demoDecision = (outcome: 'approve' | 'reject' | 'defer' | 'reconsider') => {
-      // DEMO: the decision is recorded on this scene's session only. Nothing is ordered, sent or written.
-      if (scene.kind === 'money' && moneyStory) setMoneySession({ key, s: applyDecision(moneyStory, ms, outcome, 'owner-click').session });
-      if (scene.kind === 'job' && money) setJobSession({ key, s: applyDecision(money, js, outcome, 'owner-click').session });
-      if (scene.kind === 'schedule' && money) setSchedSession({ key, s: applyDecision(money, ss, outcome, 'owner-click').session });
-    };
-
-    if (scene.kind === 'money' && moneyStory) {
-      return (
-        <MoneyCanvas story={moneyStory} session={ms} assets={assets} mode="guided"
-          onDecision={demoDecision} onOwnerJump={(n) => setMoneySession({ key, s: { ...ms, beatIndex: n, answer: null } })}
-          onAsk={(c) => setMoneySession({ key, s: { ...ms, answer: c } })} />
-      );
+  const decide = (outcome: Parameters<typeof applyDecision>[2]) => {
+    if (scene.kind === 'workforce') {
+      setWork((s) => ({ ...s, decision: answerLoan(s.decision, outcome), workStep: outcome === 'reconsider' ? 0 : s.workStep }));
+      return;
     }
-    if (scene.kind === 'job' && jobStory) {
-      return (
-        <JobProfileCanvas story={jobStory} session={js} assets={assets} mode="guided"
-          onDecision={demoDecision} onOwnerJump={(n) => setJobSession({ key, s: { ...js, beatIndex: n } })} />
-      );
-    }
-    if (scene.kind === 'schedule' && schedStory) {
-      return (
-        <ScheduleCanvas story={schedStory} session={ss} assets={assets} mode="guided"
-          onDecision={demoDecision} onOwnerJump={(n) => setSchedSession({ key, s: { ...ss, beatIndex: n } })} />
-      );
-    }
-    if (scene.kind === 'workforce' && workStory) {
-      return (
-        <WorkforceCanvas story={workStory} session={ws} assets={assets} mode="guided"
-          onDecision={(o) => setWorkSession({ key, s: { ...ws, decision: answerLoan(ws.decision, o), workStep: o === 'reconsider' ? 0 : ws.workStep } })}
-          onOwnerJump={(n) => setWorkSession({ key, s: { ...ws, beatIndex: n } })} />
-      );
-    }
-    return <p className="mcm-empty" role="status">This job has no guided scene yet.</p>;
-  },
-);
+    const story = scene.kind === 'money' ? scene.story : scene.story.money;
+    if (story) setSession((s) => applyDecision(story, s, outcome, 'owner-click').session);
+  };
+
+  const jump = (beatIndex: number) => setSession((s) => ({ ...s, beatIndex }));
+
+  return (
+    <SceneRise reduce={reduce} onSettled={onSettled}>
+      <div className="scn">
+        {scene.kind === 'money' && <MoneyCanvas story={scene.story} session={session} assets={assets} mode="guided"
+          onDecision={decide} onOwnerJump={(beatIndex) => setSession((s) => ({ ...s, beatIndex, answer: null, evidenceId: null, guidance: 'owner' }))}
+          onAsk={(answer) => setSession((s) => ({ ...s, answer, guidance: answer ? 'owner' : s.guidance }))} />}
+        {scene.kind === 'job' && <JobProfileCanvas story={scene.story} session={session} assets={assets} mode="guided"
+          onDecision={decide} onOwnerJump={jump} />}
+        {scene.kind === 'schedule' && <ScheduleCanvas story={scene.story} session={session} assets={assets} mode="guided"
+          onDecision={decide} onOwnerJump={jump} />}
+        {scene.kind === 'workforce' && <WorkforceCanvas story={scene.story} session={work} assets={assets} mode="guided"
+          onDecision={decide} onOwnerJump={(beatIndex) => setWork((s) => ({ ...s, beatIndex }))} />}
+      </div>
+    </SceneRise>
+  );
+});
